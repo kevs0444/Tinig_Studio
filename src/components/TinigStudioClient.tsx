@@ -10,12 +10,18 @@ import {
   VOICE_PROFILES,
   type PaceOption,
 } from "@/data/scriptData";
+import { DEFAULT_ELEVENLABS_VOICE_ID } from "@/lib/elevenLabs";
 import type {
   ActiveTab,
   AudioExportFormat,
   AudioTake,
   EditorMode,
+  ElevenLabsLanguageCode,
+  ElevenLabsModelId,
+  ElevenLabsSubscriptionInfo,
+  ElevenLabsVoiceItem,
   TtsApiResponse,
+  TtsProvider,
 } from "@/types";
 import {
   buildDownloadFilename,
@@ -27,7 +33,11 @@ import {
   splitScriptIntoBeats,
   type TimedBeat,
 } from "@/utils/scriptUtils";
-import { convertAudioBlobUrlToWav, createAudioBlobUrl } from "@/utils/wavUtils";
+import {
+  convertAudioBlobUrlToWav,
+  createAudioBlobUrl,
+  extractAudioUrlPeaks,
+} from "@/utils/wavUtils";
 import { TopBar } from "@/components/TopBar";
 import { WaveformDeck } from "@/components/WaveformDeck";
 import { ScriptWorkbench } from "@/components/ScriptWorkbench";
@@ -41,7 +51,11 @@ const PREV_STORAGE_KEY = "tinig_studio_state_v2";
 interface PersistedState {
   projectTitle: string;
   scriptText: string;
+  provider: TtsProvider;
   voiceId: string;
+  elevenLabsVoiceId: string;
+  elevenLabsModel: ElevenLabsModelId;
+  elevenLabsLanguage: ElevenLabsLanguageCode;
   styleId: string;
   customStylePrompt: string;
   pace: PaceOption;
@@ -54,7 +68,11 @@ const DEFAULT_STYLE = STYLE_PRESETS[0];
 const DEFAULT_PERSISTED_STATE: PersistedState = {
   projectTitle: "",
   scriptText: "",
+  provider: "gemini",
   voiceId: "fil-PH-Studio-Juan",
+  elevenLabsVoiceId: DEFAULT_ELEVENLABS_VOICE_ID,
+  elevenLabsModel: "eleven_v3",
+  elevenLabsLanguage: "tl",
   styleId: DEFAULT_STYLE.id,
   customStylePrompt: DEFAULT_STYLE.instruction,
   pace: "natural",
@@ -79,9 +97,19 @@ function readPersistedState(): PersistedState {
       return DEFAULT_PERSISTED_STATE;
     }
     const parsed = JSON.parse(raw) as Partial<PersistedState>;
+    const validProvider: TtsProvider =
+      parsed.provider === "elevenlabs" ? "elevenlabs" : "gemini";
     const validVoice = VOICE_PROFILES.some((v) => v.id === parsed.voiceId)
       ? (parsed.voiceId as string)
       : DEFAULT_PERSISTED_STATE.voiceId;
+    const validElModel: ElevenLabsModelId =
+      parsed.elevenLabsModel === "eleven_multilingual_v2"
+        ? "eleven_multilingual_v2"
+        : "eleven_v3";
+    const validElLang: ElevenLabsLanguageCode =
+      parsed.elevenLabsLanguage === "en" || parsed.elevenLabsLanguage === "auto"
+        ? parsed.elevenLabsLanguage
+        : "tl";
     const validStyle = STYLE_PRESETS.some((s) => s.id === parsed.styleId)
       ? (parsed.styleId as string)
       : DEFAULT_PERSISTED_STATE.styleId;
@@ -103,7 +131,14 @@ function readPersistedState(): PersistedState {
         typeof parsed.scriptText === "string"
           ? parsed.scriptText
           : DEFAULT_PERSISTED_STATE.scriptText,
+      provider: validProvider,
       voiceId: validVoice,
+      elevenLabsVoiceId:
+        typeof parsed.elevenLabsVoiceId === "string" && parsed.elevenLabsVoiceId.trim()
+          ? parsed.elevenLabsVoiceId
+          : DEFAULT_PERSISTED_STATE.elevenLabsVoiceId,
+      elevenLabsModel: validElModel,
+      elevenLabsLanguage: validElLang,
       styleId: validStyle,
       customStylePrompt:
         typeof parsed.customStylePrompt === "string"
@@ -133,7 +168,17 @@ export function TinigStudioClient({ showLockButton }: TinigStudioClientProps) {
   const [editorMode, setEditorMode] = useState<EditorMode>("full");
   const [projectTitle, setProjectTitle] = useState(DEFAULT_PERSISTED_STATE.projectTitle);
   const [scriptText, setScriptText] = useState(DEFAULT_PERSISTED_STATE.scriptText);
+  const [provider, setProvider] = useState<TtsProvider>(DEFAULT_PERSISTED_STATE.provider);
   const [voiceId, setVoiceId] = useState(DEFAULT_PERSISTED_STATE.voiceId);
+  const [elevenLabsVoiceId, setElevenLabsVoiceId] = useState(
+    DEFAULT_PERSISTED_STATE.elevenLabsVoiceId
+  );
+  const [elevenLabsModel, setElevenLabsModel] = useState<ElevenLabsModelId>(
+    DEFAULT_PERSISTED_STATE.elevenLabsModel
+  );
+  const [elevenLabsLanguage, setElevenLabsLanguage] = useState<ElevenLabsLanguageCode>(
+    DEFAULT_PERSISTED_STATE.elevenLabsLanguage
+  );
   const [styleId, setStyleId] = useState(DEFAULT_PERSISTED_STATE.styleId);
   const [customStylePrompt, setCustomStylePrompt] = useState(
     DEFAULT_PERSISTED_STATE.customStylePrompt
@@ -145,6 +190,14 @@ export function TinigStudioClient({ showLockButton }: TinigStudioClientProps) {
   const [pronunciationNotes, setPronunciationNotes] = useState(
     DEFAULT_PERSISTED_STATE.pronunciationNotes
   );
+
+  // ElevenLabs catalog + quota state
+  const [elevenLabsConfigured, setElevenLabsConfigured] = useState<boolean | null>(null);
+  const [elevenLabsLoading, setElevenLabsLoading] = useState(false);
+  const [elevenLabsError, setElevenLabsError] = useState<string | null>(null);
+  const [elevenLabsVoices, setElevenLabsVoices] = useState<ElevenLabsVoiceItem[]>([]);
+  const [elevenLabsSubscription, setElevenLabsSubscription] =
+    useState<ElevenLabsSubscriptionInfo | null>(null);
 
   const [takes, setTakes] = useState<AudioTake[]>([]);
   const [activeTakeId, setActiveTakeId] = useState<string | null>(null);
@@ -167,19 +220,68 @@ export function TinigStudioClient({ showLockButton }: TinigStudioClientProps) {
     [takes, activeTakeId]
   );
 
-  // Hydration-safe localStorage restore on client mount
+  const activeElevenLabsVoice = useMemo(
+    () => elevenLabsVoices.find((v) => v.id === elevenLabsVoiceId) ?? elevenLabsVoices[0],
+    [elevenLabsVoices, elevenLabsVoiceId]
+  );
+
+  const activeVoiceLabel =
+    provider === "elevenlabs"
+      ? activeElevenLabsVoice?.name || elevenLabsVoiceId
+      : voiceId;
+
+  const loadElevenLabsVoices = useCallback(async () => {
+    setElevenLabsLoading(true);
+    setElevenLabsError(null);
+    try {
+      const response = await fetch("/api/elevenlabs/voices", { cache: "no-store" });
+      if (response.status === 401) {
+        router.refresh();
+        return;
+      }
+      const data = (await response.json()) as {
+        configured?: boolean;
+        voices?: ElevenLabsVoiceItem[];
+        subscription?: ElevenLabsSubscriptionInfo | null;
+        error?: string;
+      };
+      setElevenLabsConfigured(Boolean(data.configured));
+      if (data.error) {
+        setElevenLabsError(data.error);
+      }
+      const voices = Array.isArray(data.voices) ? data.voices : [];
+      setElevenLabsVoices(voices);
+      setElevenLabsSubscription(data.subscription ?? null);
+      if (voices.length > 0) {
+        setElevenLabsVoiceId((current) =>
+          voices.some((v) => v.id === current) ? current : voices[0].id
+        );
+      }
+    } catch {
+      setElevenLabsError("Unable to reach ElevenLabs API right now.");
+    } finally {
+      setElevenLabsLoading(false);
+    }
+  }, [router]);
+
+  // Hydration-safe localStorage restore + ElevenLabs catalog load on client mount
   useEffect(() => {
     const saved = readPersistedState();
     setProjectTitle(saved.projectTitle);
     setScriptText(saved.scriptText);
+    setProvider(saved.provider);
     setVoiceId(saved.voiceId);
+    setElevenLabsVoiceId(saved.elevenLabsVoiceId);
+    setElevenLabsModel(saved.elevenLabsModel);
+    setElevenLabsLanguage(saved.elevenLabsLanguage);
     setStyleId(saved.styleId);
     setCustomStylePrompt(saved.customStylePrompt);
     setPace(saved.pace);
     setExportFormat(saved.exportFormat);
     setPronunciationNotes(saved.pronunciationNotes);
     hasHydratedRef.current = true;
-  }, []);
+    void loadElevenLabsVoices();
+  }, [loadElevenLabsVoices]);
 
   // Persist user script and voice configuration locally after hydration
   useEffect(() => {
@@ -188,7 +290,11 @@ export function TinigStudioClient({ showLockButton }: TinigStudioClientProps) {
       const payload: PersistedState = {
         projectTitle,
         scriptText,
+        provider,
         voiceId,
+        elevenLabsVoiceId,
+        elevenLabsModel,
+        elevenLabsLanguage,
         styleId,
         customStylePrompt,
         pace,
@@ -202,7 +308,11 @@ export function TinigStudioClient({ showLockButton }: TinigStudioClientProps) {
   }, [
     projectTitle,
     scriptText,
+    provider,
     voiceId,
+    elevenLabsVoiceId,
+    elevenLabsModel,
+    elevenLabsLanguage,
     styleId,
     customStylePrompt,
     pace,
@@ -346,21 +456,36 @@ export function TinigStudioClient({ showLockButton }: TinigStudioClientProps) {
       }
 
       try {
+        const requestVoiceId = provider === "elevenlabs" ? elevenLabsVoiceId : voiceId;
+        const requestVoiceLabel =
+          provider === "elevenlabs"
+            ? activeElevenLabsVoice?.name || elevenLabsVoiceId
+            : voiceId;
+
         const response = await fetch("/api/tts", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
+            provider,
             text: trimmed,
-            voiceId,
+            voiceId: requestVoiceId,
+            voiceLabel: requestVoiceLabel,
             style: customStylePrompt,
             pace,
             pronunciationNotes,
+            elevenLabsModel,
+            languageCode: elevenLabsLanguage,
           }),
         });
 
         if (response.status === 401) {
-          router.refresh();
-          throw new Error("Session locked. Please unlock Tinig Studio with your passcode.");
+          const errPayload = (await response.json().catch(() => ({}))) as {
+            error?: string;
+          };
+          if (errPayload.error?.includes("Studio is locked")) {
+            router.refresh();
+          }
+          throw new Error(errPayload.error || "Authorization failed.");
         }
 
         const data = (await response.json()) as TtsApiResponse;
@@ -368,14 +493,29 @@ export function TinigStudioClient({ showLockButton }: TinigStudioClientProps) {
           throw new Error(data.error || "Unable to synthesize speech right now.");
         }
 
-        const peaks =
-          Array.isArray(data.peaks) && data.peaks.length > 0
-            ? data.peaks
-            : Array.from({ length: 92 }, () => 0.25);
         const mp3Url = createAudioBlobUrl(data.audioBase64, "audio/mpeg");
         const wavUrl = data.wavBase64
           ? createAudioBlobUrl(data.wavBase64, "audio/wav")
           : null;
+
+        let peaks =
+          Array.isArray(data.peaks) && data.peaks.length > 0 ? data.peaks : null;
+        let resolvedDuration = data.durationSeconds;
+
+        if (!peaks) {
+          try {
+            const decoded = await extractAudioUrlPeaks(mp3Url, 92);
+            peaks = decoded.peaks;
+            if (decoded.durationSeconds > 0) {
+              resolvedDuration = Math.round(decoded.durationSeconds * 100) / 100;
+            }
+          } catch {
+            peaks = Array.from({ length: 92 }, () => 0.28);
+          }
+        }
+
+        const resolvedProvider: TtsProvider =
+          data.provider === "elevenlabs" ? "elevenlabs" : "gemini";
         const stylePreset = STYLE_PRESETS.find((s) => s.id === styleId);
 
         const newTake: AudioTake = {
@@ -383,19 +523,31 @@ export function TinigStudioClient({ showLockButton }: TinigStudioClientProps) {
           label: options.label,
           scope: options.scope,
           beatIndex: options.beatIndex,
-          voiceId: data.voiceId || voiceId,
-          styleLabel: stylePreset?.label || "Custom",
+          provider: resolvedProvider,
+          voiceId: data.voiceId || requestVoiceId,
+          voiceLabel: data.voiceLabel || requestVoiceLabel,
+          styleLabel:
+            resolvedProvider === "elevenlabs"
+              ? `${elevenLabsModel === "eleven_v3" ? "v3" : "v2"} · ${elevenLabsLanguage}`
+              : stylePreset?.label || "Custom",
           pace,
           audioUrl: mp3Url,
           mp3Url,
           wavUrl,
-          durationSeconds: data.durationSeconds,
-          sampleRate: data.sampleRate || 24000,
+          durationSeconds: resolvedDuration,
+          sampleRate: data.sampleRate || (resolvedProvider === "elevenlabs" ? 44100 : 24000),
           bitrateKbps: data.bitrateKbps || 128,
           mp3ByteLength: data.byteLength,
           wavByteLength:
             data.wavByteLength ||
-            Math.max(data.byteLength, Math.round(data.durationSeconds * 24000 * 2)),
+            Math.max(
+              data.byteLength,
+              Math.round(
+                resolvedDuration *
+                  (resolvedProvider === "elevenlabs" ? 44100 : 24000) *
+                  2
+              )
+            ),
           peaks,
           createdAt: new Date().toLocaleTimeString([], {
             hour: "2-digit",
@@ -407,6 +559,10 @@ export function TinigStudioClient({ showLockButton }: TinigStudioClientProps) {
         setTakes((prev) => [newTake, ...prev]);
         setActiveTakeId(newTake.id);
         playTakeImmediately(newTake.audioUrl, newTake.durationSeconds);
+
+        if (resolvedProvider === "elevenlabs") {
+          void loadElevenLabsVoices();
+        }
       } catch (err: unknown) {
         const message =
           err instanceof Error ? err.message : "Voice synthesis failed. Please try again.";
@@ -418,12 +574,18 @@ export function TinigStudioClient({ showLockButton }: TinigStudioClientProps) {
       }
     },
     [
+      provider,
       voiceId,
+      elevenLabsVoiceId,
+      activeElevenLabsVoice,
+      elevenLabsModel,
+      elevenLabsLanguage,
       customStylePrompt,
       pace,
       pronunciationNotes,
       styleId,
       playTakeImmediately,
+      loadElevenLabsVoices,
       router,
     ]
   );
@@ -537,7 +699,7 @@ export function TinigStudioClient({ showLockButton }: TinigStudioClientProps) {
       take.scope === "beat"
         ? `${projectTitle}-beat-${(take.beatIndex ?? 0) + 1}`
         : projectTitle,
-      take.voiceId,
+      take.voiceLabel || take.voiceId,
       format
     );
 
@@ -574,7 +736,7 @@ export function TinigStudioClient({ showLockButton }: TinigStudioClientProps) {
   const handleDownloadSrt = (srtContent: string) => {
     const blob = new Blob([srtContent], { type: "text/plain;charset=utf-8" });
     const url = URL.createObjectURL(blob);
-    triggerDownload(url, buildDownloadFilename(projectTitle, voiceId, "srt"));
+    triggerDownload(url, buildDownloadFilename(projectTitle, activeVoiceLabel, "srt"));
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
 
@@ -615,7 +777,7 @@ export function TinigStudioClient({ showLockButton }: TinigStudioClientProps) {
   const isSynthesizingAny = isGeneratingFull || auditioningBeatIndex !== null;
 
   return (
-    <div className="min-h-screen bg-[#F7F6F2] text-[#171715]">
+    <div className="min-h-screen bg-[#F7F6F2] text-[#171715] dark:bg-[#111110] dark:text-[#F5F4EF]">
       <TopBar
         activeTab={activeTab}
         onSelectTab={setActiveTab}
@@ -648,11 +810,11 @@ export function TinigStudioClient({ showLockButton }: TinigStudioClientProps) {
         {errorMessage && (
           <div
             role="alert"
-            className="mb-6 flex items-start justify-between gap-3 rounded-lg border border-[#F2C6BE] bg-[#FEF4F2] px-4 py-3 text-sm text-[#991B1B]"
+            className="mb-6 flex items-start justify-between gap-3 rounded-lg border border-[#F2C6BE] bg-[#FEF4F2] px-4 py-3 text-sm text-[#991B1B] dark:border-[#5C2B22] dark:bg-[#2A1612] dark:text-[#FCA5A5]"
           >
             <div className="flex items-start gap-2.5">
               <AlertCircle
-                className="mt-0.5 h-4 w-4 shrink-0 text-[#DC2626]"
+                className="mt-0.5 h-4 w-4 shrink-0 text-[#DC2626] dark:text-[#F87171]"
                 aria-hidden="true"
               />
               <span>{errorMessage}</span>
@@ -661,7 +823,7 @@ export function TinigStudioClient({ showLockButton }: TinigStudioClientProps) {
               type="button"
               onClick={() => setErrorMessage(null)}
               aria-label="Dismiss error"
-              className="rounded p-1 text-[#991B1B] hover:bg-[#FDE6E2]"
+              className="rounded p-1 text-[#991B1B] hover:bg-[#FDE6E2] dark:text-[#FCA5A5] dark:hover:bg-[#3A1E18]"
             >
               <X className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -684,7 +846,8 @@ export function TinigStudioClient({ showLockButton }: TinigStudioClientProps) {
                 duration={duration}
                 playbackRate={playbackRate}
                 isMuted={isMuted}
-                voiceId={voiceId}
+                provider={provider}
+                voiceLabel={activeVoiceLabel}
                 estimatedSeconds={stats.estimatedSeconds}
                 onTogglePlay={handleTogglePlay}
                 onSeek={handleSeek}
@@ -721,6 +884,8 @@ export function TinigStudioClient({ showLockButton }: TinigStudioClientProps) {
             {/* Right Configuration Rail */}
             <div className="lg:col-span-4 lg:sticky lg:top-6">
               <VoiceConfigPanel
+                provider={provider}
+                onChangeProvider={setProvider}
                 selectedVoiceId={voiceId}
                 onSelectVoice={setVoiceId}
                 selectedStyleId={styleId}
@@ -733,6 +898,18 @@ export function TinigStudioClient({ showLockButton }: TinigStudioClientProps) {
                 onChangeExportFormat={setExportFormat}
                 pronunciationNotes={pronunciationNotes}
                 onChangePronunciationNotes={setPronunciationNotes}
+                elevenLabsConfigured={elevenLabsConfigured}
+                elevenLabsLoading={elevenLabsLoading}
+                elevenLabsError={elevenLabsError}
+                elevenLabsVoices={elevenLabsVoices}
+                elevenLabsSubscription={elevenLabsSubscription}
+                elevenLabsVoiceId={elevenLabsVoiceId}
+                onSelectElevenLabsVoice={setElevenLabsVoiceId}
+                elevenLabsModel={elevenLabsModel}
+                onChangeElevenLabsModel={setElevenLabsModel}
+                elevenLabsLanguage={elevenLabsLanguage}
+                onChangeElevenLabsLanguage={setElevenLabsLanguage}
+                onRefreshElevenLabs={() => void loadElevenLabsVoices()}
                 estimatedSeconds={stats.estimatedSeconds}
                 wordCount={stats.wordCount}
                 isGenerating={isSynthesizingAny}
@@ -756,7 +933,8 @@ export function TinigStudioClient({ showLockButton }: TinigStudioClientProps) {
               duration={duration}
               playbackRate={playbackRate}
               isMuted={isMuted}
-              voiceId={voiceId}
+              provider={provider}
+              voiceLabel={activeVoiceLabel}
               estimatedSeconds={stats.estimatedSeconds}
               onTogglePlay={handleTogglePlay}
               onSeek={handleSeek}
@@ -798,7 +976,7 @@ export function TinigStudioClient({ showLockButton }: TinigStudioClientProps) {
             isPlaying={isPlaying}
             isGenerating={isSynthesizingAny}
             convertingTakeId={convertingTakeId}
-            voiceId={voiceId}
+            voiceLabel={activeVoiceLabel}
             onSelectAndPlayTake={handleSelectAndPlayTake}
             onDownloadTake={handleDownloadTake}
             onDeleteTake={handleDeleteTake}

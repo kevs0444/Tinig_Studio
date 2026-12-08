@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Download,
   Loader2,
@@ -11,7 +11,7 @@ import {
   Volume2,
   VolumeX,
 } from "lucide-react";
-import type { AudioExportFormat, AudioTake } from "@/types";
+import type { AudioExportFormat, AudioTake, TtsProvider } from "@/types";
 import { formatTimecode } from "@/utils/scriptUtils";
 import { formatFileSize } from "@/utils/wavUtils";
 
@@ -27,7 +27,8 @@ interface WaveformDeckProps {
   duration: number;
   playbackRate: number;
   isMuted: boolean;
-  voiceId: string;
+  provider: TtsProvider;
+  voiceLabel: string;
   estimatedSeconds: number;
   onTogglePlay: () => void;
   onSeek: (timeSeconds: number) => void;
@@ -52,7 +53,8 @@ export function WaveformDeck({
   duration,
   playbackRate,
   isMuted,
-  voiceId,
+  provider,
+  voiceLabel,
   estimatedSeconds,
   onTogglePlay,
   onSeek,
@@ -63,8 +65,23 @@ export function WaveformDeck({
   onGenerateFull,
 }: WaveformDeckProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const [isDark, setIsDark] = useState(false);
+
   const effectiveDuration = activeTake ? duration || activeTake.durationSeconds : 0;
   const progress = effectiveDuration > 0 ? Math.min(1, currentTime / effectiveDuration) : 0;
+
+  useEffect(() => {
+    const syncTheme = () => {
+      setIsDark(document.documentElement.classList.contains("dark"));
+    };
+    syncTheme();
+    const observer = new MutationObserver(syncTheme);
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["class"],
+    });
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -88,6 +105,11 @@ export function WaveformDeck({
     const barWidth = Math.max(2, (width - gap * (barCount - 1)) / barCount);
     const midY = height / 2;
 
+    const playedColor = isDark ? "#E85D3B" : "#D94826";
+    const unplayedColor = isDark ? "#3A3934" : "#D4D1C7";
+    const idleColor = isDark ? "#2A2925" : "#E4E1D9";
+    const playheadColor = isDark ? "#F5F4EF" : "#171715";
+
     for (let i = 0; i < barCount; i++) {
       const ratio = i / barCount;
       const x = i * (barWidth + gap);
@@ -97,7 +119,7 @@ export function WaveformDeck({
         const barH = Math.max(4, amp * (height - 12));
         const y = midY - barH / 2;
         const isPlayed = ratio <= progress;
-        ctx.fillStyle = isPlayed ? "#D94826" : "#D4D1C7";
+        ctx.fillStyle = isPlayed ? playedColor : unplayedColor;
         ctx.beginPath();
         ctx.roundRect(x, y, barWidth, barH, 1.5);
         ctx.fill();
@@ -105,7 +127,7 @@ export function WaveformDeck({
         const idleAmp = 0.12 + 0.1 * Math.abs(Math.sin(i * 0.42));
         const barH = Math.max(3, idleAmp * (height - 16));
         const y = midY - barH / 2;
-        ctx.fillStyle = "#E4E1D9";
+        ctx.fillStyle = idleColor;
         ctx.beginPath();
         ctx.roundRect(x, y, barWidth, barH, 1.5);
         ctx.fill();
@@ -114,10 +136,10 @@ export function WaveformDeck({
 
     if (activeTake && effectiveDuration > 0) {
       const playheadX = Math.min(width - 1.5, Math.max(0, progress * width));
-      ctx.fillStyle = "#171715";
+      ctx.fillStyle = playheadColor;
       ctx.fillRect(playheadX, 4, 1.5, height - 8);
     }
-  }, [activeTake, progress, effectiveDuration]);
+  }, [activeTake, progress, effectiveDuration, isDark]);
 
   const handleWaveformClick = (e: React.MouseEvent<HTMLCanvasElement>) => {
     if (!activeTake || effectiveDuration <= 0) return;
@@ -129,32 +151,38 @@ export function WaveformDeck({
   const activeFormatSpec = activeTake
     ? exportFormat === "mp3"
       ? `${activeTake.bitrateKbps || 128} kbps MP3 (${formatFileSize(activeTake.mp3ByteLength)})`
-      : `${Math.round(activeTake.sampleRate / 1000)} kHz WAV (${formatFileSize(activeTake.wavByteLength)})`
+      : `${(activeTake.sampleRate / 1000).toFixed(activeTake.sampleRate % 1000 === 0 ? 0 : 1)} kHz WAV (${formatFileSize(activeTake.wavByteLength)})`
     : null;
+
+  const displayProvider = activeTake ? activeTake.provider : provider;
+  const displayVoice = activeTake ? activeTake.voiceLabel || activeTake.voiceId : voiceLabel;
 
   return (
     <section
       aria-label="Studio audio deck"
       data-testid="waveform-deck"
       data-audio-ready={activeTake ? "true" : "false"}
-      className="rounded-xl border border-[#E5E3DC] bg-[#FFFFFF] p-5 sm:p-6"
+      className="rounded-xl border border-[#E5E3DC] bg-[#FFFFFF] p-5 dark:border-[#2E2E2A] dark:bg-[#1A1A18] sm:p-6"
     >
       {/* Deck top metadata line */}
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
         <div className="min-w-0">
-          <h2 className="font-display text-base font-semibold text-[#171715] truncate">
+          <h2 className="font-display text-base font-semibold text-[#171715] dark:text-[#F5F4EF] truncate">
             {isGenerating
-              ? generatingLabel || "Synthesizing Filipino narration..."
+              ? generatingLabel || "Synthesizing narration..."
               : activeTake
                 ? activeTake.label
                 : "Audio Output Deck"}
           </h2>
-          <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-[#5F5E5A]">
+          <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-[#5F5E5A] dark:text-[#A3A199]">
+            <span className="rounded bg-[#F2F0EA] px-1.5 py-0.5 font-mono text-[10px] font-medium uppercase text-[#171715] dark:bg-[#2A2925] dark:text-[#F5F4EF]">
+              {displayProvider === "elevenlabs" ? "ElevenLabs" : "Gemini"}
+            </span>
+            <span className="font-mono text-[#171715] dark:text-[#F5F4EF] whitespace-nowrap">
+              {displayVoice}
+            </span>
             {activeTake ? (
               <>
-                <span className="font-mono text-[#171715] whitespace-nowrap">
-                  {activeTake.voiceId}
-                </span>
                 <span aria-hidden="true">·</span>
                 <span className="whitespace-nowrap">{activeTake.styleLabel}</span>
                 <span aria-hidden="true">·</span>
@@ -164,7 +192,6 @@ export function WaveformDeck({
               </>
             ) : (
               <>
-                <span className="font-mono text-[#171715] whitespace-nowrap">{voiceId}</span>
                 <span aria-hidden="true">·</span>
                 <span className="whitespace-nowrap">Ready to render</span>
                 <span aria-hidden="true">·</span>
@@ -179,17 +206,17 @@ export function WaveformDeck({
         <div className="flex items-center gap-3 shrink-0">
           <span
             data-testid="deck-timecode"
-            className="font-mono text-sm font-medium tabular-nums text-[#171715]"
+            className="font-mono text-sm font-medium tabular-nums text-[#171715] dark:text-[#F5F4EF]"
           >
             {formatTimecode(currentTime)}{" "}
-            <span className="text-[#8A8882]">/</span>{" "}
+            <span className="text-[#8A8882] dark:text-[#78756E]">/</span>{" "}
             {formatTimecode(activeTake ? effectiveDuration : estimatedSeconds)}
           </span>
         </div>
       </div>
 
       {/* Interactive Waveform Canvas */}
-      <div className="relative mb-5 overflow-hidden rounded-lg border border-[#ECEAE4] bg-[#FAF9F6] px-3 py-2">
+      <div className="relative mb-5 overflow-hidden rounded-lg border border-[#ECEAE4] bg-[#FAF9F6] px-3 py-2 dark:border-[#2E2E2A] dark:bg-[#141413]">
         <canvas
           ref={canvasRef}
           onClick={handleWaveformClick}
@@ -205,17 +232,17 @@ export function WaveformDeck({
         />
 
         {isGenerating && (
-          <div className="absolute inset-0 flex items-center justify-center bg-[#FAF9F6]/85 backdrop-blur-[1px]">
-            <div className="flex items-center gap-2.5 text-sm font-medium text-[#171715]">
+          <div className="absolute inset-0 flex items-center justify-center bg-[#FAF9F6]/85 backdrop-blur-[1px] dark:bg-[#141413]/85">
+            <div className="flex items-center gap-2.5 text-sm font-medium text-[#171715] dark:text-[#F5F4EF]">
               <Loader2 className="h-4 w-4 animate-spin text-[#D94826]" aria-hidden="true" />
-              <span>Rendering studio audio with {voiceId}...</span>
+              <span>Rendering studio audio with {voiceLabel}...</span>
             </div>
           </div>
         )}
 
         {!activeTake && !isGenerating && (
           <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-            <span className="rounded-md bg-[#FAF9F6]/90 px-3 py-1 text-center text-xs font-medium text-[#5F5E5A]">
+            <span className="rounded-md bg-[#FAF9F6]/90 px-3 py-1 text-center text-xs font-medium text-[#5F5E5A] dark:bg-[#141413]/90 dark:text-[#A3A199]">
               Generate narration or audition any beat to inspect waveform and download MP3 or WAV
             </span>
           </div>
@@ -236,7 +263,7 @@ export function WaveformDeck({
                   : "Play narration"
                 : "Generate voice narration"
             }
-            className="inline-flex h-10 min-w-[40px] items-center justify-center gap-2 rounded-lg bg-[#171715] px-4 text-sm font-semibold text-white transition-colors duration-150 hover:bg-[#2C2C28] disabled:cursor-not-allowed disabled:opacity-50 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D94826]"
+            className="inline-flex h-10 min-w-[40px] items-center justify-center gap-2 rounded-lg bg-[#171715] px-4 text-sm font-semibold text-white transition-colors duration-150 hover:bg-[#2C2C28] disabled:cursor-not-allowed disabled:opacity-50 dark:bg-[#E85D3B] dark:hover:bg-[#D94826] whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D94826]"
           >
             {isPlaying ? (
               <>
@@ -256,7 +283,7 @@ export function WaveformDeck({
             onClick={() => onSkip(-5)}
             disabled={!activeTake}
             aria-label="Skip back 5 seconds"
-            className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-[#E5E3DC] bg-white text-[#171715] transition-colors hover:bg-[#F4F3EE] disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D94826]"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-[#E5E3DC] bg-white text-[#171715] transition-colors hover:bg-[#F4F3EE] disabled:cursor-not-allowed disabled:opacity-40 dark:border-[#2E2E2A] dark:bg-[#222220] dark:text-[#F5F4EF] dark:hover:bg-[#2A2925] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D94826]"
           >
             <RotateCcw className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -266,7 +293,7 @@ export function WaveformDeck({
             onClick={() => onSkip(5)}
             disabled={!activeTake}
             aria-label="Skip forward 5 seconds"
-            className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-[#E5E3DC] bg-white text-[#171715] transition-colors hover:bg-[#F4F3EE] disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D94826]"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-[#E5E3DC] bg-white text-[#171715] transition-colors hover:bg-[#F4F3EE] disabled:cursor-not-allowed disabled:opacity-40 dark:border-[#2E2E2A] dark:bg-[#222220] dark:text-[#F5F4EF] dark:hover:bg-[#2A2925] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D94826]"
           >
             <RotateCw className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -276,7 +303,7 @@ export function WaveformDeck({
             onClick={onToggleMute}
             disabled={!activeTake}
             aria-label={isMuted ? "Unmute audio" : "Mute audio"}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-[#E5E3DC] bg-white text-[#171715] transition-colors hover:bg-[#F4F3EE] disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D94826]"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-[#E5E3DC] bg-white text-[#171715] transition-colors hover:bg-[#F4F3EE] disabled:cursor-not-allowed disabled:opacity-40 dark:border-[#2E2E2A] dark:bg-[#222220] dark:text-[#F5F4EF] dark:hover:bg-[#2A2925] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D94826]"
           >
             {isMuted ? (
               <VolumeX className="h-4 w-4" aria-hidden="true" />
@@ -291,7 +318,7 @@ export function WaveformDeck({
           <div
             role="group"
             aria-label="Playback speed"
-            className="inline-flex items-center rounded-lg bg-[#F2F0EA] p-1"
+            className="inline-flex items-center rounded-lg bg-[#F2F0EA] p-1 dark:bg-[#222220]"
           >
             {PLAYBACK_RATES.map((rate) => {
               const active = playbackRate === rate;
@@ -303,8 +330,8 @@ export function WaveformDeck({
                   aria-pressed={active}
                   className={`rounded-md px-2 py-1 font-mono text-xs font-medium tabular-nums transition-colors whitespace-nowrap shrink-0 ${
                     active
-                      ? "bg-white text-[#171715] shadow-xs"
-                      : "text-[#5F5E5A] hover:text-[#171715]"
+                      ? "bg-white text-[#171715] shadow-xs dark:bg-[#1A1A18] dark:text-[#F5F4EF]"
+                      : "text-[#5F5E5A] hover:text-[#171715] dark:text-[#A3A199] dark:hover:text-[#F5F4EF]"
                   }`}
                 >
                   {rate === 1 ? "1.0x" : `${rate}x`}
@@ -318,7 +345,7 @@ export function WaveformDeck({
             <div
               role="group"
               aria-label="Download audio format"
-              className="inline-flex items-center rounded-lg bg-[#F2F0EA] p-1"
+              className="inline-flex items-center rounded-lg bg-[#F2F0EA] p-1 dark:bg-[#222220]"
             >
               {(["mp3", "wav"] as AudioExportFormat[]).map((fmt) => {
                 const active = exportFormat === fmt;
@@ -330,8 +357,8 @@ export function WaveformDeck({
                     aria-pressed={active}
                     className={`rounded-md px-2.5 py-1 font-mono text-xs font-medium uppercase transition-colors whitespace-nowrap shrink-0 ${
                       active
-                        ? "bg-white text-[#171715] shadow-xs"
-                        : "text-[#5F5E5A] hover:text-[#171715]"
+                        ? "bg-white text-[#171715] shadow-xs dark:bg-[#1A1A18] dark:text-[#F5F4EF]"
+                        : "text-[#5F5E5A] hover:text-[#171715] dark:text-[#A3A199] dark:hover:text-[#F5F4EF]"
                     }`}
                   >
                     {fmt}
@@ -344,7 +371,7 @@ export function WaveformDeck({
               type="button"
               onClick={() => activeTake && onDownload(activeTake, exportFormat)}
               disabled={!activeTake || isConvertingWav}
-              className="inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-[#D4D1C7] bg-white px-3.5 text-sm font-medium text-[#171715] transition-colors hover:border-[#171715] hover:bg-[#FAF9F6] disabled:cursor-not-allowed disabled:opacity-45 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D94826]"
+              className="inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-[#D4D1C7] bg-white px-3.5 text-sm font-medium text-[#171715] transition-colors hover:border-[#171715] hover:bg-[#FAF9F6] disabled:cursor-not-allowed disabled:opacity-45 dark:border-[#3A3934] dark:bg-[#222220] dark:text-[#F5F4EF] dark:hover:border-[#F5F4EF] dark:hover:bg-[#2A2925] whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D94826]"
             >
               {isConvertingWav && exportFormat === "wav" ? (
                 <>

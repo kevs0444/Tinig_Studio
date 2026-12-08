@@ -1,6 +1,8 @@
 "use client";
 
 import { Loader2, Lock, Volume2 } from "lucide-react";
+import { ThemeToggle } from "@/components/ThemeToggle";
+import { TinigLogo } from "@/components/TinigLogo";
 import type { ActiveTab } from "@/types";
 
 interface TopBarProps {
@@ -30,18 +32,18 @@ export function TopBar({
   onLockStudio,
 }: TopBarProps) {
   return (
-    <header className="border-b border-[#E5E3DC] bg-[#FFFFFF]">
-      <div className="mx-auto flex max-w-[1380px] items-center justify-between gap-8 px-4 py-3.5 sm:px-6 lg:px-8">
-        {/* Zone 1: Single-element Brand Wordmark */}
+    <header className="border-b border-[#E5E3DC] bg-[#FFFFFF] dark:border-[#2E2E2A] dark:bg-[#1A1A18]">
+      <div className="mx-auto flex max-w-[1380px] items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
+        {/* Zone 1: Tinig Studio Logo + Brand Wordmark */}
         <a
           href="#studio"
           onClick={(e) => {
             e.preventDefault();
             onSelectTab("studio");
           }}
-          className="font-display text-lg font-bold tracking-tight text-[#171715] whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#D94826]"
+          className="rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#D94826]"
         >
-          Tinig Studio
+          <TinigLogo size="sm" showWordmark />
         </a>
 
         {/* Zone 2: Clean single-line navigation links */}
@@ -60,20 +62,20 @@ export function TopBar({
                 aria-current={isActive ? "page" : undefined}
                 className={`relative py-1 whitespace-nowrap shrink-0 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#D94826] ${
                   isActive
-                    ? "text-[#171715] font-semibold"
-                    : "text-[#5F5E5A] hover:text-[#171715]"
+                    ? "text-[#171715] font-semibold dark:text-[#F5F4EF]"
+                    : "text-[#5F5E5A] hover:text-[#171715] dark:text-[#A3A199] dark:hover:text-[#F5F4EF]"
                 }`}
               >
                 {item.label}
                 {suffix && (
-                  <span className="ml-0.5 font-mono text-xs tabular-nums text-[#5F5E5A]">
+                  <span className="ml-0.5 font-mono text-xs tabular-nums text-[#5F5E5A] dark:text-[#A3A199]">
                     {suffix}
                   </span>
                 )}
                 {isActive && (
                   <span
                     aria-hidden="true"
-                    className="absolute inset-x-0 -bottom-[15px] h-[2px] bg-[#D94826]"
+                    className="absolute inset-x-0 -bottom-[15px] h-[2px] bg-[#D94826] dark:bg-[#E85D3B]"
                   />
                 )}
               </button>
@@ -81,15 +83,16 @@ export function TopBar({
           })}
         </nav>
 
-        {/* Zone 3: Single Primary Action + Optional Lock */}
+        {/* Zone 3: Theme Toggle + Optional Lock + Generate CTA */}
         <div className="flex items-center gap-2 shrink-0">
+          <ThemeToggle />
           {showLockButton && onLockStudio && (
             <button
               type="button"
               onClick={onLockStudio}
               aria-label="Lock studio"
               title="Lock studio"
-              className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[#E5E3DC] bg-white text-[#5F5E5A] transition-colors hover:border-[#171715] hover:text-[#171715] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D94826]"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[#E5E3DC] bg-white text-[#5F5E5A] transition-colors hover:border-[#171715] hover:text-[#171715] dark:border-[#2E2E2A] dark:bg-[#222220] dark:text-[#A3A199] dark:hover:border-[#F5F4EF] dark:hover:text-[#F5F4EF] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D94826]"
             >
               <Lock className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -98,7 +101,7 @@ export function TopBar({
             type="button"
             onClick={onGenerateFull}
             disabled={isGenerating}
-            className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#D94826] px-4 py-2 text-sm font-semibold text-white transition-colors duration-150 hover:bg-[#BE3B1C] disabled:cursor-not-allowed disabled:opacity-60 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D94826]"
+            className="inline-flex h-9 items-center justify-center gap-2 rounded-lg bg-[#D94826] px-4 text-sm font-semibold text-white transition-colors duration-150 hover:bg-[#BE3B1C] disabled:cursor-not-allowed disabled:opacity-60 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D94826]"
           >
             {isGenerating ? (
               <>
@@ -115,10 +118,10 @@ export function TopBar({
         </div>
       </div>
 
-      {/* Mobile navigation row (non-sticky so mobile sticky height stays 0%) */}
+      {/* Mobile navigation row */}
       <nav
         aria-label="Mobile studio sections"
-        className="flex md:hidden items-center gap-5 overflow-x-auto border-t border-[#ECEAE4] px-4 py-2 text-sm font-medium"
+        className="flex md:hidden items-center gap-5 overflow-x-auto border-t border-[#ECEAE4] px-4 py-2 text-sm font-medium dark:border-[#2E2E2A]"
       >
         {NAV_ITEMS.map((item) => {
           const isActive = activeTab === item.id;
@@ -131,8 +134,8 @@ export function TopBar({
               aria-current={isActive ? "page" : undefined}
               className={`py-1.5 whitespace-nowrap shrink-0 transition-colors ${
                 isActive
-                  ? "text-[#D94826] font-semibold"
-                  : "text-[#5F5E5A] hover:text-[#171715]"
+                  ? "text-[#D94826] font-semibold dark:text-[#E85D3B]"
+                  : "text-[#5F5E5A] hover:text-[#171715] dark:text-[#A3A199] dark:hover:text-[#F5F4EF]"
               }`}
             >
               {item.label}

@@ -1,7 +1,14 @@
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { GoogleGenAI } from "@google/genai";
+import {
+  DEFAULT_ELEVENLABS_VOICE_ID,
+  estimateElevenLabsDurationFromAlignment,
+  mapPaceToElevenLabsSpeed,
+} from "@/lib/elevenLabs";
 import { SESSION_COOKIE_NAME, isRequestAuthenticated } from "@/lib/studioAuth";
+import type { PaceOption } from "@/data/scriptData";
+import type { ElevenLabsLanguageCode, ElevenLabsModelId } from "@/types";
 import { encodeWavToMp3 } from "@/utils/mp3Encoder";
 
 export const runtime = "nodejs";
@@ -30,7 +37,7 @@ const VOICE_MAP: Record<string, ServerVoiceMapping> = {
   },
 };
 
-const PACE_INSTRUCTIONS: Record<string, string> = {
+const PACE_INSTRUCTIONS: Record<PaceOption, string> = {
   measured:
     "Use a measured, slightly slower documentary pace with deliberate pauses between sentences.",
   natural:
@@ -89,6 +96,149 @@ async function synthesizeWithRetry(params: {
   throw lastError;
 }
 
+async function handleElevenLabsSynthesis(params: {
+  rawText: string;
+  paceKey: PaceOption;
+  body: Record<string, unknown>;
+}) {
+  const apiKey = process.env.ELEVENLABS_API_KEY?.trim();
+  if (!apiKey) {
+    return NextResponse.json(
+      {
+        error:
+          "ElevenLabs synthesis requires ELEVENLABS_API_KEY to be configured in Vercel Environment Variables or .env.local.",
+      },
+      { status: 503 }
+    );
+  }
+
+  const rawVoiceId =
+    typeof params.body.voiceId === "string" ? params.body.voiceId.trim() : "";
+  const voiceId = /^[A-Za-z0-9_-]{6,64}$/.test(rawVoiceId)
+    ? rawVoiceId
+    : DEFAULT_ELEVENLABS_VOICE_ID;
+  const voiceLabel =
+    typeof params.body.voiceLabel === "string" && params.body.voiceLabel.trim()
+      ? params.body.voiceLabel.trim().slice(0, 80)
+      : voiceId;
+
+  const modelId: ElevenLabsModelId =
+    params.body.elevenLabsModel === "eleven_multilingual_v2"
+      ? "eleven_multilingual_v2"
+      : "eleven_v3";
+
+  const languageCode: ElevenLabsLanguageCode =
+    params.body.languageCode === "en" || params.body.languageCode === "auto"
+      ? params.body.languageCode
+      : "tl";
+
+  const speed = mapPaceToElevenLabsSpeed(params.paceKey);
+
+  const payload: Record<string, unknown> = {
+    text: params.rawText,
+    model_id: modelId,
+    voice_settings: {
+      stability: 0.5,
+      similarity_boost: 0.75,
+      speed,
+    },
+  };
+  if (languageCode !== "auto") {
+    payload.language_code = languageCode;
+  }
+
+  const response = await fetch(
+    `https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(voiceId)}/with-timestamps?output_format=mp3_44100_128`,
+    {
+      method: "POST",
+      headers: {
+        "xi-api-key": apiKey,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(payload),
+    }
+  );
+
+  if (!response.ok) {
+    const errBody = await response.text().catch(() => "");
+    if (response.status === 401) {
+      return NextResponse.json(
+        { error: "ElevenLabs API key authorization failed. Check ELEVENLABS_API_KEY." },
+        { status: 401 }
+      );
+    }
+    if (response.status === 402 || errBody.includes("quota_exceeded")) {
+      return NextResponse.json(
+        {
+          error:
+            "ElevenLabs character quota exceeded. Switch to Gemini TTS or top up your ElevenLabs credits.",
+        },
+        { status: 402 }
+      );
+    }
+    if (response.status === 429) {
+      return NextResponse.json(
+        { error: "ElevenLabs rate limit reached. Please wait a moment and try again." },
+        { status: 429 }
+      );
+    }
+
+    console.error("[/api/tts] ElevenLabs failed:", response.status, errBody.slice(0, 240));
+    return NextResponse.json(
+      { error: `ElevenLabs synthesis failed (${response.status}). Please retry or try another voice.` },
+      { status: response.status >= 400 && response.status < 600 ? response.status : 502 }
+    );
+  }
+
+  const data = (await response.json()) as {
+    audio_base64?: string;
+    alignment?: { character_end_times_seconds?: unknown };
+  };
+
+  const audioBase64 = data.audio_base64;
+  if (!audioBase64) {
+    return NextResponse.json(
+      { error: "ElevenLabs returned an empty audio payload. Please try again." },
+      { status: 502 }
+    );
+  }
+
+  if (audioBase64.length > 4_000_000) {
+    return NextResponse.json(
+      {
+        error:
+          "Rendered audio exceeds the serverless payload limit. Split the script into shorter beats and synthesize in parts.",
+      },
+      { status: 413 }
+    );
+  }
+
+  const mp3ByteLength = Buffer.from(audioBase64, "base64").byteLength;
+  const durationSeconds = estimateElevenLabsDurationFromAlignment(
+    data.alignment,
+    params.rawText,
+    params.paceKey
+  );
+  const estimatedWavByteLength = Math.max(
+    mp3ByteLength,
+    Math.round(durationSeconds * 44100 * 2) + 44
+  );
+
+  return NextResponse.json({
+    audioBase64,
+    mimeType: "audio/mpeg",
+    provider: "elevenlabs",
+    voiceId,
+    voiceLabel,
+    prebuiltVoice: voiceId,
+    sampleRate: 44100,
+    bitrateKbps: 128,
+    durationSeconds,
+    byteLength: mp3ByteLength,
+    wavByteLength: estimatedWavByteLength,
+  });
+}
+
 export async function POST(request: Request) {
   try {
     const cookieStore = await cookies();
@@ -97,17 +247,6 @@ export async function POST(request: Request) {
       return NextResponse.json(
         { error: "Studio is locked. Please unlock with your passcode." },
         { status: 401 }
-      );
-    }
-
-    const apiKey = process.env.GEMINI_API_KEY?.trim();
-    if (!apiKey) {
-      return NextResponse.json(
-        {
-          error:
-            "Voice synthesis requires GEMINI_API_KEY to be configured in Vercel Environment Variables or .env.local.",
-        },
-        { status: 503 }
       );
     }
 
@@ -135,6 +274,24 @@ export async function POST(request: Request) {
       );
     }
 
+    const paceKey: PaceOption =
+      body.pace === "measured" || body.pace === "brisk" ? body.pace : "natural";
+
+    if (body.provider === "elevenlabs") {
+      return await handleElevenLabsSynthesis({ rawText, paceKey, body });
+    }
+
+    const apiKey = process.env.GEMINI_API_KEY?.trim();
+    if (!apiKey) {
+      return NextResponse.json(
+        {
+          error:
+            "Voice synthesis requires GEMINI_API_KEY to be configured in Vercel Environment Variables or .env.local.",
+        },
+        { status: 503 }
+      );
+    }
+
     const requestedVoiceId =
       typeof body.voiceId === "string" ? body.voiceId : "fil-PH-Studio-Juan";
     const voiceProfile = VOICE_MAP[requestedVoiceId] ?? VOICE_MAP["fil-PH-Studio-Juan"];
@@ -144,10 +301,6 @@ export async function POST(request: Request) {
 
     const customStyle =
       typeof body.style === "string" ? body.style.trim().slice(0, 450) : "";
-    const paceKey =
-      typeof body.pace === "string" && PACE_INSTRUCTIONS[body.pace]
-        ? body.pace
-        : "natural";
     const pronunciationNotes =
       typeof body.pronunciationNotes === "string"
         ? body.pronunciationNotes.trim().slice(0, 400)
@@ -214,7 +367,9 @@ export async function POST(request: Request) {
     return NextResponse.json({
       audioBase64: mp3Base64,
       mimeType: "audio/mpeg",
+      provider: "gemini",
       voiceId: resolvedVoiceId,
+      voiceLabel: resolvedVoiceId,
       prebuiltVoice: voiceProfile.prebuiltVoice,
       sampleRate: encoded.sampleRate,
       bitrateKbps: encoded.bitrateKbps,

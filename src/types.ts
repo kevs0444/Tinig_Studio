@@ -3,13 +3,37 @@ import type { PaceOption } from "./data/scriptData";
 export type ActiveTab = "studio" | "beats" | "takes" | "srt";
 export type EditorMode = "beats" | "full";
 export type AudioExportFormat = "mp3" | "wav";
+export type TtsProvider = "gemini" | "elevenlabs";
+export type ElevenLabsModelId = "eleven_v3" | "eleven_multilingual_v2";
+export type ElevenLabsLanguageCode = "tl" | "en" | "auto";
+
+export interface ElevenLabsVoiceItem {
+  id: string;
+  name: string;
+  category: string;
+  accent?: string;
+  gender?: string;
+  description?: string;
+  previewUrl?: string;
+  isCustom: boolean;
+}
+
+export interface ElevenLabsSubscriptionInfo {
+  tier: string;
+  characterCount: number;
+  characterLimit: number;
+  remainingCharacters: number;
+  status: string;
+}
 
 export interface AudioTake {
   id: string;
   label: string;
   scope: "full" | "beat";
   beatIndex?: number;
+  provider: TtsProvider;
   voiceId: string;
+  voiceLabel: string;
   styleLabel: string;
   pace: PaceOption;
   audioUrl: string;
@@ -29,7 +53,9 @@ export interface TtsApiResponse {
   audioBase64: string;
   mimeType: string;
   wavBase64?: string;
+  provider?: TtsProvider;
   voiceId: string;
+  voiceLabel?: string;
   prebuiltVoice: string;
   sampleRate: number;
   bitrateKbps: number;

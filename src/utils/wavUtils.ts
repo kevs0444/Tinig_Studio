@@ -215,6 +215,62 @@ export async function convertAudioBlobUrlToWav(
   }
 }
 
+export async function extractAudioUrlPeaks(
+  audioUrl: string,
+  barCount = 92
+): Promise<{ peaks: number[]; durationSeconds: number }> {
+  const safeBarCount = Math.max(8, Math.min(256, Math.floor(barCount)));
+  const AudioCtx =
+    window.AudioContext ||
+    (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+  if (!AudioCtx) {
+    return {
+      peaks: Array.from({ length: safeBarCount }, () => 0.25),
+      durationSeconds: 0,
+    };
+  }
+
+  const response = await fetch(audioUrl);
+  const arrayBuffer = await response.arrayBuffer();
+  const audioCtx = new AudioCtx();
+  try {
+    const decoded = await audioCtx.decodeAudioData(arrayBuffer.slice(0));
+    const channelData = decoded.getChannelData(0);
+    const totalSamples = channelData.length;
+    if (totalSamples <= 0) {
+      return {
+        peaks: Array.from({ length: safeBarCount }, () => 0.15),
+        durationSeconds: decoded.duration || 0,
+      };
+    }
+
+    const samplesPerBar = Math.max(1, Math.floor(totalSamples / safeBarCount));
+    const rawPeaks: number[] = [];
+    for (let bar = 0; bar < safeBarCount; bar++) {
+      const start = bar * samplesPerBar;
+      const end = Math.min(totalSamples, start + samplesPerBar);
+      const stride = Math.max(1, Math.floor((end - start) / 64));
+      let maxAmp = 0;
+      for (let i = start; i < end; i += stride) {
+        const amp = Math.abs(channelData[i]);
+        if (amp > maxAmp) maxAmp = amp;
+      }
+      rawPeaks.push(maxAmp);
+    }
+
+    const peakMax = Math.max(0.05, ...rawPeaks);
+    return {
+      peaks: rawPeaks.map((v) => {
+        const normalized = Math.min(1, v / peakMax);
+        return Math.round(Math.max(0.08, normalized) * 1000) / 1000;
+      }),
+      durationSeconds: decoded.duration || 0,
+    };
+  } finally {
+    await audioCtx.close().catch(() => {});
+  }
+}
+
 export function formatFileSize(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`;
   if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;

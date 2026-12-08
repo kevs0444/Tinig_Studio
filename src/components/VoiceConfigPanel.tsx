@@ -1,16 +1,33 @@
 "use client";
 
-import { useState } from "react";
-import { ChevronDown, ChevronUp, Loader2, Volume2 } from "lucide-react";
+import { useRef, useState } from "react";
+import {
+  ChevronDown,
+  ChevronUp,
+  Loader2,
+  Play,
+  RefreshCw,
+  Square,
+  Volume2,
+} from "lucide-react";
 import {
   STYLE_PRESETS,
   VOICE_PROFILES,
   type PaceOption,
 } from "@/data/scriptData";
-import type { AudioExportFormat } from "@/types";
+import type {
+  AudioExportFormat,
+  ElevenLabsLanguageCode,
+  ElevenLabsModelId,
+  ElevenLabsSubscriptionInfo,
+  ElevenLabsVoiceItem,
+  TtsProvider,
+} from "@/types";
 import { formatTimecode } from "@/utils/scriptUtils";
 
 interface VoiceConfigPanelProps {
+  provider: TtsProvider;
+  onChangeProvider: (provider: TtsProvider) => void;
   selectedVoiceId: string;
   onSelectVoice: (voiceId: string) => void;
   selectedStyleId: string;
@@ -23,6 +40,20 @@ interface VoiceConfigPanelProps {
   onChangeExportFormat: (format: AudioExportFormat) => void;
   pronunciationNotes: string;
   onChangePronunciationNotes: (value: string) => void;
+  // ElevenLabs props
+  elevenLabsConfigured: boolean | null;
+  elevenLabsLoading: boolean;
+  elevenLabsError: string | null;
+  elevenLabsVoices: ElevenLabsVoiceItem[];
+  elevenLabsSubscription: ElevenLabsSubscriptionInfo | null;
+  elevenLabsVoiceId: string;
+  onSelectElevenLabsVoice: (voiceId: string) => void;
+  elevenLabsModel: ElevenLabsModelId;
+  onChangeElevenLabsModel: (model: ElevenLabsModelId) => void;
+  elevenLabsLanguage: ElevenLabsLanguageCode;
+  onChangeElevenLabsLanguage: (lang: ElevenLabsLanguageCode) => void;
+  onRefreshElevenLabs: () => void;
+  // Shared metadata
   estimatedSeconds: number;
   wordCount: number;
   isGenerating: boolean;
@@ -36,6 +67,8 @@ const PACE_OPTIONS: { id: PaceOption; label: string }[] = [
 ];
 
 export function VoiceConfigPanel({
+  provider,
+  onChangeProvider,
   selectedVoiceId,
   onSelectVoice,
   selectedStyleId,
@@ -48,6 +81,18 @@ export function VoiceConfigPanel({
   onChangeExportFormat,
   pronunciationNotes,
   onChangePronunciationNotes,
+  elevenLabsConfigured,
+  elevenLabsLoading,
+  elevenLabsError,
+  elevenLabsVoices,
+  elevenLabsSubscription,
+  elevenLabsVoiceId,
+  onSelectElevenLabsVoice,
+  elevenLabsModel,
+  onChangeElevenLabsModel,
+  elevenLabsLanguage,
+  onChangeElevenLabsLanguage,
+  onRefreshElevenLabs,
   estimatedSeconds,
   wordCount,
   isGenerating,
@@ -56,145 +101,472 @@ export function VoiceConfigPanel({
   const [showPronunciation, setShowPronunciation] = useState(
     Boolean(pronunciationNotes.trim())
   );
+  const [showPremadeVoices, setShowPremadeVoices] = useState(false);
+  const [previewPlayingId, setPreviewPlayingId] = useState<string | null>(null);
+  const previewAudioRef = useRef<HTMLAudioElement | null>(null);
+
+  const activeElevenLabsVoice =
+    elevenLabsVoices.find((v) => v.id === elevenLabsVoiceId) ?? elevenLabsVoices[0];
+
+  const customVoices = elevenLabsVoices.filter((v) => v.isCustom);
+  const premadeVoices = elevenLabsVoices.filter((v) => !v.isCustom);
+  const visibleElevenLabsVoices =
+    showPremadeVoices || customVoices.length === 0 ? elevenLabsVoices : customVoices;
+
+  const handlePreviewVoice = (voice: ElevenLabsVoiceItem, e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (!voice.previewUrl) return;
+
+    const audio = previewAudioRef.current;
+    if (audio) {
+      audio.pause();
+      if (previewPlayingId === voice.id) {
+        setPreviewPlayingId(null);
+        return;
+      }
+    }
+
+    const nextAudio = new Audio(voice.previewUrl);
+    previewAudioRef.current = nextAudio;
+    setPreviewPlayingId(voice.id);
+    nextAudio.onended = () => setPreviewPlayingId(null);
+    nextAudio.onerror = () => setPreviewPlayingId(null);
+    void nextAudio.play().catch(() => setPreviewPlayingId(null));
+  };
+
+  const activeVoiceSummary =
+    provider === "elevenlabs"
+      ? activeElevenLabsVoice?.name || "ElevenLabs"
+      : selectedVoiceId;
+
+  const quotaRemaining = elevenLabsSubscription?.remainingCharacters ?? null;
+  const isLowQuota = quotaRemaining !== null && quotaRemaining < 500;
 
   return (
     <aside
       aria-label="Voice configuration"
-      className="rounded-xl border border-[#E5E3DC] bg-[#FFFFFF] p-5"
+      className="rounded-xl border border-[#E5E3DC] bg-[#FFFFFF] p-5 dark:border-[#2E2E2A] dark:bg-[#1A1A18]"
     >
       <div className="mb-4">
-        <h2 className="font-display text-lg font-semibold text-[#171715]">
+        <h2 className="font-display text-lg font-semibold text-[#171715] dark:text-[#F5F4EF]">
           Voice &amp; Delivery
         </h2>
-        <p className="mt-0.5 text-xs text-[#5F5E5A]">
-          Filipino (Philippines) speech profile · MP3 &amp; WAV export
+        <p className="mt-0.5 text-xs text-[#5F5E5A] dark:text-[#A3A199]">
+          Gemini Filipino &amp; ElevenLabs voices · MP3 &amp; WAV export
         </p>
       </div>
 
-      {/* Voice Profile Selector */}
+      {/* Engine Switcher */}
       <div className="mb-4">
-        <div className="mb-2 flex items-baseline justify-between">
-          <span id="voice-profile-label" className="text-xs font-semibold text-[#171715]">
-            Voice Profile
-          </span>
-          <span className="font-mono text-xs text-[#5F5E5A]">fil-PH</span>
-        </div>
-
-        <div
-          role="radiogroup"
-          aria-labelledby="voice-profile-label"
-          className="divide-y divide-[#ECEAE4] rounded-lg border border-[#E5E3DC]"
+        <span
+          id="voice-engine-label"
+          className="mb-1.5 block text-xs font-semibold text-[#171715] dark:text-[#F5F4EF]"
         >
-          {VOICE_PROFILES.map((voice) => {
-            const isSelected = voice.id === selectedVoiceId;
-            return (
-              <button
-                key={voice.id}
-                type="button"
-                role="radio"
-                aria-checked={isSelected}
-                onClick={() => onSelectVoice(voice.id)}
-                className={`flex w-full items-start justify-between gap-3 px-3.5 py-2.5 text-left transition-colors duration-150 first:rounded-t-lg last:rounded-b-lg focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#D94826] ${
-                  isSelected ? "bg-[#FDF3F0]" : "bg-white hover:bg-[#FAF9F6]"
-                }`}
-              >
-                <div className="min-w-0 flex-1">
-                  <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
-                    <span
-                      className={`font-mono text-xs font-medium ${
-                        isSelected ? "text-[#D94826]" : "text-[#171715]"
-                      }`}
-                    >
-                      {voice.label}
-                    </span>
-                    <span aria-hidden="true" className="text-xs text-[#B5B2A8]">
-                      ·
-                    </span>
-                    <span className="text-xs text-[#5F5E5A]">
-                      {voice.gender} · {voice.role}
-                    </span>
-                  </div>
-                  <p className="mt-0.5 text-xs leading-snug text-[#5F5E5A]">
-                    {voice.description}
-                  </p>
-                </div>
-
-                <span
-                  aria-hidden="true"
-                  className={`mt-1 flex h-4 w-4 shrink-0 items-center justify-center rounded-full border ${
-                    isSelected
-                      ? "border-[#D94826] bg-[#D94826]"
-                      : "border-[#C9C6BC] bg-white"
-                  }`}
-                >
-                  {isSelected && <span className="h-1.5 w-1.5 rounded-full bg-white" />}
-                </span>
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* Delivery Style Preset */}
-      <div className="mb-4">
-        <span id="style-preset-label" className="mb-2 block text-xs font-semibold text-[#171715]">
-          Delivery Style
+          Voice Engine
         </span>
         <div
           role="group"
-          aria-labelledby="style-preset-label"
-          className="grid grid-cols-2 gap-1 rounded-lg bg-[#F2F0EA] p-1"
+          aria-labelledby="voice-engine-label"
+          className="grid grid-cols-2 gap-1 rounded-lg bg-[#F2F0EA] p-1 dark:bg-[#222220]"
         >
-          {STYLE_PRESETS.map((preset) => {
-            const active = preset.id === selectedStyleId;
-            return (
-              <button
-                key={preset.id}
-                type="button"
-                aria-pressed={active}
-                onClick={() => onSelectStyle(preset.id)}
-                className={`rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap truncate ${
-                  active
-                    ? "bg-white text-[#171715] shadow-xs"
-                    : "text-[#5F5E5A] hover:text-[#171715]"
-                }`}
-              >
-                {preset.label}
-              </button>
-            );
-          })}
+          <button
+            type="button"
+            aria-pressed={provider === "gemini"}
+            onClick={() => onChangeProvider("gemini")}
+            className={`rounded-md px-2.5 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap ${
+              provider === "gemini"
+                ? "bg-white text-[#171715] shadow-xs dark:bg-[#1A1A18] dark:text-[#F5F4EF]"
+                : "text-[#5F5E5A] hover:text-[#171715] dark:text-[#A3A199] dark:hover:text-[#F5F4EF]"
+            }`}
+          >
+            Gemini TTS
+          </button>
+          <button
+            type="button"
+            aria-pressed={provider === "elevenlabs"}
+            onClick={() => onChangeProvider("elevenlabs")}
+            className={`rounded-md px-2.5 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap ${
+              provider === "elevenlabs"
+                ? "bg-white text-[#171715] shadow-xs dark:bg-[#1A1A18] dark:text-[#F5F4EF]"
+                : "text-[#5F5E5A] hover:text-[#171715] dark:text-[#A3A199] dark:hover:text-[#F5F4EF]"
+            }`}
+          >
+            ElevenLabs
+          </button>
         </div>
-
-        <label
-          htmlFor="direction-prompt"
-          className="mt-2.5 mb-1 block text-xs font-medium text-[#5F5E5A]"
-        >
-          Voice direction notes
-        </label>
-        <textarea
-          id="direction-prompt"
-          rows={2}
-          value={customStylePrompt}
-          onChange={(e) => onChangeCustomStylePrompt(e.target.value)}
-          placeholder="Optional tone, emotion, or emphasis instructions..."
-          className="w-full resize-none rounded-lg border border-[#E5E3DC] bg-[#FAF9F6] px-3 py-2 text-xs leading-relaxed text-[#171715] placeholder:text-[#8A8882] focus:border-[#D94826] focus:bg-white focus:outline-none"
-        />
       </div>
+
+      {provider === "gemini" ? (
+        <>
+          {/* Gemini Voice Profile Selector */}
+          <div className="mb-4">
+            <div className="mb-2 flex items-baseline justify-between">
+              <span
+                id="voice-profile-label"
+                className="text-xs font-semibold text-[#171715] dark:text-[#F5F4EF]"
+              >
+                Voice Profile
+              </span>
+              <span className="font-mono text-xs text-[#5F5E5A] dark:text-[#A3A199]">
+                fil-PH
+              </span>
+            </div>
+
+            <div
+              role="radiogroup"
+              aria-labelledby="voice-profile-label"
+              className="divide-y divide-[#ECEAE4] rounded-lg border border-[#E5E3DC] dark:divide-[#2E2E2A] dark:border-[#2E2E2A]"
+            >
+              {VOICE_PROFILES.map((voice) => {
+                const isSelected = voice.id === selectedVoiceId;
+                return (
+                  <button
+                    key={voice.id}
+                    type="button"
+                    role="radio"
+                    aria-checked={isSelected}
+                    onClick={() => onSelectVoice(voice.id)}
+                    className={`flex w-full items-start justify-between gap-3 px-3.5 py-2.5 text-left transition-colors duration-150 first:rounded-t-lg last:rounded-b-lg focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#D94826] ${
+                      isSelected
+                        ? "bg-[#FDF3F0] dark:bg-[#2C1814]"
+                        : "bg-white hover:bg-[#FAF9F6] dark:bg-[#1A1A18] dark:hover:bg-[#222220]"
+                    }`}
+                  >
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
+                        <span
+                          className={`font-mono text-xs font-medium ${
+                            isSelected
+                              ? "text-[#D94826] dark:text-[#E85D3B]"
+                              : "text-[#171715] dark:text-[#F5F4EF]"
+                          }`}
+                        >
+                          {voice.label}
+                        </span>
+                        <span aria-hidden="true" className="text-xs text-[#B5B2A8] dark:text-[#5F5E5A]">
+                          ·
+                        </span>
+                        <span className="text-xs text-[#5F5E5A] dark:text-[#A3A199]">
+                          {voice.gender} · {voice.role}
+                        </span>
+                      </div>
+                      <p className="mt-0.5 text-xs leading-snug text-[#5F5E5A] dark:text-[#A3A199]">
+                        {voice.description}
+                      </p>
+                    </div>
+
+                    <span
+                      aria-hidden="true"
+                      className={`mt-1 flex h-4 w-4 shrink-0 items-center justify-center rounded-full border ${
+                        isSelected
+                          ? "border-[#D94826] bg-[#D94826]"
+                          : "border-[#C9C6BC] bg-white dark:border-[#4A4942] dark:bg-[#222220]"
+                      }`}
+                    >
+                      {isSelected && <span className="h-1.5 w-1.5 rounded-full bg-white" />}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Delivery Style Preset */}
+          <div className="mb-4">
+            <span
+              id="style-preset-label"
+              className="mb-2 block text-xs font-semibold text-[#171715] dark:text-[#F5F4EF]"
+            >
+              Delivery Style
+            </span>
+            <div
+              role="group"
+              aria-labelledby="style-preset-label"
+              className="grid grid-cols-2 gap-1 rounded-lg bg-[#F2F0EA] p-1 dark:bg-[#222220]"
+            >
+              {STYLE_PRESETS.map((preset) => {
+                const active = preset.id === selectedStyleId;
+                return (
+                  <button
+                    key={preset.id}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => onSelectStyle(preset.id)}
+                    className={`rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap truncate ${
+                      active
+                        ? "bg-white text-[#171715] shadow-xs dark:bg-[#1A1A18] dark:text-[#F5F4EF]"
+                        : "text-[#5F5E5A] hover:text-[#171715] dark:text-[#A3A199] dark:hover:text-[#F5F4EF]"
+                    }`}
+                  >
+                    {preset.label}
+                  </button>
+                );
+              })}
+            </div>
+
+            <label
+              htmlFor="direction-prompt"
+              className="mt-2.5 mb-1 block text-xs font-medium text-[#5F5E5A] dark:text-[#A3A199]"
+            >
+              Voice direction notes
+            </label>
+            <textarea
+              id="direction-prompt"
+              rows={2}
+              value={customStylePrompt}
+              onChange={(e) => onChangeCustomStylePrompt(e.target.value)}
+              placeholder="Optional tone, emotion, or emphasis instructions..."
+              className="w-full resize-none rounded-lg border border-[#E5E3DC] bg-[#FAF9F6] px-3 py-2 text-xs leading-relaxed text-[#171715] placeholder:text-[#8A8882] focus:border-[#D94826] focus:bg-white focus:outline-none dark:border-[#2E2E2A] dark:bg-[#222220] dark:text-[#F5F4EF] dark:placeholder:text-[#78756E] dark:focus:border-[#E85D3B] dark:focus:bg-[#1A1A18]"
+            />
+          </div>
+        </>
+      ) : (
+        <>
+          {/* ElevenLabs Credit Quota + Voice Picker */}
+          <div className="mb-4 rounded-lg border border-[#E5E3DC] bg-[#FAF9F6] p-3 dark:border-[#2E2E2A] dark:bg-[#222220]">
+            <div className="flex items-center justify-between gap-2">
+              <div className="min-w-0">
+                <p className="text-[11px] font-semibold uppercase tracking-wide text-[#5F5E5A] dark:text-[#A3A199]">
+                  ElevenLabs Credits
+                </p>
+                {elevenLabsSubscription ? (
+                  <p
+                    className={`mt-0.5 font-mono text-xs font-medium tabular-nums ${
+                      isLowQuota
+                        ? "text-[#D97706] dark:text-[#FBBF24]"
+                        : "text-[#171715] dark:text-[#F5F4EF]"
+                    }`}
+                  >
+                    {elevenLabsSubscription.remainingCharacters.toLocaleString()} /{" "}
+                    {elevenLabsSubscription.characterLimit.toLocaleString()} chars left (
+                    {elevenLabsSubscription.tier})
+                  </p>
+                ) : (
+                  <p className="mt-0.5 text-xs text-[#5F5E5A] dark:text-[#A3A199]">
+                    {elevenLabsLoading
+                      ? "Loading account quota..."
+                      : elevenLabsConfigured === false
+                        ? "ELEVENLABS_API_KEY not configured"
+                        : "Quota unavailable"}
+                  </p>
+                )}
+              </div>
+              <button
+                type="button"
+                onClick={onRefreshElevenLabs}
+                disabled={elevenLabsLoading}
+                aria-label="Refresh ElevenLabs voices and quota"
+                title="Refresh ElevenLabs voices and quota"
+                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-[#E5E3DC] bg-white text-[#5F5E5A] transition-colors hover:text-[#171715] disabled:opacity-50 dark:border-[#2E2E2A] dark:bg-[#1A1A18] dark:text-[#A3A199] dark:hover:text-[#F5F4EF]"
+              >
+                <RefreshCw
+                  className={`h-3.5 w-3.5 ${elevenLabsLoading ? "animate-spin" : ""}`}
+                  aria-hidden="true"
+                />
+              </button>
+            </div>
+          </div>
+
+          {elevenLabsError && (
+            <p className="mb-3 rounded-lg border border-[#F2C6BE] bg-[#FEF4F2] px-3 py-2 text-xs text-[#991B1B] dark:border-[#5C2B22] dark:bg-[#2A1612] dark:text-[#FCA5A5]">
+              {elevenLabsError}
+            </p>
+          )}
+
+          {/* Voice List */}
+          <div className="mb-4">
+            <div className="mb-2 flex items-center justify-between gap-2">
+              <span
+                id="elevenlabs-voice-label"
+                className="text-xs font-semibold text-[#171715] dark:text-[#F5F4EF]"
+              >
+                Saved Voices ({visibleElevenLabsVoices.length})
+              </span>
+              {premadeVoices.length > 0 && customVoices.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setShowPremadeVoices((v) => !v)}
+                  className="text-[11px] font-medium text-[#D94826] hover:underline dark:text-[#E85D3B]"
+                >
+                  {showPremadeVoices
+                    ? "Custom only"
+                    : `+ Show ${premadeVoices.length} premade`}
+                </button>
+              )}
+            </div>
+
+            {visibleElevenLabsVoices.length === 0 ? (
+              <div className="rounded-lg border border-dashed border-[#E5E3DC] p-4 text-center text-xs text-[#5F5E5A] dark:border-[#2E2E2A] dark:text-[#A3A199]">
+                {elevenLabsLoading
+                  ? "Fetching your ElevenLabs voices..."
+                  : "No ElevenLabs voices loaded. Check ELEVENLABS_API_KEY and refresh."}
+              </div>
+            ) : (
+              <div
+                role="radiogroup"
+                aria-labelledby="elevenlabs-voice-label"
+                className="max-h-64 divide-y divide-[#ECEAE4] overflow-y-auto rounded-lg border border-[#E5E3DC] dark:divide-[#2E2E2A] dark:border-[#2E2E2A]"
+              >
+                {visibleElevenLabsVoices.map((voice) => {
+                  const isSelected = voice.id === (activeElevenLabsVoice?.id ?? elevenLabsVoiceId);
+                  const isPreviewing = previewPlayingId === voice.id;
+                  return (
+                    <div
+                      key={voice.id}
+                      role="radio"
+                      tabIndex={0}
+                      aria-checked={isSelected}
+                      onClick={() => onSelectElevenLabsVoice(voice.id)}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter" || e.key === " ") {
+                          e.preventDefault();
+                          onSelectElevenLabsVoice(voice.id);
+                        }
+                      }}
+                      className={`flex cursor-pointer items-start justify-between gap-2.5 px-3.5 py-2.5 text-left transition-colors ${
+                        isSelected
+                          ? "bg-[#FDF3F0] dark:bg-[#2C1814]"
+                          : "bg-white hover:bg-[#FAF9F6] dark:bg-[#1A1A18] dark:hover:bg-[#222220]"
+                      }`}
+                    >
+                      <div className="min-w-0 flex-1">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <span
+                            className={`text-xs font-semibold ${
+                              isSelected
+                                ? "text-[#D94826] dark:text-[#E85D3B]"
+                                : "text-[#171715] dark:text-[#F5F4EF]"
+                            }`}
+                          >
+                            {voice.name}
+                          </span>
+                          {voice.isCustom && (
+                            <span className="rounded bg-[#F2F0EA] px-1.5 py-0.5 font-mono text-[10px] text-[#5F5E5A] dark:bg-[#2A2925] dark:text-[#A3A199]">
+                              {voice.category}
+                            </span>
+                          )}
+                        </div>
+                        {(voice.accent || voice.description) && (
+                          <p className="mt-0.5 line-clamp-1 text-[11px] text-[#5F5E5A] dark:text-[#A3A199]">
+                            {voice.accent ? `${voice.accent} · ` : ""}
+                            {voice.description || voice.gender}
+                          </p>
+                        )}
+                      </div>
+
+                      <div className="flex items-center gap-2 shrink-0">
+                        {voice.previewUrl && (
+                          <button
+                            type="button"
+                            onClick={(e) => handlePreviewVoice(voice, e)}
+                            aria-label={`Preview ${voice.name}`}
+                            title={`Preview ${voice.name} sample (free)`}
+                            className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-[#E5E3DC] bg-white text-[#5F5E5A] hover:border-[#171715] hover:text-[#171715] dark:border-[#2E2E2A] dark:bg-[#222220] dark:text-[#A3A199] dark:hover:text-[#F5F4EF]"
+                          >
+                            {isPreviewing ? (
+                              <Square className="h-3 w-3 text-[#D94826]" aria-hidden="true" />
+                            ) : (
+                              <Play className="h-3 w-3" aria-hidden="true" />
+                            )}
+                          </button>
+                        )}
+                        <span
+                          aria-hidden="true"
+                          className={`flex h-4 w-4 items-center justify-center rounded-full border ${
+                            isSelected
+                              ? "border-[#D94826] bg-[#D94826]"
+                              : "border-[#C9C6BC] bg-white dark:border-[#4A4942] dark:bg-[#222220]"
+                          }`}
+                        >
+                          {isSelected && <span className="h-1.5 w-1.5 rounded-full bg-white" />}
+                        </span>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+
+          {/* Model & Language Controls */}
+          <div className="mb-4 grid grid-cols-1 gap-3">
+            <div>
+              <span className="mb-1.5 block text-xs font-semibold text-[#171715] dark:text-[#F5F4EF]">
+                ElevenLabs Model
+              </span>
+              <div className="grid grid-cols-2 gap-1 rounded-lg bg-[#F2F0EA] p-1 dark:bg-[#222220]">
+                {(
+                  [
+                    { id: "eleven_v3", label: "Eleven v3" },
+                    { id: "eleven_multilingual_v2", label: "Multilingual v2" },
+                  ] as const
+                ).map((m) => (
+                  <button
+                    key={m.id}
+                    type="button"
+                    aria-pressed={elevenLabsModel === m.id}
+                    onClick={() => onChangeElevenLabsModel(m.id)}
+                    className={`rounded-md px-2 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
+                      elevenLabsModel === m.id
+                        ? "bg-white text-[#171715] shadow-xs dark:bg-[#1A1A18] dark:text-[#F5F4EF]"
+                        : "text-[#5F5E5A] hover:text-[#171715] dark:text-[#A3A199] dark:hover:text-[#F5F4EF]"
+                    }`}
+                  >
+                    {m.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div>
+              <span className="mb-1.5 block text-xs font-semibold text-[#171715] dark:text-[#F5F4EF]">
+                Language Code
+              </span>
+              <div className="grid grid-cols-3 gap-1 rounded-lg bg-[#F2F0EA] p-1 dark:bg-[#222220]">
+                {(
+                  [
+                    { id: "tl", label: "Tagalog (tl)" },
+                    { id: "en", label: "English (en)" },
+                    { id: "auto", label: "Auto" },
+                  ] as const
+                ).map((lang) => (
+                  <button
+                    key={lang.id}
+                    type="button"
+                    aria-pressed={elevenLabsLanguage === lang.id}
+                    onClick={() => onChangeElevenLabsLanguage(lang.id)}
+                    className={`rounded-md px-2 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
+                      elevenLabsLanguage === lang.id
+                        ? "bg-white text-[#171715] shadow-xs dark:bg-[#1A1A18] dark:text-[#F5F4EF]"
+                        : "text-[#5F5E5A] hover:text-[#171715] dark:text-[#A3A199] dark:hover:text-[#F5F4EF]"
+                    }`}
+                  >
+                    {lang.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+        </>
+      )}
 
       {/* Speaking Pace */}
       <div className="mb-4">
         <div className="mb-1.5 flex items-baseline justify-between">
-          <span id="pace-label" className="text-xs font-semibold text-[#171715]">
+          <span
+            id="pace-label"
+            className="text-xs font-semibold text-[#171715] dark:text-[#F5F4EF]"
+          >
             Speaking Pace
           </span>
-          <span className="font-mono text-xs tabular-nums text-[#5F5E5A]">
+          <span className="font-mono text-xs tabular-nums text-[#5F5E5A] dark:text-[#A3A199]">
             {wordCount > 0 ? `Est. ${formatTimecode(estimatedSeconds)}` : "00:00"}
           </span>
         </div>
         <div
           role="group"
           aria-labelledby="pace-label"
-          className="grid grid-cols-3 gap-1 rounded-lg bg-[#F2F0EA] p-1"
+          className="grid grid-cols-3 gap-1 rounded-lg bg-[#F2F0EA] p-1 dark:bg-[#222220]"
         >
           {PACE_OPTIONS.map((option) => {
             const active = pace === option.id;
@@ -206,8 +578,8 @@ export function VoiceConfigPanel({
                 onClick={() => onChangePace(option.id)}
                 className={`rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
                   active
-                    ? "bg-white text-[#171715] shadow-xs"
-                    : "text-[#5F5E5A] hover:text-[#171715]"
+                    ? "bg-white text-[#171715] shadow-xs dark:bg-[#1A1A18] dark:text-[#F5F4EF]"
+                    : "text-[#5F5E5A] hover:text-[#171715] dark:text-[#A3A199] dark:hover:text-[#F5F4EF]"
                 }`}
               >
                 {option.label}
@@ -219,13 +591,16 @@ export function VoiceConfigPanel({
 
       {/* Export Format Option */}
       <div className="mb-4">
-        <span id="export-format-label" className="mb-1.5 block text-xs font-semibold text-[#171715]">
+        <span
+          id="export-format-label"
+          className="mb-1.5 block text-xs font-semibold text-[#171715] dark:text-[#F5F4EF]"
+        >
           Export Format
         </span>
         <div
           role="group"
           aria-labelledby="export-format-label"
-          className="grid grid-cols-2 gap-1 rounded-lg bg-[#F2F0EA] p-1"
+          className="grid grid-cols-2 gap-1 rounded-lg bg-[#F2F0EA] p-1 dark:bg-[#222220]"
         >
           <button
             type="button"
@@ -233,8 +608,8 @@ export function VoiceConfigPanel({
             onClick={() => onChangeExportFormat("mp3")}
             className={`rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
               exportFormat === "mp3"
-                ? "bg-white text-[#171715] shadow-xs"
-                : "text-[#5F5E5A] hover:text-[#171715]"
+                ? "bg-white text-[#171715] shadow-xs dark:bg-[#1A1A18] dark:text-[#F5F4EF]"
+                : "text-[#5F5E5A] hover:text-[#171715] dark:text-[#A3A199] dark:hover:text-[#F5F4EF]"
             }`}
           >
             MP3 · 128 kbps
@@ -245,71 +620,79 @@ export function VoiceConfigPanel({
             onClick={() => onChangeExportFormat("wav")}
             className={`rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
               exportFormat === "wav"
-                ? "bg-white text-[#171715] shadow-xs"
-                : "text-[#5F5E5A] hover:text-[#171715]"
+                ? "bg-white text-[#171715] shadow-xs dark:bg-[#1A1A18] dark:text-[#F5F4EF]"
+                : "text-[#5F5E5A] hover:text-[#171715] dark:text-[#A3A199] dark:hover:text-[#F5F4EF]"
             }`}
           >
-            WAV · 24 kHz
+            {provider === "elevenlabs" ? "WAV · 44.1 kHz" : "WAV · 24 kHz"}
           </button>
         </div>
       </div>
 
-      {/* Optional Custom Pronunciation Notes */}
-      <div className="mb-4 border-t border-[#ECEAE4] pt-3.5">
-        <button
-          type="button"
-          onClick={() => setShowPronunciation((v) => !v)}
-          aria-expanded={showPronunciation}
-          className="flex w-full items-center justify-between text-xs font-medium text-[#5F5E5A] hover:text-[#171715]"
-        >
-          <span>Custom pronunciation notes (optional)</span>
-          {showPronunciation ? (
-            <ChevronUp className="h-3.5 w-3.5" aria-hidden="true" />
-          ) : (
-            <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
-          )}
-        </button>
+      {/* Optional Custom Pronunciation Notes (Gemini only) */}
+      {provider === "gemini" && (
+        <div className="mb-4 border-t border-[#ECEAE4] pt-3.5 dark:border-[#2E2E2A]">
+          <button
+            type="button"
+            onClick={() => setShowPronunciation((v) => !v)}
+            aria-expanded={showPronunciation}
+            className="flex w-full items-center justify-between text-xs font-medium text-[#5F5E5A] hover:text-[#171715] dark:text-[#A3A199] dark:hover:text-[#F5F4EF]"
+          >
+            <span>Custom pronunciation notes (optional)</span>
+            {showPronunciation ? (
+              <ChevronUp className="h-3.5 w-3.5" aria-hidden="true" />
+            ) : (
+              <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
+            )}
+          </button>
 
-        {showPronunciation && (
-          <div className="mt-2">
-            <label htmlFor="pronunciation-notes-input" className="sr-only">
-              Custom pronunciation notes
-            </label>
-            <textarea
-              id="pronunciation-notes-input"
-              rows={2}
-              value={pronunciationNotes}
-              onChange={(e) => onChangePronunciationNotes(e.target.value)}
-              placeholder='e.g. Spell out acronyms, brand names, or place names (e.g. "DOH as D-O-H")'
-              className="w-full resize-none rounded-lg border border-[#E5E3DC] bg-[#FAF9F6] px-3 py-2 text-xs leading-relaxed text-[#171715] placeholder:text-[#8A8882] focus:border-[#D94826] focus:bg-white focus:outline-none"
-            />
-          </div>
-        )}
-      </div>
+          {showPronunciation && (
+            <div className="mt-2">
+              <label htmlFor="pronunciation-notes-input" className="sr-only">
+                Custom pronunciation notes
+              </label>
+              <textarea
+                id="pronunciation-notes-input"
+                rows={2}
+                value={pronunciationNotes}
+                onChange={(e) => onChangePronunciationNotes(e.target.value)}
+                placeholder='e.g. Spell out acronyms, brand names, or place names (e.g. "DOH as D-O-H")'
+                className="w-full resize-none rounded-lg border border-[#E5E3DC] bg-[#FAF9F6] px-3 py-2 text-xs leading-relaxed text-[#171715] placeholder:text-[#8A8882] focus:border-[#D94826] focus:bg-white focus:outline-none dark:border-[#2E2E2A] dark:bg-[#222220] dark:text-[#F5F4EF] dark:placeholder:text-[#78756E] dark:focus:border-[#E85D3B] dark:focus:bg-[#1A1A18]"
+              />
+            </div>
+          )}
+        </div>
+      )}
 
       {/* Primary Synthesize Button */}
       <button
         type="button"
         onClick={onGenerateFull}
-        disabled={isGenerating}
+        disabled={
+          isGenerating || (provider === "elevenlabs" && elevenLabsConfigured === false)
+        }
         className="flex w-full items-center justify-center gap-2 rounded-lg bg-[#D94826] px-4 py-2.5 text-sm font-semibold text-white transition-colors duration-150 hover:bg-[#BE3B1C] disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D94826]"
       >
         {isGenerating ? (
           <>
             <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-            <span>Synthesizing {selectedVoiceId}...</span>
+            <span className="truncate">Synthesizing...</span>
           </>
         ) : (
           <>
-            <Volume2 className="h-4 w-4" aria-hidden="true" />
-            <span>Generate {selectedVoiceId} Audio</span>
+            <Volume2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span className="truncate">Generate {activeVoiceSummary}</span>
           </>
         )}
       </button>
 
-      <p className="mt-2 text-center font-mono text-[11px] tabular-nums text-[#5F5E5A]">
+      <p className="mt-2 text-center font-mono text-[11px] tabular-nums text-[#5F5E5A] dark:text-[#A3A199]">
         {wordCount} {wordCount === 1 ? "word" : "words"} ·{" "}
-        {exportFormat === "mp3" ? "MP3 128 kbps" : "WAV 24 kHz 16-bit"}
+        {exportFormat === "mp3"
+          ? "MP3 128 kbps"
+          : provider === "elevenlabs"
+            ? "WAV 44.1 kHz 16-bit"
+            : "WAV 24 kHz 16-bit"}
       </p>
     </aside>
   );
