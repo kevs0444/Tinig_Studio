@@ -1,0 +1,185 @@
+"use client";
+
+import { Download, Loader2, Pause, Play, Trash2, Volume2 } from "lucide-react";
+import type { AudioExportFormat, AudioTake } from "@/types";
+import { formatTimecode } from "@/utils/scriptUtils";
+import { formatFileSize } from "@/utils/wavUtils";
+
+interface TakesViewProps {
+  takes: AudioTake[];
+  activeTakeId: string | null;
+  isPlaying: boolean;
+  isGenerating: boolean;
+  convertingTakeId?: string | null;
+  voiceId: string;
+  onSelectAndPlayTake: (take: AudioTake) => void;
+  onDownloadTake: (take: AudioTake, format: AudioExportFormat) => void;
+  onDeleteTake: (takeId: string) => void;
+  onGenerateFull: () => void;
+}
+
+export function TakesView({
+  takes,
+  activeTakeId,
+  isPlaying,
+  isGenerating,
+  convertingTakeId = null,
+  voiceId,
+  onSelectAndPlayTake,
+  onDownloadTake,
+  onDeleteTake,
+  onGenerateFull,
+}: TakesViewProps) {
+  return (
+    <section
+      aria-label="Rendered audio takes"
+      className="rounded-xl border border-[#E5E3DC] bg-[#FFFFFF]"
+    >
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#ECEAE4] px-6 py-5">
+        <div>
+          <h1 className="font-display text-xl font-bold tracking-tight text-[#171715]">
+            Session Takes
+          </h1>
+          <p className="mt-1 text-xs text-[#5F5E5A]">
+            Compare voices, styles, and beat auditions rendered during this session.
+          </p>
+        </div>
+        <span className="font-mono text-xs tabular-nums text-[#5F5E5A]">
+          {takes.length} {takes.length === 1 ? "take" : "takes"}
+        </span>
+      </div>
+
+      {takes.length === 0 ? (
+        <div className="px-6 py-16 text-center">
+          <div className="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-lg bg-[#F2F0EA] text-[#5F5E5A]">
+            <Volume2 className="h-5 w-5" aria-hidden="true" />
+          </div>
+          <h2 className="font-display text-base font-semibold text-[#171715]">
+            No audio takes rendered yet
+          </h2>
+          <p className="mx-auto mt-1.5 max-w-md text-xs leading-relaxed text-[#5F5E5A]">
+            Generate a full narration take with {voiceId} or audition any individual beat to compare takes and download MP3 or WAV audio files.
+          </p>
+          <button
+            type="button"
+            onClick={onGenerateFull}
+            disabled={isGenerating}
+            className="mt-5 inline-flex items-center gap-2 rounded-lg bg-[#D94826] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#BE3B1C] disabled:opacity-60"
+          >
+            <Volume2 className="h-4 w-4" aria-hidden="true" />
+            <span>Generate First Take</span>
+          </button>
+        </div>
+      ) : (
+        <ul className="divide-y divide-[#ECEAE4]">
+          {takes.map((take) => {
+            const isCurrent = take.id === activeTakeId;
+            const isCurrentPlaying = isCurrent && isPlaying;
+            return (
+              <li
+                key={take.id}
+                className={`flex flex-wrap items-center justify-between gap-4 px-6 py-4 transition-colors ${
+                  isCurrent ? "bg-[#FDF3F0]" : "hover:bg-[#FAF9F6]"
+                }`}
+              >
+                <div className="flex min-w-0 flex-1 items-center gap-4">
+                  <button
+                    type="button"
+                    onClick={() => onSelectAndPlayTake(take)}
+                    aria-label={
+                      isCurrentPlaying
+                        ? `Pause ${take.label}`
+                        : `Play ${take.label}`
+                    }
+                    className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg transition-colors ${
+                      isCurrent
+                        ? "bg-[#D94826] text-white hover:bg-[#BE3B1C]"
+                        : "bg-[#171715] text-white hover:bg-[#2C2C28]"
+                    }`}
+                  >
+                    {isCurrentPlaying ? (
+                      <Pause className="h-4 w-4" aria-hidden="true" />
+                    ) : (
+                      <Play className="h-4 w-4" aria-hidden="true" />
+                    )}
+                  </button>
+
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-sm font-semibold text-[#171715]">
+                      {take.label}
+                    </p>
+                    <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-[#5F5E5A]">
+                      <span className="font-mono text-[#171715]">{take.voiceId}</span>
+                      <span aria-hidden="true">·</span>
+                      <span>{take.styleLabel}</span>
+                      <span aria-hidden="true">·</span>
+                      <span className="font-mono tabular-nums">
+                        {formatTimecode(take.durationSeconds)}
+                      </span>
+                      <span aria-hidden="true">·</span>
+                      <span className="font-mono tabular-nums">
+                        MP3 {formatFileSize(take.mp3ByteLength)}
+                      </span>
+                      <span aria-hidden="true">·</span>
+                      <span>{take.createdAt}</span>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Mini waveform bars */}
+                <div
+                  aria-hidden="true"
+                  className="hidden h-8 w-36 items-center gap-[2px] lg:flex"
+                >
+                  {take.peaks.slice(0, 36).map((p, idx) => (
+                    <span
+                      key={idx}
+                      style={{ height: `${Math.max(15, Math.round(p * 100))}%` }}
+                      className={`w-[2px] rounded-full ${
+                        isCurrent ? "bg-[#D94826]" : "bg-[#D4D1C7]"
+                      }`}
+                    />
+                  ))}
+                </div>
+
+                <div className="flex items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => onDownloadTake(take, "mp3")}
+                    aria-label={`Download ${take.label} as MP3`}
+                    className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#171715] bg-[#171715] px-3 text-xs font-medium text-white transition-colors hover:bg-[#2C2C28] whitespace-nowrap"
+                  >
+                    <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>MP3</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onDownloadTake(take, "wav")}
+                    disabled={convertingTakeId === take.id}
+                    aria-label={`Download ${take.label} as WAV`}
+                    className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#E5E3DC] bg-white px-3 text-xs font-medium text-[#171715] transition-colors hover:border-[#171715] disabled:opacity-50 whitespace-nowrap"
+                  >
+                    {convertingTakeId === take.id ? (
+                      <Loader2 className="h-3.5 w-3.5 animate-spin text-[#D94826]" aria-hidden="true" />
+                    ) : (
+                      <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                    )}
+                    <span>WAV</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onDeleteTake(take.id)}
+                    aria-label={`Delete take ${take.label}`}
+                    className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-[#8A8882] transition-colors hover:bg-[#F2F0EA] hover:text-[#DC2626]"
+                  >
+                    <Trash2 className="h-4 w-4" aria-hidden="true" />
+                  </button>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </section>
+  );
+}

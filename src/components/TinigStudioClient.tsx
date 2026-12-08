@@ -1,0 +1,820 @@
+"use client";
+
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import { AlertCircle, X } from "lucide-react";
+import {
+  SAMPLE_PROJECT_TITLE,
+  SAMPLE_SCRIPT,
+  STYLE_PRESETS,
+  VOICE_PROFILES,
+  type PaceOption,
+} from "@/data/scriptData";
+import type {
+  ActiveTab,
+  AudioExportFormat,
+  AudioTake,
+  EditorMode,
+  TtsApiResponse,
+} from "@/types";
+import {
+  buildDownloadFilename,
+  computeBeatTimings,
+  computeScriptStats,
+  deriveTitleFromScript,
+  findActiveBeatIndex,
+  joinBeatsToScript,
+  splitScriptIntoBeats,
+  type TimedBeat,
+} from "@/utils/scriptUtils";
+import { convertAudioBlobUrlToWav, createAudioBlobUrl } from "@/utils/wavUtils";
+import { TopBar } from "@/components/TopBar";
+import { WaveformDeck } from "@/components/WaveformDeck";
+import { ScriptWorkbench } from "@/components/ScriptWorkbench";
+import { VoiceConfigPanel } from "@/components/VoiceConfigPanel";
+import { TakesView } from "@/components/TakesView";
+import { SrtExportView } from "@/components/SrtExportView";
+
+const STORAGE_KEY = "tinig_studio_state_v3";
+const PREV_STORAGE_KEY = "tinig_studio_state_v2";
+
+interface PersistedState {
+  projectTitle: string;
+  scriptText: string;
+  voiceId: string;
+  styleId: string;
+  customStylePrompt: string;
+  pace: PaceOption;
+  exportFormat: AudioExportFormat;
+  pronunciationNotes: string;
+}
+
+const DEFAULT_STYLE = STYLE_PRESETS[0];
+
+const DEFAULT_PERSISTED_STATE: PersistedState = {
+  projectTitle: "",
+  scriptText: "",
+  voiceId: "fil-PH-Studio-Juan",
+  styleId: DEFAULT_STYLE.id,
+  customStylePrompt: DEFAULT_STYLE.instruction,
+  pace: "natural",
+  exportFormat: "mp3",
+  pronunciationNotes: "",
+};
+
+function readPersistedState(): PersistedState {
+  if (typeof window === "undefined") return DEFAULT_PERSISTED_STATE;
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    if (!raw) {
+      const prevRaw = window.localStorage.getItem(PREV_STORAGE_KEY);
+      if (prevRaw) {
+        const prev = JSON.parse(prevRaw) as Partial<PersistedState>;
+        return {
+          ...DEFAULT_PERSISTED_STATE,
+          projectTitle: typeof prev.projectTitle === "string" ? prev.projectTitle : "",
+          scriptText: typeof prev.scriptText === "string" ? prev.scriptText : "",
+        };
+      }
+      return DEFAULT_PERSISTED_STATE;
+    }
+    const parsed = JSON.parse(raw) as Partial<PersistedState>;
+    const validVoice = VOICE_PROFILES.some((v) => v.id === parsed.voiceId)
+      ? (parsed.voiceId as string)
+      : DEFAULT_PERSISTED_STATE.voiceId;
+    const validStyle = STYLE_PRESETS.some((s) => s.id === parsed.styleId)
+      ? (parsed.styleId as string)
+      : DEFAULT_PERSISTED_STATE.styleId;
+    const validPace: PaceOption =
+      parsed.pace === "measured" || parsed.pace === "natural" || parsed.pace === "brisk"
+        ? parsed.pace
+        : DEFAULT_PERSISTED_STATE.pace;
+    const validFormat: AudioExportFormat =
+      parsed.exportFormat === "wav" || parsed.exportFormat === "mp3"
+        ? parsed.exportFormat
+        : DEFAULT_PERSISTED_STATE.exportFormat;
+
+    return {
+      projectTitle:
+        typeof parsed.projectTitle === "string"
+          ? parsed.projectTitle
+          : DEFAULT_PERSISTED_STATE.projectTitle,
+      scriptText:
+        typeof parsed.scriptText === "string"
+          ? parsed.scriptText
+          : DEFAULT_PERSISTED_STATE.scriptText,
+      voiceId: validVoice,
+      styleId: validStyle,
+      customStylePrompt:
+        typeof parsed.customStylePrompt === "string"
+          ? parsed.customStylePrompt
+          : DEFAULT_PERSISTED_STATE.customStylePrompt,
+      pace: validPace,
+      exportFormat: validFormat,
+      pronunciationNotes:
+        typeof parsed.pronunciationNotes === "string"
+          ? parsed.pronunciationNotes
+          : DEFAULT_PERSISTED_STATE.pronunciationNotes,
+    };
+  } catch {
+    return DEFAULT_PERSISTED_STATE;
+  }
+}
+
+interface TinigStudioClientProps {
+  showLockButton: boolean;
+}
+
+export function TinigStudioClient({ showLockButton }: TinigStudioClientProps) {
+  const router = useRouter();
+  const hasHydratedRef = useRef(false);
+
+  const [activeTab, setActiveTab] = useState<ActiveTab>("studio");
+  const [editorMode, setEditorMode] = useState<EditorMode>("full");
+  const [projectTitle, setProjectTitle] = useState(DEFAULT_PERSISTED_STATE.projectTitle);
+  const [scriptText, setScriptText] = useState(DEFAULT_PERSISTED_STATE.scriptText);
+  const [voiceId, setVoiceId] = useState(DEFAULT_PERSISTED_STATE.voiceId);
+  const [styleId, setStyleId] = useState(DEFAULT_PERSISTED_STATE.styleId);
+  const [customStylePrompt, setCustomStylePrompt] = useState(
+    DEFAULT_PERSISTED_STATE.customStylePrompt
+  );
+  const [pace, setPace] = useState<PaceOption>(DEFAULT_PERSISTED_STATE.pace);
+  const [exportFormat, setExportFormat] = useState<AudioExportFormat>(
+    DEFAULT_PERSISTED_STATE.exportFormat
+  );
+  const [pronunciationNotes, setPronunciationNotes] = useState(
+    DEFAULT_PERSISTED_STATE.pronunciationNotes
+  );
+
+  const [takes, setTakes] = useState<AudioTake[]>([]);
+  const [activeTakeId, setActiveTakeId] = useState<string | null>(null);
+  const [isGeneratingFull, setIsGeneratingFull] = useState(false);
+  const [auditioningBeatIndex, setAuditioningBeatIndex] = useState<number | null>(null);
+  const [convertingTakeId, setConvertingTakeId] = useState<string | null>(null);
+  const [generatingLabel, setGeneratingLabel] = useState("");
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
+  // Audio playback state
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [currentTime, setCurrentTime] = useState(0);
+  const [duration, setDuration] = useState(0);
+  const [playbackRate, setPlaybackRate] = useState(1);
+  const [isMuted, setIsMuted] = useState(false);
+
+  const activeTake = useMemo(
+    () => takes.find((t) => t.id === activeTakeId) ?? null,
+    [takes, activeTakeId]
+  );
+
+  // Hydration-safe localStorage restore on client mount
+  useEffect(() => {
+    const saved = readPersistedState();
+    setProjectTitle(saved.projectTitle);
+    setScriptText(saved.scriptText);
+    setVoiceId(saved.voiceId);
+    setStyleId(saved.styleId);
+    setCustomStylePrompt(saved.customStylePrompt);
+    setPace(saved.pace);
+    setExportFormat(saved.exportFormat);
+    setPronunciationNotes(saved.pronunciationNotes);
+    hasHydratedRef.current = true;
+  }, []);
+
+  // Persist user script and voice configuration locally after hydration
+  useEffect(() => {
+    if (!hasHydratedRef.current) return;
+    try {
+      const payload: PersistedState = {
+        projectTitle,
+        scriptText,
+        voiceId,
+        styleId,
+        customStylePrompt,
+        pace,
+        exportFormat,
+        pronunciationNotes,
+      };
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+    } catch {
+      // Ignore storage quota issues
+    }
+  }, [
+    projectTitle,
+    scriptText,
+    voiceId,
+    styleId,
+    customStylePrompt,
+    pace,
+    exportFormat,
+    pronunciationNotes,
+  ]);
+
+  // Revoke object URLs on unmount
+  const takesRef = useRef<AudioTake[]>(takes);
+  takesRef.current = takes;
+  useEffect(() => {
+    return () => {
+      for (const take of takesRef.current) {
+        URL.revokeObjectURL(take.mp3Url);
+        if (take.wavUrl && take.wavUrl !== take.mp3Url) {
+          URL.revokeObjectURL(take.wavUrl);
+        }
+      }
+    };
+  }, []);
+
+  // Sync audio element source when activeTake changes
+  useEffect(() => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    if (!activeTake) {
+      audio.pause();
+      audio.removeAttribute("src");
+      audio.load();
+      setIsPlaying(false);
+      setCurrentTime(0);
+      setDuration(0);
+      return;
+    }
+
+    if (audio.src !== activeTake.audioUrl) {
+      audio.src = activeTake.audioUrl;
+      audio.playbackRate = playbackRate;
+      audio.muted = isMuted;
+      setCurrentTime(0);
+      setDuration(activeTake.durationSeconds);
+    }
+  }, [activeTake, playbackRate, isMuted]);
+
+  // Sync playbackRate & mute changes
+  useEffect(() => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    audio.playbackRate = playbackRate;
+    audio.muted = isMuted;
+  }, [playbackRate, isMuted]);
+
+  const stats = useMemo(() => computeScriptStats(scriptText, pace), [scriptText, pace]);
+  const rawBeats = useMemo(() => splitScriptIntoBeats(scriptText), [scriptText]);
+
+  const fullAudioTake = useMemo(
+    () =>
+      activeTake?.scope === "full"
+        ? activeTake
+        : takes.find((t) => t.scope === "full") ?? null,
+    [activeTake, takes]
+  );
+
+  const timingBaseDuration = fullAudioTake?.durationSeconds || stats.estimatedSeconds;
+  const timedBeats = useMemo(
+    () => computeBeatTimings(rawBeats, timingBaseDuration),
+    [rawBeats, timingBaseDuration]
+  );
+
+  const isFullTakeActive = activeTake?.scope === "full";
+  const activeBeatIndex = useMemo(() => {
+    if (!isFullTakeActive || (!isPlaying && currentTime === 0)) return -1;
+    return findActiveBeatIndex(timedBeats, currentTime);
+  }, [isFullTakeActive, isPlaying, currentTime, timedBeats]);
+
+  const handleScriptTextChange = useCallback(
+    (nextText: string, options?: { suggestTitleIfEmpty?: boolean }) => {
+      setScriptText((prevText) => {
+        const wasEmpty = !prevText.trim();
+        const nowHasText = Boolean(nextText.trim());
+        if (options?.suggestTitleIfEmpty && wasEmpty && nowHasText) {
+          setProjectTitle((prevTitle) =>
+            prevTitle.trim() ? prevTitle : deriveTitleFromScript(nextText)
+          );
+        }
+        return nextText;
+      });
+    },
+    []
+  );
+
+  const handleSelectStyle = (nextStyleId: string) => {
+    setStyleId(nextStyleId);
+    const preset = STYLE_PRESETS.find((p) => p.id === nextStyleId);
+    if (preset) {
+      setCustomStylePrompt(preset.instruction);
+    }
+  };
+
+  const playTakeImmediately = useCallback(
+    (url: string, durationSec: number) => {
+      const audio = audioRef.current;
+      if (!audio) return;
+      audio.src = url;
+      audio.currentTime = 0;
+      audio.playbackRate = playbackRate;
+      audio.muted = isMuted;
+      setCurrentTime(0);
+      setDuration(durationSec);
+      audio
+        .play()
+        .then(() => setIsPlaying(true))
+        .catch(() => {
+          setIsPlaying(false);
+        });
+    },
+    [playbackRate, isMuted]
+  );
+
+  const synthesizeText = useCallback(
+    async (options: {
+      text: string;
+      scope: "full" | "beat";
+      beatIndex?: number;
+      label: string;
+    }) => {
+      const trimmed = options.text.trim();
+      if (!trimmed) {
+        setErrorMessage(
+          "Script text cannot be empty. Enter at least one sentence to generate voice."
+        );
+        return;
+      }
+
+      setErrorMessage(null);
+      setGeneratingLabel(options.label);
+      if (options.scope === "full") {
+        setIsGeneratingFull(true);
+      } else if (typeof options.beatIndex === "number") {
+        setAuditioningBeatIndex(options.beatIndex);
+      }
+
+      try {
+        const response = await fetch("/api/tts", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            text: trimmed,
+            voiceId,
+            style: customStylePrompt,
+            pace,
+            pronunciationNotes,
+          }),
+        });
+
+        if (response.status === 401) {
+          router.refresh();
+          throw new Error("Session locked. Please unlock Tinig Studio with your passcode.");
+        }
+
+        const data = (await response.json()) as TtsApiResponse;
+        if (!response.ok || !data.audioBase64) {
+          throw new Error(data.error || "Unable to synthesize speech right now.");
+        }
+
+        const peaks =
+          Array.isArray(data.peaks) && data.peaks.length > 0
+            ? data.peaks
+            : Array.from({ length: 92 }, () => 0.25);
+        const mp3Url = createAudioBlobUrl(data.audioBase64, "audio/mpeg");
+        const wavUrl = data.wavBase64
+          ? createAudioBlobUrl(data.wavBase64, "audio/wav")
+          : null;
+        const stylePreset = STYLE_PRESETS.find((s) => s.id === styleId);
+
+        const newTake: AudioTake = {
+          id: `take-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+          label: options.label,
+          scope: options.scope,
+          beatIndex: options.beatIndex,
+          voiceId: data.voiceId || voiceId,
+          styleLabel: stylePreset?.label || "Custom",
+          pace,
+          audioUrl: mp3Url,
+          mp3Url,
+          wavUrl,
+          durationSeconds: data.durationSeconds,
+          sampleRate: data.sampleRate || 24000,
+          bitrateKbps: data.bitrateKbps || 128,
+          mp3ByteLength: data.byteLength,
+          wavByteLength:
+            data.wavByteLength ||
+            Math.max(data.byteLength, Math.round(data.durationSeconds * 24000 * 2)),
+          peaks,
+          createdAt: new Date().toLocaleTimeString([], {
+            hour: "2-digit",
+            minute: "2-digit",
+          }),
+          textSnapshot: trimmed,
+        };
+
+        setTakes((prev) => [newTake, ...prev]);
+        setActiveTakeId(newTake.id);
+        playTakeImmediately(newTake.audioUrl, newTake.durationSeconds);
+      } catch (err: unknown) {
+        const message =
+          err instanceof Error ? err.message : "Voice synthesis failed. Please try again.";
+        setErrorMessage(message);
+      } finally {
+        setIsGeneratingFull(false);
+        setAuditioningBeatIndex(null);
+        setGeneratingLabel("");
+      }
+    },
+    [
+      voiceId,
+      customStylePrompt,
+      pace,
+      pronunciationNotes,
+      styleId,
+      playTakeImmediately,
+      router,
+    ]
+  );
+
+  const handleGenerateFull = () => {
+    if (activeTab === "takes" || activeTab === "srt") {
+      setActiveTab("studio");
+    }
+    const cleanTitle = projectTitle.trim() || "Full Narration";
+    void synthesizeText({
+      text: scriptText,
+      scope: "full",
+      label: `${cleanTitle} — Full Take`,
+    });
+  };
+
+  const handleAuditionBeat = (beat: TimedBeat) => {
+    void synthesizeText({
+      text: beat.text,
+      scope: "beat",
+      beatIndex: beat.index - 1,
+      label: `Beat ${String(beat.index).padStart(2, "0")} Audition`,
+    });
+  };
+
+  const handleTogglePlay = () => {
+    const audio = audioRef.current;
+    if (!audio || !activeTake) return;
+    if (isPlaying) {
+      audio.pause();
+      setIsPlaying(false);
+    } else {
+      audio
+        .play()
+        .then(() => setIsPlaying(true))
+        .catch(() => setIsPlaying(false));
+    }
+  };
+
+  const handleSeek = (timeSeconds: number) => {
+    const audio = audioRef.current;
+    if (!audio || !activeTake) return;
+    const maxDur = duration || activeTake.durationSeconds;
+    const clamped = Math.max(0, Math.min(maxDur, timeSeconds));
+    audio.currentTime = clamped;
+    setCurrentTime(clamped);
+  };
+
+  const handleSkip = (deltaSeconds: number) => {
+    handleSeek(currentTime + deltaSeconds);
+  };
+
+  const handleSeekToBeat = (beat: TimedBeat) => {
+    if (!isFullTakeActive && fullAudioTake) {
+      setActiveTakeId(fullAudioTake.id);
+      const audio = audioRef.current;
+      if (audio) {
+        audio.src = fullAudioTake.audioUrl;
+        audio.currentTime = beat.startSeconds;
+        setCurrentTime(beat.startSeconds);
+        audio
+          .play()
+          .then(() => setIsPlaying(true))
+          .catch(() => setIsPlaying(false));
+      }
+      return;
+    }
+    handleSeek(beat.startSeconds);
+  };
+
+  const handleSelectAndPlayTake = (take: AudioTake) => {
+    if (take.id === activeTakeId) {
+      handleTogglePlay();
+      return;
+    }
+    setActiveTakeId(take.id);
+    playTakeImmediately(take.audioUrl, take.durationSeconds);
+  };
+
+  const handleDeleteTake = (takeId: string) => {
+    setTakes((prev) => {
+      const target = prev.find((t) => t.id === takeId);
+      if (target) {
+        URL.revokeObjectURL(target.mp3Url);
+        if (target.wavUrl && target.wavUrl !== target.mp3Url) {
+          URL.revokeObjectURL(target.wavUrl);
+        }
+      }
+      const next = prev.filter((t) => t.id !== takeId);
+      if (activeTakeId === takeId) {
+        setActiveTakeId(next[0]?.id ?? null);
+      }
+      return next;
+    });
+  };
+
+  const triggerDownload = (href: string, filename: string) => {
+    const link = document.createElement("a");
+    link.href = href;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+  };
+
+  const handleDownloadTake = async (
+    take: AudioTake,
+    format: AudioExportFormat = exportFormat
+  ) => {
+    const filename = buildDownloadFilename(
+      take.scope === "beat"
+        ? `${projectTitle}-beat-${(take.beatIndex ?? 0) + 1}`
+        : projectTitle,
+      take.voiceId,
+      format
+    );
+
+    if (format === "mp3") {
+      triggerDownload(take.mp3Url, filename);
+      return;
+    }
+
+    if (take.wavUrl) {
+      triggerDownload(take.wavUrl, filename);
+      return;
+    }
+
+    try {
+      setConvertingTakeId(take.id);
+      const { wavUrl, byteLength } = await convertAudioBlobUrlToWav(take.mp3Url);
+      setTakes((prev) =>
+        prev.map((item) =>
+          item.id === take.id ? { ...item, wavUrl, wavByteLength: byteLength } : item
+        )
+      );
+      triggerDownload(wavUrl, filename);
+    } catch (err: unknown) {
+      setErrorMessage(
+        err instanceof Error
+          ? err.message
+          : "Unable to convert audio to WAV in this browser."
+      );
+    } finally {
+      setConvertingTakeId(null);
+    }
+  };
+
+  const handleDownloadSrt = (srtContent: string) => {
+    const blob = new Blob([srtContent], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    triggerDownload(url, buildDownloadFilename(projectTitle, voiceId, "srt"));
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+
+  const handleUpdateBeatText = (index: number, newText: string) => {
+    const updated = rawBeats.map((b, i) => (i === index ? { ...b, text: newText } : b));
+    setScriptText(joinBeatsToScript(updated));
+  };
+
+  const handleAddBeat = () => {
+    const trimmed = scriptText.trim();
+    setScriptText(
+      trimmed ? `${trimmed}\n\nBagong linya ng kuwento.` : "Bagong linya ng kuwento."
+    );
+  };
+
+  const handleRemoveBeat = (index: number) => {
+    const next = rawBeats.filter((_, i) => i !== index);
+    setScriptText(joinBeatsToScript(next));
+  };
+
+  const handleClearScript = () => {
+    setScriptText("");
+    setProjectTitle("");
+    setErrorMessage(null);
+  };
+
+  const handleLoadSample = () => {
+    setProjectTitle(SAMPLE_PROJECT_TITLE);
+    setScriptText(SAMPLE_SCRIPT);
+    setErrorMessage(null);
+  };
+
+  const handleLockStudio = async () => {
+    await fetch("/api/auth", { method: "DELETE" }).catch(() => {});
+    router.refresh();
+  };
+
+  const isSynthesizingAny = isGeneratingFull || auditioningBeatIndex !== null;
+
+  return (
+    <div className="min-h-screen bg-[#F7F6F2] text-[#171715]">
+      <TopBar
+        activeTab={activeTab}
+        onSelectTab={setActiveTab}
+        takesCount={takes.length}
+        isGenerating={isSynthesizingAny}
+        onGenerateFull={handleGenerateFull}
+        showLockButton={showLockButton}
+        onLockStudio={handleLockStudio}
+      />
+
+      {/* Shared HTMLAudioElement for reliable playback */}
+      <audio
+        ref={audioRef}
+        onTimeUpdate={(e) => setCurrentTime(e.currentTarget.currentTime)}
+        onLoadedMetadata={(e) => {
+          const d = e.currentTarget.duration;
+          if (Number.isFinite(d) && d > 0) setDuration(d);
+        }}
+        onEnded={() => {
+          setIsPlaying(false);
+          setCurrentTime(0);
+        }}
+        onPause={() => setIsPlaying(false)}
+        onPlay={() => setIsPlaying(true)}
+        className="hidden"
+      />
+
+      <main className="mx-auto max-w-[1380px] px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+        {/* Error Feedback Banner */}
+        {errorMessage && (
+          <div
+            role="alert"
+            className="mb-6 flex items-start justify-between gap-3 rounded-lg border border-[#F2C6BE] bg-[#FEF4F2] px-4 py-3 text-sm text-[#991B1B]"
+          >
+            <div className="flex items-start gap-2.5">
+              <AlertCircle
+                className="mt-0.5 h-4 w-4 shrink-0 text-[#DC2626]"
+                aria-hidden="true"
+              />
+              <span>{errorMessage}</span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setErrorMessage(null)}
+              aria-label="Dismiss error"
+              className="rounded p-1 text-[#991B1B] hover:bg-[#FDE6E2]"
+            >
+              <X className="h-4 w-4" aria-hidden="true" />
+            </button>
+          </div>
+        )}
+
+        {activeTab === "studio" && (
+          <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
+            {/* Primary Left Column: Audio Deck + Script Workbench */}
+            <div className="flex flex-col gap-6 lg:col-span-8">
+              <WaveformDeck
+                activeTake={activeTake}
+                exportFormat={exportFormat}
+                onChangeExportFormat={setExportFormat}
+                isGenerating={isSynthesizingAny}
+                isConvertingWav={Boolean(activeTake && convertingTakeId === activeTake.id)}
+                generatingLabel={generatingLabel}
+                isPlaying={isPlaying}
+                currentTime={currentTime}
+                duration={duration}
+                playbackRate={playbackRate}
+                isMuted={isMuted}
+                voiceId={voiceId}
+                estimatedSeconds={stats.estimatedSeconds}
+                onTogglePlay={handleTogglePlay}
+                onSeek={handleSeek}
+                onSkip={handleSkip}
+                onChangeRate={setPlaybackRate}
+                onToggleMute={() => setIsMuted((m) => !m)}
+                onDownload={handleDownloadTake}
+                onGenerateFull={handleGenerateFull}
+              />
+
+              <ScriptWorkbench
+                projectTitle={projectTitle}
+                onChangeProjectTitle={setProjectTitle}
+                scriptText={scriptText}
+                onChangeScriptText={handleScriptTextChange}
+                timedBeats={timedBeats}
+                stats={stats}
+                editorMode={editorMode}
+                onChangeEditorMode={setEditorMode}
+                activeBeatIndex={activeBeatIndex}
+                hasFullAudio={Boolean(fullAudioTake)}
+                auditioningBeatIndex={auditioningBeatIndex}
+                isGeneratingFull={isGeneratingFull}
+                onUpdateBeatText={handleUpdateBeatText}
+                onAddBeat={handleAddBeat}
+                onRemoveBeat={handleRemoveBeat}
+                onAuditionBeat={handleAuditionBeat}
+                onSeekToBeat={handleSeekToBeat}
+                onClearScript={handleClearScript}
+                onLoadSample={handleLoadSample}
+              />
+            </div>
+
+            {/* Right Configuration Rail */}
+            <div className="lg:col-span-4 lg:sticky lg:top-6">
+              <VoiceConfigPanel
+                selectedVoiceId={voiceId}
+                onSelectVoice={setVoiceId}
+                selectedStyleId={styleId}
+                onSelectStyle={handleSelectStyle}
+                customStylePrompt={customStylePrompt}
+                onChangeCustomStylePrompt={setCustomStylePrompt}
+                pace={pace}
+                onChangePace={setPace}
+                exportFormat={exportFormat}
+                onChangeExportFormat={setExportFormat}
+                pronunciationNotes={pronunciationNotes}
+                onChangePronunciationNotes={setPronunciationNotes}
+                estimatedSeconds={stats.estimatedSeconds}
+                wordCount={stats.wordCount}
+                isGenerating={isSynthesizingAny}
+                onGenerateFull={handleGenerateFull}
+              />
+            </div>
+          </div>
+        )}
+
+        {activeTab === "beats" && (
+          <div className="flex flex-col gap-6">
+            <WaveformDeck
+              activeTake={activeTake}
+              exportFormat={exportFormat}
+              onChangeExportFormat={setExportFormat}
+              isGenerating={isSynthesizingAny}
+              isConvertingWav={Boolean(activeTake && convertingTakeId === activeTake.id)}
+              generatingLabel={generatingLabel}
+              isPlaying={isPlaying}
+              currentTime={currentTime}
+              duration={duration}
+              playbackRate={playbackRate}
+              isMuted={isMuted}
+              voiceId={voiceId}
+              estimatedSeconds={stats.estimatedSeconds}
+              onTogglePlay={handleTogglePlay}
+              onSeek={handleSeek}
+              onSkip={handleSkip}
+              onChangeRate={setPlaybackRate}
+              onToggleMute={() => setIsMuted((m) => !m)}
+              onDownload={handleDownloadTake}
+              onGenerateFull={handleGenerateFull}
+            />
+            <ScriptWorkbench
+              projectTitle={projectTitle}
+              onChangeProjectTitle={setProjectTitle}
+              scriptText={scriptText}
+              onChangeScriptText={handleScriptTextChange}
+              timedBeats={timedBeats}
+              stats={stats}
+              editorMode="beats"
+              onChangeEditorMode={setEditorMode}
+              activeBeatIndex={activeBeatIndex}
+              hasFullAudio={Boolean(fullAudioTake)}
+              auditioningBeatIndex={auditioningBeatIndex}
+              isGeneratingFull={isGeneratingFull}
+              onUpdateBeatText={handleUpdateBeatText}
+              onAddBeat={handleAddBeat}
+              onRemoveBeat={handleRemoveBeat}
+              onAuditionBeat={handleAuditionBeat}
+              onSeekToBeat={handleSeekToBeat}
+              onClearScript={handleClearScript}
+              onLoadSample={handleLoadSample}
+              showFullHeaderControls={false}
+            />
+          </div>
+        )}
+
+        {activeTab === "takes" && (
+          <TakesView
+            takes={takes}
+            activeTakeId={activeTakeId}
+            isPlaying={isPlaying}
+            isGenerating={isSynthesizingAny}
+            convertingTakeId={convertingTakeId}
+            voiceId={voiceId}
+            onSelectAndPlayTake={handleSelectAndPlayTake}
+            onDownloadTake={handleDownloadTake}
+            onDeleteTake={handleDeleteTake}
+            onGenerateFull={handleGenerateFull}
+          />
+        )}
+
+        {activeTab === "srt" && (
+          <SrtExportView
+            timedBeats={timedBeats}
+            isCalibratedToAudio={Boolean(fullAudioTake)}
+            totalDurationSeconds={timingBaseDuration}
+            onDownloadSrt={handleDownloadSrt}
+          />
+        )}
+      </main>
+    </div>
+  );
+}
