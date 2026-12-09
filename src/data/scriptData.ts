@@ -8,6 +8,7 @@ export interface VoiceProfile {
   role: string;
   description: string;
   defaultStyle: string;
+  defaultBroadcastWarmth?: boolean;
 }
 
 export interface StylePreset {
@@ -48,10 +49,24 @@ export const VOICE_PROFILES: VoiceProfile[] = [
     label: "fil-PH-Studio-Juan",
     locale: "fil-PH",
     gender: "Male",
-    role: "Creator Host",
-    description: "Energetic, conversational male host voice tailored for YouTube, TikTok, and reels.",
+    role: "Pinoy Taglish Host (Juan)",
+    description:
+      "Fluent Metro Manila Tagalog with natural Pinoy-accented English code-switching (Orus + Broadcast Mic Warmth).",
     defaultStyle:
-      "Upbeat, engaging Filipino creator voice with natural Taglish rhythm and bright energy.",
+      "Speak like a fluent Metro Manila Filipino creator host (Juan). Flowing native Tagalog with natural Pinoy-accented English code-switching and warm chesty resonance—never switch into an American accent on English words.",
+    defaultBroadcastWarmth: true,
+  },
+  {
+    id: "fil-PH-Pinoy-Deep",
+    label: "fil-PH-Pinoy-Deep",
+    locale: "fil-PH",
+    gender: "Male",
+    role: "Deep Pinoy Broadcaster",
+    description:
+      "Slightly deeper Metro Manila broadcast narrator for Tagalog & Taglish documentaries (Alnilam + Broadcast Mic Warmth).",
+    defaultStyle:
+      "Steady, resonant Metro Manila Filipino documentary broadcaster with fluent Tagalog rhythm and natural Philippine-accented English on mixed terms.",
+    defaultBroadcastWarmth: true,
   },
   {
     id: "fil-PH-Standard-C",
@@ -61,7 +76,8 @@ export const VOICE_PROFILES: VoiceProfile[] = [
     role: "Standard Narrator",
     description: "Warm, steady male Tagalog narrator built for clear everyday storytelling.",
     defaultStyle:
-      "Clear, natural Filipino male narration with warm inflection and crisp enunciation.",
+      "Clear, fluent Filipino male narration with natural Tagalog vowels and smooth Pinoy English handling.",
+    defaultBroadcastWarmth: false,
   },
   {
     id: "fil-PH-Standard-D",
@@ -71,33 +87,40 @@ export const VOICE_PROFILES: VoiceProfile[] = [
     role: "Broadcast Anchor",
     description: "Deeper, resonant male voice suited for documentaries, news, and announcements.",
     defaultStyle:
-      "Authoritative Filipino broadcast voice with poised pacing and strong cadence.",
+      "Authoritative Filipino broadcast voice with poised Tagalog pacing and consistent Philippine accent on English terms.",
+    defaultBroadcastWarmth: true,
   },
 ];
 
 export const STYLE_PRESETS: StylePreset[] = [
   {
-    id: "standard",
-    label: "Standard Narration",
+    id: "taglish",
+    label: "Pinoy Taglish",
     instruction:
-      "Clean, neutral Filipino text-to-speech delivery with balanced studio clarity and natural Tagalog/English pronunciation.",
+      "Fluent Metro Manila Pinoy Taglish host. Keep one consistent Filipino voice across Tagalog and English words—smooth native Tagalog cadence, Philippine-accented English pronunciation (pure vowels, light tapped r, crisp t/d/p/k), lively kuya-style hook energy, and zero sudden American accent shift.",
+  },
+  {
+    id: "broadcaster",
+    label: "Pinoy Broadcaster",
+    instruction:
+      "Charismatic Philippine TV/radio documentary and explainer broadcaster (Metro Manila Tagalog). Warm chesty resonance, crisp fluent Filipino cadence, Pinoy-accented English on loanwords, and confident studio delivery.",
   },
   {
     id: "documentary",
     label: "Documentary",
     instruction:
-      "Engaging Filipino mini-documentary narrator, warm and expressive with measured pacing and clear emphasis on key moments.",
+      "Engaging Filipino mini-documentary narrator, warm and expressive with fluent Tagalog phrasing, natural Philippine English on proper nouns, and clear emphasis on key moments.",
   },
   {
     id: "creator",
     label: "Creator Host",
     instruction:
-      "Charismatic Filipino video host, lively conversational rhythm, punchy hook energy, and natural phrasing for short-form videos.",
+      "Charismatic Filipino video host, lively conversational Taglish rhythm, punchy hook energy, and effortless flow for short-form Reels and Shorts.",
   },
   {
     id: "explainer",
     label: "News & Explainer",
     instruction:
-      "Crisp, poised Filipino broadcast and educational tone with clear articulation of names, numbers, and acronyms.",
+      "Crisp, poised Filipino broadcast and educational tone with fluent Tagalog linkers and clear Philippine-accented articulation of English terms, numbers, and acronyms.",
   },
 ];

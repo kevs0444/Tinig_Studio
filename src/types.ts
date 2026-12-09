@@ -6,6 +6,7 @@ export type AudioExportFormat = "mp3" | "wav";
 export type TtsProvider = "gemini" | "elevenlabs";
 export type ElevenLabsModelId = "eleven_v3" | "eleven_multilingual_v2";
 export type ElevenLabsLanguageCode = "tl" | "en" | "auto";
+export type ElevenLabsTaglishMode = "taglish" | "tagalog" | "english_ph" | "auto";
 
 export interface ElevenLabsVoiceItem {
   id: string;

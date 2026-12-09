@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   estimateElevenLabsDurationFromAlignment,
+  getElevenLabsVoiceSettings,
   mapPaceToElevenLabsSpeed,
   sortElevenLabsVoices,
 } from "./elevenLabs";
@@ -12,6 +13,23 @@ test("mapPaceToElevenLabsSpeed maps studio pace options within ElevenLabs range"
   assert.equal(mapPaceToElevenLabsSpeed("natural"), 1.0);
   assert.equal(mapPaceToElevenLabsSpeed("brisk"), 1.12);
   assert.equal(mapPaceToElevenLabsSpeed("unknown"), 1.0);
+});
+
+test("getElevenLabsVoiceSettings configures Pinoy Taglish, Pure Tagalog, and speaker boost", () => {
+  const taglish = getElevenLabsVoiceSettings("taglish", "natural");
+  assert.equal(taglish.languageCode, "tl");
+  assert.equal(taglish.voiceSettings.use_speaker_boost, true);
+  assert.equal(taglish.voiceSettings.stability, 0.42);
+  assert.equal(taglish.voiceSettings.style, 0.15);
+
+  const tagalog = getElevenLabsVoiceSettings("tagalog", "measured");
+  assert.equal(tagalog.languageCode, "tl");
+  assert.equal(tagalog.voiceSettings.speed, 0.9);
+  assert.equal(tagalog.voiceSettings.stability, 0.55);
+
+  const autoMode = getElevenLabsVoiceSettings("auto", "brisk");
+  assert.equal(autoMode.languageCode, undefined);
+  assert.equal(autoMode.voiceSettings.speed, 1.12);
 });
 
 test("estimateElevenLabsDurationFromAlignment uses alignment end times and falls back cleanly", () => {

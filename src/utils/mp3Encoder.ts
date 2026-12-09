@@ -1,4 +1,5 @@
 import { Mp3Encoder } from "@breezystack/lamejs";
+import { applyBroadcastWarmth } from "./vocalProcessor";
 import { extractWavPeaks, parseWavHeader } from "./wavUtils";
 
 export interface EncodedMp3Result {
@@ -10,13 +11,35 @@ export interface EncodedMp3Result {
   peaks: number[];
 }
 
+export interface Mp3EncodeOptions {
+  broadcastWarmth?: boolean;
+}
+
+function extractPcm16Peaks(pcm: Int16Array, barCount = 92): number[] {
+  if (pcm.length === 0) return Array.from({ length: barCount }, () => 0.14);
+  const blockSize = Math.max(1, Math.floor(pcm.length / barCount));
+  const peaks: number[] = [];
+  for (let i = 0; i < barCount; i += 1) {
+    const start = i * blockSize;
+    const end = Math.min(pcm.length, start + blockSize);
+    let maxAbs = 0;
+    for (let j = start; j < end; j += 1) {
+      const v = Math.abs(pcm[j] / 32768);
+      if (v > maxAbs) maxAbs = v;
+    }
+    peaks.push(Math.max(0.08, Math.min(1, Number(maxAbs.toFixed(3)))));
+  }
+  return peaks;
+}
+
 export function encodeWavToMp3(
   wavBytes: Uint8Array,
-  bitrateKbps = 128
+  bitrateKbps = 128,
+  options: Mp3EncodeOptions = {}
 ): EncodedMp3Result {
   const { sampleRate, channels, dataOffset, dataLength, durationSeconds } =
     parseWavHeader(wavBytes);
-  const peaks = extractWavPeaks(wavBytes, 92);
+  let peaks = extractWavPeaks(wavBytes, 92);
 
   const safeChannels = channels === 2 ? 2 : 1;
   const view = new DataView(
@@ -26,8 +49,8 @@ export function encodeWavToMp3(
   );
 
   const totalFrames = Math.floor(dataLength / (2 * safeChannels));
-  const left = new Int16Array(totalFrames);
-  const right = safeChannels === 2 ? new Int16Array(totalFrames) : undefined;
+  let left = new Int16Array(totalFrames);
+  let right = safeChannels === 2 ? new Int16Array(totalFrames) : undefined;
 
   for (let i = 0; i < totalFrames; i++) {
     const frameByteOffset = dataOffset + i * 2 * safeChannels;
@@ -36,6 +59,14 @@ export function encodeWavToMp3(
     if (right && frameByteOffset + 4 <= wavBytes.length) {
       right[i] = view.getInt16(frameByteOffset + 2, true);
     }
+  }
+
+  if (options.broadcastWarmth) {
+    left = applyBroadcastWarmth(left, sampleRate);
+    if (right) {
+      right = applyBroadcastWarmth(right, sampleRate);
+    }
+    peaks = extractPcm16Peaks(left, 92);
   }
 
   const encoder = new Mp3Encoder(safeChannels, sampleRate, bitrateKbps);

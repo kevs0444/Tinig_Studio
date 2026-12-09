@@ -17,9 +17,9 @@ import {
 } from "@/data/scriptData";
 import type {
   AudioExportFormat,
-  ElevenLabsLanguageCode,
   ElevenLabsModelId,
   ElevenLabsSubscriptionInfo,
+  ElevenLabsTaglishMode,
   ElevenLabsVoiceItem,
   TtsProvider,
 } from "@/types";
@@ -36,6 +36,10 @@ interface VoiceConfigPanelProps {
   onChangeCustomStylePrompt: (value: string) => void;
   pace: PaceOption;
   onChangePace: (pace: PaceOption) => void;
+  broadcastWarmth: boolean;
+  onChangeBroadcastWarmth: (value: boolean) => void;
+  autoTaglish: boolean;
+  onChangeAutoTaglish: (value: boolean) => void;
   exportFormat: AudioExportFormat;
   onChangeExportFormat: (format: AudioExportFormat) => void;
   pronunciationNotes: string;
@@ -50,8 +54,8 @@ interface VoiceConfigPanelProps {
   onSelectElevenLabsVoice: (voiceId: string) => void;
   elevenLabsModel: ElevenLabsModelId;
   onChangeElevenLabsModel: (model: ElevenLabsModelId) => void;
-  elevenLabsLanguage: ElevenLabsLanguageCode;
-  onChangeElevenLabsLanguage: (lang: ElevenLabsLanguageCode) => void;
+  elevenLabsTaglishMode: ElevenLabsTaglishMode;
+  onChangeElevenLabsTaglishMode: (mode: ElevenLabsTaglishMode) => void;
   onRefreshElevenLabs: () => void;
   // Shared metadata
   estimatedSeconds: number;
@@ -77,6 +81,10 @@ export function VoiceConfigPanel({
   onChangeCustomStylePrompt,
   pace,
   onChangePace,
+  broadcastWarmth,
+  onChangeBroadcastWarmth,
+  autoTaglish,
+  onChangeAutoTaglish,
   exportFormat,
   onChangeExportFormat,
   pronunciationNotes,
@@ -90,8 +98,8 @@ export function VoiceConfigPanel({
   onSelectElevenLabsVoice,
   elevenLabsModel,
   onChangeElevenLabsModel,
-  elevenLabsLanguage,
-  onChangeElevenLabsLanguage,
+  elevenLabsTaglishMode,
+  onChangeElevenLabsTaglishMode,
   onRefreshElevenLabs,
   estimatedSeconds,
   wordCount,
@@ -318,6 +326,23 @@ export function VoiceConfigPanel({
               placeholder="Optional tone, emotion, or emphasis instructions..."
               className="w-full resize-none rounded-lg border border-[#E5E3DC] bg-[#FAF9F6] px-3 py-2 text-xs leading-relaxed text-[#171715] placeholder:text-[#8A8882] focus:border-[#D94826] focus:bg-white focus:outline-none dark:border-[#2E2E2A] dark:bg-[#222220] dark:text-[#F5F4EF] dark:placeholder:text-[#78756E] dark:focus:border-[#E85D3B] dark:focus:bg-[#1A1A18]"
             />
+
+            <label className="mt-3 flex cursor-pointer items-start justify-between gap-3 rounded-lg border border-[#E5E3DC] bg-[#FAF9F6] px-3 py-2.5 dark:border-[#2E2E2A] dark:bg-[#222220]">
+              <div className="min-w-0">
+                <span className="block text-xs font-semibold text-[#171715] dark:text-[#F5F4EF]">
+                  Pinoy Broadcast Mic Warmth
+                </span>
+                <span className="mt-0.5 block text-[11px] leading-snug text-[#5F5E5A] dark:text-[#A3A199]">
+                  Adds warm radio-mic tone closer to ElevenLabs Pinoy Broadcaster
+                </span>
+              </div>
+              <input
+                type="checkbox"
+                checked={broadcastWarmth}
+                onChange={(e) => onChangeBroadcastWarmth(e.target.checked)}
+                className="mt-0.5 h-4 w-4 shrink-0 accent-[#D94826]"
+              />
+            </label>
           </div>
         </>
       ) : (
@@ -520,28 +545,29 @@ export function VoiceConfigPanel({
 
             <div>
               <span className="mb-1.5 block text-xs font-semibold text-[#171715] dark:text-[#F5F4EF]">
-                Language Code
+                Taglish / Language Mode
               </span>
-              <div className="grid grid-cols-3 gap-1 rounded-lg bg-[#F2F0EA] p-1 dark:bg-[#222220]">
+              <div className="grid grid-cols-2 gap-1 rounded-lg bg-[#F2F0EA] p-1 dark:bg-[#222220]">
                 {(
                   [
-                    { id: "tl", label: "Tagalog (tl)" },
-                    { id: "en", label: "English (en)" },
-                    { id: "auto", label: "Auto" },
+                    { id: "taglish", label: "Pinoy Taglish (tl)" },
+                    { id: "tagalog", label: "Pure Tagalog (tl)" },
+                    { id: "english_ph", label: "English (en)" },
+                    { id: "auto", label: "Auto Detect" },
                   ] as const
-                ).map((lang) => (
+                ).map((mode) => (
                   <button
-                    key={lang.id}
+                    key={mode.id}
                     type="button"
-                    aria-pressed={elevenLabsLanguage === lang.id}
-                    onClick={() => onChangeElevenLabsLanguage(lang.id)}
+                    aria-pressed={elevenLabsTaglishMode === mode.id}
+                    onClick={() => onChangeElevenLabsTaglishMode(mode.id)}
                     className={`rounded-md px-2 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
-                      elevenLabsLanguage === lang.id
+                      elevenLabsTaglishMode === mode.id
                         ? "bg-white text-[#171715] shadow-xs dark:bg-[#1A1A18] dark:text-[#F5F4EF]"
                         : "text-[#5F5E5A] hover:text-[#171715] dark:text-[#A3A199] dark:hover:text-[#F5F4EF]"
                     }`}
                   >
-                    {lang.label}
+                    {mode.label}
                   </button>
                 ))}
               </div>
@@ -588,6 +614,24 @@ export function VoiceConfigPanel({
           })}
         </div>
       </div>
+
+      {/* Auto Taglish Pronunciation Toggle (both engines, non-destructive to SRT) */}
+      <label className="mb-4 flex cursor-pointer items-start justify-between gap-3 rounded-lg border border-[#E5E3DC] bg-[#FAF9F6] px-3 py-2.5 dark:border-[#2E2E2A] dark:bg-[#222220]">
+        <div className="min-w-0">
+          <span className="block text-xs font-semibold text-[#171715] dark:text-[#F5F4EF]">
+            Auto Taglish Pronunciation
+          </span>
+          <span className="mt-0.5 block text-[11px] leading-snug text-[#5F5E5A] dark:text-[#A3A199]">
+            Smooths Taglish affixes (i-check, nag-save), ₱, %, &amp; acronyms for TTS only
+          </span>
+        </div>
+        <input
+          type="checkbox"
+          checked={autoTaglish}
+          onChange={(e) => onChangeAutoTaglish(e.target.checked)}
+          className="mt-0.5 h-4 w-4 shrink-0 accent-[#D94826]"
+        />
+      </label>
 
       {/* Export Format Option */}
       <div className="mb-4">

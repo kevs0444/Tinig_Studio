@@ -19,6 +19,7 @@ import type {
   ElevenLabsLanguageCode,
   ElevenLabsModelId,
   ElevenLabsSubscriptionInfo,
+  ElevenLabsTaglishMode,
   ElevenLabsVoiceItem,
   TtsApiResponse,
   TtsProvider,
@@ -45,8 +46,8 @@ import { VoiceConfigPanel } from "@/components/VoiceConfigPanel";
 import { TakesView } from "@/components/TakesView";
 import { SrtExportView } from "@/components/SrtExportView";
 
-const STORAGE_KEY = "tinig_studio_state_v3";
-const PREV_STORAGE_KEY = "tinig_studio_state_v2";
+const STORAGE_KEY = "tinig_studio_state_v4";
+const PREV_STORAGE_KEY = "tinig_studio_state_v3";
 
 interface PersistedState {
   projectTitle: string;
@@ -55,10 +56,13 @@ interface PersistedState {
   voiceId: string;
   elevenLabsVoiceId: string;
   elevenLabsModel: ElevenLabsModelId;
-  elevenLabsLanguage: ElevenLabsLanguageCode;
+  elevenLabsLanguage?: ElevenLabsLanguageCode;
+  elevenLabsTaglishMode: ElevenLabsTaglishMode;
   styleId: string;
   customStylePrompt: string;
   pace: PaceOption;
+  broadcastWarmth: boolean;
+  autoTaglish: boolean;
   exportFormat: AudioExportFormat;
   pronunciationNotes: string;
 }
@@ -72,10 +76,12 @@ const DEFAULT_PERSISTED_STATE: PersistedState = {
   voiceId: "fil-PH-Studio-Juan",
   elevenLabsVoiceId: DEFAULT_ELEVENLABS_VOICE_ID,
   elevenLabsModel: "eleven_v3",
-  elevenLabsLanguage: "tl",
+  elevenLabsTaglishMode: "taglish",
   styleId: DEFAULT_STYLE.id,
   customStylePrompt: DEFAULT_STYLE.instruction,
   pace: "natural",
+  broadcastWarmth: true,
+  autoTaglish: true,
   exportFormat: "mp3",
   pronunciationNotes: "",
 };
@@ -92,6 +98,16 @@ function readPersistedState(): PersistedState {
           ...DEFAULT_PERSISTED_STATE,
           projectTitle: typeof prev.projectTitle === "string" ? prev.projectTitle : "",
           scriptText: typeof prev.scriptText === "string" ? prev.scriptText : "",
+          pace:
+            prev.pace === "measured" || prev.pace === "natural" || prev.pace === "brisk"
+              ? prev.pace
+              : DEFAULT_PERSISTED_STATE.pace,
+          exportFormat:
+            prev.exportFormat === "wav" || prev.exportFormat === "mp3"
+              ? prev.exportFormat
+              : DEFAULT_PERSISTED_STATE.exportFormat,
+          pronunciationNotes:
+            typeof prev.pronunciationNotes === "string" ? prev.pronunciationNotes : "",
         };
       }
       return DEFAULT_PERSISTED_STATE;
@@ -106,10 +122,17 @@ function readPersistedState(): PersistedState {
       parsed.elevenLabsModel === "eleven_multilingual_v2"
         ? "eleven_multilingual_v2"
         : "eleven_v3";
-    const validElLang: ElevenLabsLanguageCode =
-      parsed.elevenLabsLanguage === "en" || parsed.elevenLabsLanguage === "auto"
-        ? parsed.elevenLabsLanguage
-        : "tl";
+    const validElTaglishMode: ElevenLabsTaglishMode =
+      parsed.elevenLabsTaglishMode === "taglish" ||
+      parsed.elevenLabsTaglishMode === "tagalog" ||
+      parsed.elevenLabsTaglishMode === "english_ph" ||
+      parsed.elevenLabsTaglishMode === "auto"
+        ? parsed.elevenLabsTaglishMode
+        : parsed.elevenLabsLanguage === "en"
+          ? "english_ph"
+          : parsed.elevenLabsLanguage === "auto"
+            ? "auto"
+            : "taglish";
     const validStyle = STYLE_PRESETS.some((s) => s.id === parsed.styleId)
       ? (parsed.styleId as string)
       : DEFAULT_PERSISTED_STATE.styleId;
@@ -138,13 +161,21 @@ function readPersistedState(): PersistedState {
           ? parsed.elevenLabsVoiceId
           : DEFAULT_PERSISTED_STATE.elevenLabsVoiceId,
       elevenLabsModel: validElModel,
-      elevenLabsLanguage: validElLang,
+      elevenLabsTaglishMode: validElTaglishMode,
       styleId: validStyle,
       customStylePrompt:
         typeof parsed.customStylePrompt === "string"
           ? parsed.customStylePrompt
           : DEFAULT_PERSISTED_STATE.customStylePrompt,
       pace: validPace,
+      broadcastWarmth:
+        typeof parsed.broadcastWarmth === "boolean"
+          ? parsed.broadcastWarmth
+          : DEFAULT_PERSISTED_STATE.broadcastWarmth,
+      autoTaglish:
+        typeof parsed.autoTaglish === "boolean"
+          ? parsed.autoTaglish
+          : DEFAULT_PERSISTED_STATE.autoTaglish,
       exportFormat: validFormat,
       pronunciationNotes:
         typeof parsed.pronunciationNotes === "string"
@@ -176,14 +207,19 @@ export function TinigStudioClient({ showLockButton }: TinigStudioClientProps) {
   const [elevenLabsModel, setElevenLabsModel] = useState<ElevenLabsModelId>(
     DEFAULT_PERSISTED_STATE.elevenLabsModel
   );
-  const [elevenLabsLanguage, setElevenLabsLanguage] = useState<ElevenLabsLanguageCode>(
-    DEFAULT_PERSISTED_STATE.elevenLabsLanguage
-  );
+  const [elevenLabsTaglishMode, setElevenLabsTaglishMode] =
+    useState<ElevenLabsTaglishMode>(DEFAULT_PERSISTED_STATE.elevenLabsTaglishMode);
   const [styleId, setStyleId] = useState(DEFAULT_PERSISTED_STATE.styleId);
   const [customStylePrompt, setCustomStylePrompt] = useState(
     DEFAULT_PERSISTED_STATE.customStylePrompt
   );
   const [pace, setPace] = useState<PaceOption>(DEFAULT_PERSISTED_STATE.pace);
+  const [broadcastWarmth, setBroadcastWarmth] = useState<boolean>(
+    DEFAULT_PERSISTED_STATE.broadcastWarmth
+  );
+  const [autoTaglish, setAutoTaglish] = useState<boolean>(
+    DEFAULT_PERSISTED_STATE.autoTaglish
+  );
   const [exportFormat, setExportFormat] = useState<AudioExportFormat>(
     DEFAULT_PERSISTED_STATE.exportFormat
   );
@@ -273,10 +309,12 @@ export function TinigStudioClient({ showLockButton }: TinigStudioClientProps) {
     setVoiceId(saved.voiceId);
     setElevenLabsVoiceId(saved.elevenLabsVoiceId);
     setElevenLabsModel(saved.elevenLabsModel);
-    setElevenLabsLanguage(saved.elevenLabsLanguage);
+    setElevenLabsTaglishMode(saved.elevenLabsTaglishMode);
     setStyleId(saved.styleId);
     setCustomStylePrompt(saved.customStylePrompt);
     setPace(saved.pace);
+    setBroadcastWarmth(saved.broadcastWarmth);
+    setAutoTaglish(saved.autoTaglish);
     setExportFormat(saved.exportFormat);
     setPronunciationNotes(saved.pronunciationNotes);
     hasHydratedRef.current = true;
@@ -294,10 +332,12 @@ export function TinigStudioClient({ showLockButton }: TinigStudioClientProps) {
         voiceId,
         elevenLabsVoiceId,
         elevenLabsModel,
-        elevenLabsLanguage,
+        elevenLabsTaglishMode,
         styleId,
         customStylePrompt,
         pace,
+        broadcastWarmth,
+        autoTaglish,
         exportFormat,
         pronunciationNotes,
       };
@@ -312,10 +352,12 @@ export function TinigStudioClient({ showLockButton }: TinigStudioClientProps) {
     voiceId,
     elevenLabsVoiceId,
     elevenLabsModel,
-    elevenLabsLanguage,
+    elevenLabsTaglishMode,
     styleId,
     customStylePrompt,
     pace,
+    broadcastWarmth,
+    autoTaglish,
     exportFormat,
     pronunciationNotes,
   ]);
@@ -404,6 +446,14 @@ export function TinigStudioClient({ showLockButton }: TinigStudioClientProps) {
     []
   );
 
+  const handleSelectVoice = (nextVoiceId: string) => {
+    setVoiceId(nextVoiceId);
+    const profile = VOICE_PROFILES.find((v) => v.id === nextVoiceId);
+    if (profile && typeof profile.defaultBroadcastWarmth === "boolean") {
+      setBroadcastWarmth(profile.defaultBroadcastWarmth);
+    }
+  };
+
   const handleSelectStyle = (nextStyleId: string) => {
     setStyleId(nextStyleId);
     const preset = STYLE_PRESETS.find((p) => p.id === nextStyleId);
@@ -472,9 +522,11 @@ export function TinigStudioClient({ showLockButton }: TinigStudioClientProps) {
             voiceLabel: requestVoiceLabel,
             style: customStylePrompt,
             pace,
+            broadcastWarmth,
+            autoTaglish,
             pronunciationNotes,
             elevenLabsModel,
-            languageCode: elevenLabsLanguage,
+            taglishMode: elevenLabsTaglishMode,
           }),
         });
 
@@ -528,7 +580,7 @@ export function TinigStudioClient({ showLockButton }: TinigStudioClientProps) {
           voiceLabel: data.voiceLabel || requestVoiceLabel,
           styleLabel:
             resolvedProvider === "elevenlabs"
-              ? `${elevenLabsModel === "eleven_v3" ? "v3" : "v2"} · ${elevenLabsLanguage}`
+              ? `${elevenLabsModel === "eleven_v3" ? "v3" : "v2"} · ${elevenLabsTaglishMode}`
               : stylePreset?.label || "Custom",
           pace,
           audioUrl: mp3Url,
@@ -579,9 +631,11 @@ export function TinigStudioClient({ showLockButton }: TinigStudioClientProps) {
       elevenLabsVoiceId,
       activeElevenLabsVoice,
       elevenLabsModel,
-      elevenLabsLanguage,
+      elevenLabsTaglishMode,
       customStylePrompt,
       pace,
+      broadcastWarmth,
+      autoTaglish,
       pronunciationNotes,
       styleId,
       playTakeImmediately,
@@ -887,13 +941,17 @@ export function TinigStudioClient({ showLockButton }: TinigStudioClientProps) {
                 provider={provider}
                 onChangeProvider={setProvider}
                 selectedVoiceId={voiceId}
-                onSelectVoice={setVoiceId}
+                onSelectVoice={handleSelectVoice}
                 selectedStyleId={styleId}
                 onSelectStyle={handleSelectStyle}
                 customStylePrompt={customStylePrompt}
                 onChangeCustomStylePrompt={setCustomStylePrompt}
                 pace={pace}
                 onChangePace={setPace}
+                broadcastWarmth={broadcastWarmth}
+                onChangeBroadcastWarmth={setBroadcastWarmth}
+                autoTaglish={autoTaglish}
+                onChangeAutoTaglish={setAutoTaglish}
                 exportFormat={exportFormat}
                 onChangeExportFormat={setExportFormat}
                 pronunciationNotes={pronunciationNotes}
@@ -907,8 +965,8 @@ export function TinigStudioClient({ showLockButton }: TinigStudioClientProps) {
                 onSelectElevenLabsVoice={setElevenLabsVoiceId}
                 elevenLabsModel={elevenLabsModel}
                 onChangeElevenLabsModel={setElevenLabsModel}
-                elevenLabsLanguage={elevenLabsLanguage}
-                onChangeElevenLabsLanguage={setElevenLabsLanguage}
+                elevenLabsTaglishMode={elevenLabsTaglishMode}
+                onChangeElevenLabsTaglishMode={setElevenLabsTaglishMode}
                 onRefreshElevenLabs={() => void loadElevenLabsVoices()}
                 estimatedSeconds={stats.estimatedSeconds}
                 wordCount={stats.wordCount}

@@ -20,6 +20,7 @@ import {
   parseWavHeader,
 } from "./wavUtils";
 import { encodeWavToMp3 } from "./mp3Encoder";
+import { applyBroadcastWarmth } from "./vocalProcessor";
 
 function createSyntheticWav(sampleRate = 24000, durationSeconds = 1): Uint8Array {
   const numSamples = Math.floor(sampleRate * durationSeconds);
@@ -184,4 +185,30 @@ test("deriveTitleFromScript extracts clean titles for arbitrary scripts", () => 
   const longLine = "Isa itong napakahabang pamagat na dapat putulin sa tamang pagitan ng mga salita";
   const derived = deriveTitleFromScript(longLine);
   assert.ok(derived.length <= 56 && derived.length > 0);
+});
+
+test("applyBroadcastWarmth preserves length, avoids overflow, and warms bright signals", () => {
+  const sr = 24000;
+  const n = 24000;
+  const pcm = new Int16Array(n);
+  // Mix 200 Hz warm fundamental + 5500 Hz bright hiss
+  for (let i = 0; i < n; i++) {
+    const t = i / sr;
+    const val = 0.35 * Math.sin(2 * Math.PI * 200 * t) + 0.35 * Math.sin(2 * Math.PI * 5500 * t);
+    pcm[i] = Math.round(val * 32767);
+  }
+  const warm = applyBroadcastWarmth(pcm, sr);
+  assert.equal(warm.length, n);
+  let maxAbs = 0;
+  for (let i = 0; i < n; i++) {
+    const a = Math.abs(warm[i]);
+    if (a > maxAbs) maxAbs = a;
+  }
+  assert.ok(maxAbs > 10000 && maxAbs <= 32767);
+
+  const wav = createSyntheticWav(sr, 1.0);
+  const mp3Result = encodeWavToMp3(wav, 128, { broadcastWarmth: true });
+  assert.ok(mp3Result.mp3Bytes.byteLength > 500);
+  assert.equal(mp3Result.mp3Bytes[0], 0xff);
+  assert.equal(mp3Result.mp3Bytes[1] & 0xe0, 0xe0);
 });

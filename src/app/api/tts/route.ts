@@ -4,36 +4,53 @@ import { GoogleGenAI } from "@google/genai";
 import {
   DEFAULT_ELEVENLABS_VOICE_ID,
   estimateElevenLabsDurationFromAlignment,
-  mapPaceToElevenLabsSpeed,
+  getElevenLabsVoiceSettings,
 } from "@/lib/elevenLabs";
+import { hasTaglishMix, normalizeTaglishForTts } from "@/lib/taglishNormalizer";
 import { SESSION_COOKIE_NAME, isRequestAuthenticated } from "@/lib/studioAuth";
 import type { PaceOption } from "@/data/scriptData";
-import type { ElevenLabsLanguageCode, ElevenLabsModelId } from "@/types";
+import type {
+  ElevenLabsLanguageCode,
+  ElevenLabsModelId,
+  ElevenLabsTaglishMode,
+} from "@/types";
 import { encodeWavToMp3 } from "@/utils/mp3Encoder";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
 
 interface ServerVoiceMapping {
-  prebuiltVoice: "Puck" | "Charon" | "Kore" | "Fenrir" | "Zephyr";
+  prebuiltVoice: "Orus" | "Alnilam" | "Puck" | "Charon" | "Kore" | "Fenrir" | "Zephyr";
   baseStyle: string;
+  defaultBroadcastWarmth: boolean;
 }
+
+const TAGALOG_PHONETICS_BASE =
+  "Speak as a single fluent native Metro Manila Filipino (fil-PH) speaker. Tagalog must flow effortlessly with pure 5-vowel values (a-e-i-o-u, zero American diphthong drawl), crisp unaspirated p/t/k stops, light tapped Filipino r, natural syllable-timed Tagalog rhythm, authentic 'mga' as 'ma-nga' and 'ng' as 'nang', and clean glottal stops. When English words or phrases appear (Pinoy Taglish), NEVER switch into an American or British accent—keep the exact same Filipino speaker speaking natural educated Philippine English with consistent Tagalog-English cadence, smooth Taglish affixes (nag-, mag-, i-, na-), and natural stress.";
+
+const TAGLISH_CODE_SWITCH_RULE =
+  "This script mixes Tagalog and English (Pinoy Taglish). Blend Tagalog linkers and English words in one continuous Metro Manila Filipino voice without changing accent or vocal timbre on English clauses.";
 
 const VOICE_MAP: Record<string, ServerVoiceMapping> = {
   "fil-PH-Studio-Juan": {
-    prebuiltVoice: "Puck",
-    baseStyle:
-      "Speak in natural Filipino (Tagalog, Philippines accent, fil-PH) with an upbeat, charismatic young male creator host voice, energetic yet articulate for videos and voiceovers.",
+    prebuiltVoice: "Orus",
+    defaultBroadcastWarmth: true,
+    baseStyle: `${TAGALOG_PHONETICS_BASE} Deliver as Juan, a fluent, charismatic Metro Manila Filipino creator host and broadcaster—warm chesty mid-baritone resonance, effortless Tagalog fluency, natural Pinoy Taglish flow, and engaging hook energy.`,
+  },
+  "fil-PH-Pinoy-Deep": {
+    prebuiltVoice: "Alnilam",
+    defaultBroadcastWarmth: true,
+    baseStyle: `${TAGALOG_PHONETICS_BASE} Deliver like a seasoned, slightly deeper Metro Manila documentary broadcaster—steady, warm, trustworthy, and resonant.`,
   },
   "fil-PH-Standard-C": {
     prebuiltVoice: "Charon",
-    baseStyle:
-      "Speak in natural Filipino (Tagalog, Philippines accent, fil-PH) with a clear, warm, steady male narrator voice. Pronounce Tagalog words authentically and handle English proper nouns naturally without losing Filipino cadence.",
+    defaultBroadcastWarmth: false,
+    baseStyle: `${TAGALOG_PHONETICS_BASE} Deliver with a clear, warm, steady male narrator voice for everyday Filipino storytelling.`,
   },
   "fil-PH-Standard-D": {
     prebuiltVoice: "Fenrir",
-    baseStyle:
-      "Speak in natural Filipino (Tagalog, Philippines accent, fil-PH) with a deep, authoritative, resonant male broadcast narrator voice. Crisp Tagalog articulation and confident pacing.",
+    defaultBroadcastWarmth: true,
+    baseStyle: `${TAGALOG_PHONETICS_BASE} Deliver with a deep, authoritative, resonant male broadcast anchor voice with crisp articulation and poised pacing.`,
   },
 };
 
@@ -73,6 +90,7 @@ async function synthesizeWithRetry(params: {
         config: {
           responseModalities: ["AUDIO"],
           speechConfig: {
+            languageCode: "fil-PH",
             voiceConfig: {
               prebuiltVoiceConfig: {
                 voiceName: params.voiceName,
@@ -127,24 +145,28 @@ async function handleElevenLabsSynthesis(params: {
       ? "eleven_multilingual_v2"
       : "eleven_v3";
 
-  const languageCode: ElevenLabsLanguageCode =
+  const taglishModeParam = params.body.taglishMode;
+  const languageCodeParam: ElevenLabsLanguageCode =
     params.body.languageCode === "en" || params.body.languageCode === "auto"
       ? params.body.languageCode
       : "tl";
+  const resolvedMode: ElevenLabsTaglishMode | ElevenLabsLanguageCode =
+    taglishModeParam === "taglish" ||
+    taglishModeParam === "tagalog" ||
+    taglishModeParam === "english_ph" ||
+    taglishModeParam === "auto"
+      ? taglishModeParam
+      : languageCodeParam;
 
-  const speed = mapPaceToElevenLabsSpeed(params.paceKey);
+  const tuned = getElevenLabsVoiceSettings(resolvedMode, params.paceKey);
 
   const payload: Record<string, unknown> = {
     text: params.rawText,
     model_id: modelId,
-    voice_settings: {
-      stability: 0.5,
-      similarity_boost: 0.75,
-      speed,
-    },
+    voice_settings: tuned.voiceSettings,
   };
-  if (languageCode !== "auto") {
-    payload.language_code = languageCode;
+  if (tuned.languageCode) {
+    payload.language_code = tuned.languageCode;
   }
 
   const response = await fetch(
@@ -276,9 +298,11 @@ export async function POST(request: Request) {
 
     const paceKey: PaceOption =
       body.pace === "measured" || body.pace === "brisk" ? body.pace : "natural";
+    const autoTaglish = body.autoTaglish !== false;
+    const ttsText = autoTaglish ? normalizeTaglishForTts(rawText) : rawText;
 
     if (body.provider === "elevenlabs") {
-      return await handleElevenLabsSynthesis({ rawText, paceKey, body });
+      return await handleElevenLabsSynthesis({ rawText: ttsText, paceKey, body });
     }
 
     const apiKey = process.env.GEMINI_API_KEY?.trim();
@@ -309,6 +333,7 @@ export async function POST(request: Request) {
     const styleParts = [
       voiceProfile.baseStyle,
       PACE_INSTRUCTIONS[paceKey],
+      hasTaglishMix(rawText) ? TAGLISH_CODE_SWITCH_RULE : "",
       customStyle,
       pronunciationNotes
         ? `Follow these pronunciation notes carefully: ${pronunciationNotes}`
@@ -328,7 +353,7 @@ export async function POST(request: Request) {
 
     const response = await synthesizeWithRetry({
       ai: ttsAi,
-      text: rawText,
+      text: ttsText,
       voiceName: voiceProfile.prebuiltVoice,
       style: styleParts.join(" "),
     });
@@ -344,9 +369,14 @@ export async function POST(request: Request) {
     }
 
     const wavBuffer = Buffer.from(base64Audio, "base64");
+    const broadcastWarmth =
+      typeof body.broadcastWarmth === "boolean"
+        ? body.broadcastWarmth
+        : voiceProfile.defaultBroadcastWarmth;
     const encoded = encodeWavToMp3(
       new Uint8Array(wavBuffer.buffer, wavBuffer.byteOffset, wavBuffer.byteLength),
-      128
+      128,
+      { broadcastWarmth }
     );
     const mp3Base64 = Buffer.from(
       encoded.mp3Bytes.buffer,
