@@ -5,9 +5,11 @@ import {
   computeTopicStats,
   createDefaultTopicsEnvelope,
   filterTopics,
+  formatTopicDate,
   normalizeDriveUrl,
   normalizeStoredTopicsEnvelope,
   slugifyTopicId,
+  sortTopics,
 } from "./topicsTracker";
 
 test("SEEDED_TOPICS contains 12 verified episodes with 9 backed up and 3 pending", () => {
@@ -62,22 +64,33 @@ test("normalizeStoredTopicsEnvelope preserves edits, custom topics, deleted seed
     gdriveUrl: "",
     notes: "Upcoming script",
     isSeeded: false,
+    createdAtMs: 12345,
     updatedAtMs: 12345,
   };
 
+  const senSeed = SEEDED_TOPICS.find((t) => t.id === "bakit-24-senador");
+  assert.ok(senSeed);
   const modifiedSeed: StudioTopicItem = {
-    ...SEEDED_TOPICS[9], // bakit-24-senador
+    ...senSeed,
     gdriveBackedUp: true,
     gdriveUrl: "https://drive.google.com/drive/folders/updated24",
     updatedAtMs: 99999,
   };
+
+  const remainingSeeds = SEEDED_TOPICS.filter(
+    (t) =>
+      t.id !== "bakit-24-senador" &&
+      t.id !== "bagong-taon-sa-pilipinas" &&
+      t.id !== "bakit-may-tali-sa-ilong-ang-kalabaw" &&
+      t.id !== "alamat-ng-kasal-ng-mga-tikbalang"
+  );
 
   const rawStored = {
     version: 1,
     topics: [
       modifiedSeed,
       customTopic,
-      ...SEEDED_TOPICS.slice(0, 8), // omit index 8 (bagong-taon-sa-pilipinas) as deleted, and index 10 & 11 as newly added seeds
+      ...remainingSeeds, // simulate missing deleted seed & 2 newly introduced seeds
     ],
     deletedSeedIds: ["bagong-taon-sa-pilipinas"],
   };
@@ -148,4 +161,50 @@ test("slugifyTopicId avoids collisions", () => {
   assert.equal(slugifyTopicId("Alamat ng Pinya!", existing), "alamat-ng-pinya-3");
   assert.equal(slugifyTopicId("Lapu-Lapu", existing), "lapu-lapu");
   assert.equal(slugifyTopicId("???", existing), "topic");
+});
+
+test("sortTopics and filterTopics order by latest to oldest and oldest to latest", () => {
+  const latestFirst = sortTopics(SEEDED_TOPICS, "latest");
+  assert.equal(latestFirst[0].id, "alamat-ng-kasal-ng-mga-tikbalang");
+  assert.equal(latestFirst[latestFirst.length - 1].id, "alamat-ng-pinya");
+
+  const oldestFirst = sortTopics(SEEDED_TOPICS, "oldest");
+  assert.equal(oldestFirst[0].id, "alamat-ng-pinya");
+  assert.equal(oldestFirst[oldestFirst.length - 1].id, "alamat-ng-kasal-ng-mga-tikbalang");
+
+  const filteredOldest = filterTopics(SEEDED_TOPICS, {
+    search: "",
+    series: "Mga Alamat",
+    backupFilter: "all",
+    sortOrder: "oldest",
+  });
+  assert.deepEqual(
+    filteredOldest.map((t) => t.id),
+    ["alamat-ng-pinya", "alamat-ng-niyog", "alamat-ng-kasal-ng-mga-tikbalang"]
+  );
+});
+
+test("normalizeStoredTopicsEnvelope backfills createdAtMs for legacy entries", () => {
+  const legacySeed = { ...SEEDED_TOPICS[0] } as Partial<StudioTopicItem>;
+  delete legacySeed.createdAtMs;
+
+  const restored = normalizeStoredTopicsEnvelope({
+    version: 1,
+    topics: [legacySeed],
+    deletedSeedIds: [],
+  });
+  const matched = restored.topics.find(
+    (t) => t.id === "alamat-ng-kasal-ng-mga-tikbalang"
+  );
+  assert.ok(matched);
+  assert.equal(matched.createdAtMs, SEEDED_TOPICS[0].createdAtMs);
+});
+
+test("formatTopicDate formats Asia/Manila dates cleanly", () => {
+  assert.equal(formatTopicDate(SEEDED_TOPICS[0].createdAtMs), "Dec 9, 2026");
+  assert.equal(
+    formatTopicDate(SEEDED_TOPICS[SEEDED_TOPICS.length - 1].createdAtMs),
+    "Dec 7, 2026"
+  );
+  assert.equal(formatTopicDate(0), "—");
 });

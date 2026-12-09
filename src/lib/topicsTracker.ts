@@ -10,6 +10,7 @@ import {
 export const TOPICS_STORAGE_KEY = "tinig_studio_topics_v1";
 
 export type TopicBackupFilter = "all" | "backed_up" | "not_backed_up";
+export type TopicSortOrder = "latest" | "oldest";
 
 export interface StoredTopicsEnvelope {
   version: 1;
@@ -102,6 +103,17 @@ function sanitizeTopicItem(
         ? candidate.notes.trim()
         : fallback?.notes ?? "",
     isSeeded: Boolean(fallback ?? candidate.isSeeded),
+    createdAtMs:
+      typeof candidate.createdAtMs === "number" &&
+      Number.isFinite(candidate.createdAtMs) &&
+      candidate.createdAtMs > 0
+        ? candidate.createdAtMs
+        : fallback?.createdAtMs ??
+          (typeof candidate.updatedAtMs === "number" &&
+          Number.isFinite(candidate.updatedAtMs) &&
+          candidate.updatedAtMs > 0
+            ? candidate.updatedAtMs
+            : 0),
     updatedAtMs:
       typeof candidate.updatedAtMs === "number" &&
       Number.isFinite(candidate.updatedAtMs)
@@ -163,17 +175,32 @@ export function normalizeStoredTopicsEnvelope(
   };
 }
 
+export function sortTopics(
+  topics: StudioTopicItem[],
+  sortOrder: TopicSortOrder
+): StudioTopicItem[] {
+  return [...topics].sort((a, b) => {
+    const diff =
+      sortOrder === "oldest"
+        ? a.createdAtMs - b.createdAtMs
+        : b.createdAtMs - a.createdAtMs;
+    if (diff !== 0) return diff;
+    return a.title.localeCompare(b.title);
+  });
+}
+
 export function filterTopics(
   topics: StudioTopicItem[],
   opts: {
     search: string;
     series: TopicSeriesCategory | "all";
     backupFilter: TopicBackupFilter;
+    sortOrder?: TopicSortOrder;
   }
 ): StudioTopicItem[] {
   const query = opts.search.trim().toLowerCase();
 
-  return topics.filter((item) => {
+  const filtered = topics.filter((item) => {
     if (opts.series !== "all" && item.series !== opts.series) {
       return false;
     }
@@ -191,6 +218,22 @@ export function filterTopics(
     }
     return true;
   });
+
+  return sortTopics(filtered, opts.sortOrder ?? "latest");
+}
+
+export function formatTopicDate(createdAtMs: number): string {
+  if (!Number.isFinite(createdAtMs) || createdAtMs <= 0) return "—";
+  try {
+    return new Intl.DateTimeFormat("en-US", {
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+      timeZone: "Asia/Manila",
+    }).format(new Date(createdAtMs));
+  } catch {
+    return "—";
+  }
 }
 
 export function computeTopicStats(topics: StudioTopicItem[]): TopicStats {

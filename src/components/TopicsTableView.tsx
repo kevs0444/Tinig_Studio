@@ -2,6 +2,8 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
+  ArrowDownWideNarrow,
+  ArrowUpNarrowWide,
   CheckCircle2,
   Clock,
   ExternalLink,
@@ -28,11 +30,13 @@ import {
   computeTopicStats,
   createDefaultTopicsEnvelope,
   filterTopics,
+  formatTopicDate,
   normalizeDriveUrl,
   normalizeStoredTopicsEnvelope,
   slugifyTopicId,
   type StoredTopicsEnvelope,
   type TopicBackupFilter,
+  type TopicSortOrder,
 } from "@/lib/topicsTracker";
 
 interface TopicsTableViewProps {
@@ -91,6 +95,7 @@ export function TopicsTableView({ onOpenInStudio }: TopicsTableViewProps) {
     "all"
   );
   const [backupFilter, setBackupFilter] = useState<TopicBackupFilter>("all");
+  const [sortOrder, setSortOrder] = useState<TopicSortOrder>("latest");
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [formDraft, setFormDraft] = useState<TopicFormDraft>(EMPTY_FORM_DRAFT);
   const [formError, setFormError] = useState<string | null>(null);
@@ -142,8 +147,9 @@ export function TopicsTableView({ onOpenInStudio }: TopicsTableViewProps) {
         search,
         series: seriesFilter,
         backupFilter,
+        sortOrder,
       }),
-    [envelope.topics, search, seriesFilter, backupFilter]
+    [envelope.topics, search, seriesFilter, backupFilter, sortOrder]
   );
 
   const hasActiveFilters =
@@ -227,6 +233,7 @@ export function TopicsTableView({ onOpenInStudio }: TopicsTableViewProps) {
           gdriveUrl: validUrl,
           notes: formDraft.notes.trim(),
           isSeeded: false,
+          createdAtMs: now,
           updatedAtMs: now,
         };
         return {
@@ -296,6 +303,7 @@ export function TopicsTableView({ onOpenInStudio }: TopicsTableViewProps) {
     setSearch("");
     setSeriesFilter("all");
     setBackupFilter("all");
+    setSortOrder("latest");
     setIsFormOpen(false);
     setFormDraft(EMPTY_FORM_DRAFT);
     setConfirmReset(false);
@@ -305,6 +313,7 @@ export function TopicsTableView({ onOpenInStudio }: TopicsTableViewProps) {
     setSearch("");
     setSeriesFilter("all");
     setBackupFilter("all");
+    setSortOrder("latest");
   };
 
   return (
@@ -644,34 +653,67 @@ export function TopicsTableView({ onOpenInStudio }: TopicsTableViewProps) {
             )}
           </div>
 
-          <div
-            role="group"
-            aria-label="Filter by Google Drive backup status"
-            className="inline-flex rounded-lg border border-[#E5E3DC] bg-[#F9F8F5] p-0.5 dark:border-[#2E2E2A] dark:bg-[#222220]"
-          >
-            {(
-              [
-                { id: "all", label: "All" },
-                { id: "backed_up", label: "Backed Up" },
-                { id: "not_backed_up", label: "Not Backed Up" },
-              ] as { id: TopicBackupFilter; label: string }[]
-            ).map((opt) => {
-              const active = backupFilter === opt.id;
-              return (
-                <button
-                  key={opt.id}
-                  type="button"
-                  onClick={() => setBackupFilter(opt.id)}
-                  className={`rounded-md px-3 py-1.5 text-xs font-semibold transition-colors ${
-                    active
-                      ? "bg-white text-[#171715] shadow-xs dark:bg-[#1A1A18] dark:text-[#F5F4EF]"
-                      : "text-[#5F5E5A] hover:text-[#171715] dark:text-[#A3A199] dark:hover:text-[#F5F4EF]"
-                  }`}
-                >
-                  {opt.label}
-                </button>
-              );
-            })}
+          <div className="flex flex-wrap items-center gap-2">
+            <div
+              role="group"
+              aria-label="Sort topics by date"
+              className="inline-flex rounded-lg border border-[#E5E3DC] bg-[#F9F8F5] p-0.5 dark:border-[#2E2E2A] dark:bg-[#222220]"
+            >
+              <button
+                type="button"
+                onClick={() => setSortOrder("latest")}
+                className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-semibold transition-colors ${
+                  sortOrder === "latest"
+                    ? "bg-white text-[#171715] shadow-xs dark:bg-[#1A1A18] dark:text-[#F5F4EF]"
+                    : "text-[#5F5E5A] hover:text-[#171715] dark:text-[#A3A199] dark:hover:text-[#F5F4EF]"
+                }`}
+              >
+                <ArrowDownWideNarrow className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Latest to Oldest</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setSortOrder("oldest")}
+                className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-semibold transition-colors ${
+                  sortOrder === "oldest"
+                    ? "bg-white text-[#171715] shadow-xs dark:bg-[#1A1A18] dark:text-[#F5F4EF]"
+                    : "text-[#5F5E5A] hover:text-[#171715] dark:text-[#A3A199] dark:hover:text-[#F5F4EF]"
+                }`}
+              >
+                <ArrowUpNarrowWide className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Oldest to Latest</span>
+              </button>
+            </div>
+
+            <div
+              role="group"
+              aria-label="Filter by Google Drive backup status"
+              className="inline-flex rounded-lg border border-[#E5E3DC] bg-[#F9F8F5] p-0.5 dark:border-[#2E2E2A] dark:bg-[#222220]"
+            >
+              {(
+                [
+                  { id: "all", label: "All" },
+                  { id: "backed_up", label: "Backed Up" },
+                  { id: "not_backed_up", label: "Not Backed Up" },
+                ] as { id: TopicBackupFilter; label: string }[]
+              ).map((opt) => {
+                const active = backupFilter === opt.id;
+                return (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => setBackupFilter(opt.id)}
+                    className={`rounded-md px-3 py-1.5 text-xs font-semibold transition-colors ${
+                      active
+                        ? "bg-white text-[#171715] shadow-xs dark:bg-[#1A1A18] dark:text-[#F5F4EF]"
+                        : "text-[#5F5E5A] hover:text-[#171715] dark:text-[#A3A199] dark:hover:text-[#F5F4EF]"
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                );
+              })}
+            </div>
           </div>
         </div>
 
@@ -735,6 +777,7 @@ export function TopicsTableView({ onOpenInStudio }: TopicsTableViewProps) {
                   <th className="min-w-[260px] px-4 py-3">Topic / Episode</th>
                   <th className="min-w-[175px] px-4 py-3">Series</th>
                   <th className="w-24 px-4 py-3">Duration</th>
+                  <th className="w-32 px-4 py-3">Date</th>
                   <th className="w-36 px-4 py-3">Status</th>
                   <th className="min-w-[215px] px-4 py-3">Google Drive Backup</th>
                   <th className="w-32 px-4 py-3 text-right">Actions</th>
@@ -780,6 +823,10 @@ export function TopicsTableView({ onOpenInStudio }: TopicsTableViewProps) {
 
                       <td className="px-4 py-3.5 font-mono text-xs tabular-nums text-[#171715] dark:text-[#F5F4EF]">
                         {item.durationLabel || "—"}
+                      </td>
+
+                      <td className="px-4 py-3.5 font-mono text-xs tabular-nums whitespace-nowrap text-[#5F5E5A] dark:text-[#A3A199]">
+                        {formatTopicDate(item.createdAtMs)}
                       </td>
 
                       <td className="px-4 py-3.5">
