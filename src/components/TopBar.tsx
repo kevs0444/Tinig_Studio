@@ -20,6 +20,7 @@ const NAV_ITEMS: { id: ActiveTab; label: string }[] = [
   { id: "beats", label: "Beat Sheet" },
   { id: "takes", label: "Takes" },
   { id: "srt", label: "SRT Export" },
+  { id: "admin", label: "Admin" },
 ];
 
 export function TopBar({

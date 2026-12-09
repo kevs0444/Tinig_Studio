@@ -45,6 +45,7 @@ import { ScriptWorkbench } from "@/components/ScriptWorkbench";
 import { VoiceConfigPanel } from "@/components/VoiceConfigPanel";
 import { TakesView } from "@/components/TakesView";
 import { SrtExportView } from "@/components/SrtExportView";
+import { AdminGptTrackerView } from "@/components/AdminGptTrackerView";
 
 const STORAGE_KEY = "tinig_studio_state_v4";
 const PREV_STORAGE_KEY = "tinig_studio_state_v3";
@@ -645,7 +646,7 @@ export function TinigStudioClient({ showLockButton }: TinigStudioClientProps) {
   );
 
   const handleGenerateFull = () => {
-    if (activeTab === "takes" || activeTab === "srt") {
+    if (activeTab === "takes" || activeTab === "srt" || activeTab === "admin") {
       setActiveTab("studio");
     }
     const cleanTitle = projectTitle.trim() || "Full Narration";
@@ -1050,6 +1051,8 @@ export function TinigStudioClient({ showLockButton }: TinigStudioClientProps) {
             onDownloadSrt={handleDownloadSrt}
           />
         )}
+
+        {activeTab === "admin" && <AdminGptTrackerView />}
       </main>
     </div>
   );
