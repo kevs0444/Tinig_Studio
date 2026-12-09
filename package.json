@@ -8,7 +8,7 @@
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
-    "test": "tsx --test src/utils/studio.test.ts src/lib/studioAuth.test.ts src/lib/elevenLabs.test.ts src/lib/taglishNormalizer.test.ts src/lib/adminTracker.test.ts"
+    "test": "tsx --test src/utils/studio.test.ts src/lib/studioAuth.test.ts src/lib/elevenLabs.test.ts src/lib/taglishNormalizer.test.ts src/lib/adminTracker.test.ts src/lib/topicsTracker.test.ts"
   },
   "dependencies": {
     "@breezystack/lamejs": "^1.2.7",

@@ -1,6 +1,6 @@
 import type { PaceOption } from "./data/scriptData";
 
-export type ActiveTab = "studio" | "beats" | "takes" | "srt" | "admin";
+export type ActiveTab = "studio" | "beats" | "takes" | "srt" | "topics" | "admin";
 export type EditorMode = "beats" | "full";
 export type AudioExportFormat = "mp3" | "wav";
 export type TtsProvider = "gemini" | "elevenlabs";

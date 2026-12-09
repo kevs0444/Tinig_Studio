@@ -45,6 +45,7 @@ import { ScriptWorkbench } from "@/components/ScriptWorkbench";
 import { VoiceConfigPanel } from "@/components/VoiceConfigPanel";
 import { TakesView } from "@/components/TakesView";
 import { SrtExportView } from "@/components/SrtExportView";
+import { TopicsTableView } from "@/components/TopicsTableView";
 import { AdminGptTrackerView } from "@/components/AdminGptTrackerView";
 
 const STORAGE_KEY = "tinig_studio_state_v4";
@@ -1049,6 +1050,15 @@ export function TinigStudioClient({ showLockButton }: TinigStudioClientProps) {
             isCalibratedToAudio={Boolean(fullAudioTake)}
             totalDurationSeconds={timingBaseDuration}
             onDownloadSrt={handleDownloadSrt}
+          />
+        )}
+
+        {activeTab === "topics" && (
+          <TopicsTableView
+            onOpenInStudio={(title) => {
+              setProjectTitle(title);
+              setActiveTab("studio");
+            }}
           />
         )}
 
