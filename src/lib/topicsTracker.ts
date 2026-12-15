@@ -214,12 +214,15 @@ export function normalizeStoredTopicsEnvelope(
         Boolean(seed.gdriveUrl) &&
         (!clean.gdriveBackedUp || !clean.gdriveUrl);
       const hasStalePendingNote = /pending gdrive upload/i.test(clean.notes);
+      const needsPublishedUpgrade =
+        seed.status === "published" &&
+        (clean.status === "rendered" || clean.status === "approved");
       const isUntouchedSeed = seed.updatedAtMs > clean.updatedAtMs && clean.updatedAtMs === 0;
 
-      if (isUntouchedSeed || needsDriveBackfill || hasStalePendingNote) {
+      if (isUntouchedSeed || needsDriveBackfill || hasStalePendingNote || needsPublishedUpgrade) {
         topics.push({
           ...clean,
-          status: isUntouchedSeed ? seed.status : clean.status,
+          status: isUntouchedSeed || needsPublishedUpgrade ? seed.status : clean.status,
           gdriveBackedUp: seed.gdriveBackedUp || clean.gdriveBackedUp,
           gdriveUrl: clean.gdriveUrl || seed.gdriveUrl,
           notes: hasStalePendingNote ? seed.notes : clean.notes,

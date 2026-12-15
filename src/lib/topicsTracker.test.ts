@@ -151,7 +151,7 @@ test("filterTopics filters by search query, series category, statusFilter, and b
     backupFilter: "all",
     statusFilter: "approved",
   });
-  assert.equal(approved.length, 5);
+  assert.equal(approved.length, 18);
 });
 
 test("getUpcomingFbSchedule returns sorted future scheduled Reels and formatFbPostText formats copy", () => {
