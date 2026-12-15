@@ -10,6 +10,12 @@ import {
 export const TOPICS_STORAGE_KEY = "tinig_studio_topics_v1";
 
 export type TopicBackupFilter = "all" | "backed_up" | "not_backed_up";
+export type TopicStatusFilter =
+  | "all"
+  | "pending_approval"
+  | "scheduled"
+  | "approved"
+  | "voiced_only";
 export type TopicSortOrder = "latest" | "oldest";
 
 export interface StoredTopicsEnvelope {
@@ -23,6 +29,8 @@ export interface TopicStats {
   backedUp: number;
   pendingBackup: number;
   backupPercent: number;
+  scheduledCount: number;
+  pendingApprovalCount: number;
 }
 
 const VALID_SERIES = new Set<TopicSeriesCategory>(TOPIC_SERIES_LIST);
@@ -77,6 +85,10 @@ function sanitizeTopicItem(
       ? candidate.status
       : fallback?.status ?? "idea";
 
+  const rawHashtags = Array.isArray(candidate.fbHashtags)
+    ? candidate.fbHashtags.filter((h): h is string => typeof h === "string" && h.trim().length > 0)
+    : fallback?.fbHashtags ?? [];
+
   return {
     id,
     title,
@@ -98,6 +110,41 @@ function sanitizeTopicItem(
       typeof candidate.gdriveUrl === "string"
         ? normalizeDriveUrl(candidate.gdriveUrl)
         : fallback?.gdriveUrl ?? "",
+    fbStatus:
+      typeof candidate.fbStatus === "string"
+        ? candidate.fbStatus.trim()
+        : fallback?.fbStatus ?? "",
+    fbVideoId:
+      typeof candidate.fbVideoId === "string"
+        ? candidate.fbVideoId.trim()
+        : fallback?.fbVideoId ?? "",
+    fbScheduledAtMs:
+      typeof candidate.fbScheduledAtMs === "number" &&
+      Number.isFinite(candidate.fbScheduledAtMs) &&
+      candidate.fbScheduledAtMs > 0
+        ? candidate.fbScheduledAtMs
+        : fallback?.fbScheduledAtMs ?? 0,
+    fbScheduledLabel:
+      typeof candidate.fbScheduledLabel === "string"
+        ? candidate.fbScheduledLabel.trim()
+        : fallback?.fbScheduledLabel ?? "",
+    fbCaption:
+      typeof candidate.fbCaption === "string"
+        ? candidate.fbCaption.trim()
+        : fallback?.fbCaption ?? "",
+    fbDescription:
+      typeof candidate.fbDescription === "string"
+        ? candidate.fbDescription.trim()
+        : fallback?.fbDescription ?? "",
+    fbHashtags: rawHashtags,
+    qaOverall:
+      typeof candidate.qaOverall === "number" && Number.isFinite(candidate.qaOverall)
+        ? candidate.qaOverall
+        : fallback?.qaOverall ?? null,
+    qaHook:
+      typeof candidate.qaHook === "number" && Number.isFinite(candidate.qaHook)
+        ? candidate.qaHook
+        : fallback?.qaHook ?? null,
     notes:
       typeof candidate.notes === "string"
         ? candidate.notes.trim()
@@ -158,7 +205,28 @@ export function normalizeStoredTopicsEnvelope(
     const clean = sanitizeTopicItem(entry, seededById);
     if (!clean || seenIds.has(clean.id)) continue;
     seenIds.add(clean.id);
-    topics.push(clean);
+    const seed = seededById.get(clean.id);
+    // If a pipeline-synced seed is newer than the stale localStorage copy, refresh pipeline-owned fields.
+    if (seed && seed.updatedAtMs > clean.updatedAtMs && clean.updatedAtMs === 0) {
+      topics.push({
+        ...clean,
+        status: seed.status,
+        gdriveBackedUp: seed.gdriveBackedUp,
+        gdriveUrl: seed.gdriveUrl || clean.gdriveUrl,
+        fbStatus: seed.fbStatus || clean.fbStatus,
+        fbVideoId: seed.fbVideoId || clean.fbVideoId,
+        fbScheduledAtMs: seed.fbScheduledAtMs || clean.fbScheduledAtMs,
+        fbScheduledLabel: seed.fbScheduledLabel || clean.fbScheduledLabel,
+        fbCaption: seed.fbCaption || clean.fbCaption,
+        fbDescription: seed.fbDescription || clean.fbDescription,
+        fbHashtags: seed.fbHashtags?.length ? seed.fbHashtags : clean.fbHashtags,
+        qaOverall: seed.qaOverall ?? clean.qaOverall,
+        qaHook: seed.qaHook ?? clean.qaHook,
+        updatedAtMs: seed.updatedAtMs,
+      });
+    } else {
+      topics.push(clean);
+    }
   }
 
   for (const seed of seeded) {
@@ -195,10 +263,12 @@ export function filterTopics(
     search: string;
     series: TopicSeriesCategory | "all";
     backupFilter: TopicBackupFilter;
+    statusFilter?: TopicStatusFilter;
     sortOrder?: TopicSortOrder;
   }
 ): StudioTopicItem[] {
   const query = opts.search.trim().toLowerCase();
+  const statusFilter = opts.statusFilter ?? "all";
 
   const filtered = topics.filter((item) => {
     if (opts.series !== "all" && item.series !== opts.series) {
@@ -210,8 +280,20 @@ export function filterTopics(
     if (opts.backupFilter === "not_backed_up" && item.gdriveBackedUp) {
       return false;
     }
+    if (statusFilter === "pending_approval" && item.status !== "rendered") {
+      return false;
+    }
+    if (statusFilter === "scheduled" && item.status !== "scheduled") {
+      return false;
+    }
+    if (statusFilter === "approved" && item.status !== "approved" && item.status !== "published") {
+      return false;
+    }
+    if (statusFilter === "voiced_only" && item.status !== "voiced" && item.status !== "idea" && item.status !== "scripted") {
+      return false;
+    }
     if (query) {
-      const haystack = `${item.title} ${item.id} ${item.voiceFile} ${item.notes} ${item.series}`.toLowerCase();
+      const haystack = `${item.title} ${item.id} ${item.voiceFile} ${item.notes} ${item.series} ${item.fbScheduledLabel ?? ""}`.toLowerCase();
       if (!haystack.includes(query)) {
         return false;
       }
@@ -220,6 +302,60 @@ export function filterTopics(
   });
 
   return sortTopics(filtered, opts.sortOrder ?? "latest");
+}
+
+export function getUpcomingFbSchedule(
+  topics: StudioTopicItem[],
+  nowMs: number = Date.now()
+): StudioTopicItem[] {
+  return topics
+    .filter(
+      (item) =>
+        (item.status === "scheduled" || (item.fbScheduledAtMs ?? 0) > nowMs) &&
+        (item.fbScheduledAtMs ?? 0) > 0
+    )
+    .sort((a, b) => (a.fbScheduledAtMs ?? 0) - (b.fbScheduledAtMs ?? 0));
+}
+
+export function formatFbPostText(item: StudioTopicItem): string {
+  const parts: string[] = [];
+  if (item.fbCaption?.trim()) parts.push(item.fbCaption.trim());
+  if (item.fbDescription?.trim()) parts.push(item.fbDescription.trim());
+  if (item.fbHashtags && item.fbHashtags.length > 0) {
+    parts.push(item.fbHashtags.join(" "));
+  }
+  if (parts.length === 0) {
+    return `${item.title}\n\nSYSTEM SHAPERS — EXPLORE • LEARN • INNOVATE\n#SystemShapers #ExploreLearnInnovate`;
+  }
+  return parts.join("\n\n");
+}
+
+const STATUS_LABEL_MAP = new Map<TopicProductionStatus, string>(
+  TOPIC_STATUS_OPTIONS.map((opt) => [opt.value, opt.label])
+);
+
+export function formatTopicsForPrompt(topics: StudioTopicItem[]): string {
+  const lines: string[] = [
+    `SYSTEM SHAPERS — Existing Topics List (${topics.length} total)`,
+    "Use this list to remember all topics we already have and avoid duplicates when suggesting new scripts or ideas:",
+    "",
+  ];
+
+  let idx = 1;
+  for (const series of TOPIC_SERIES_LIST) {
+    const items = topics.filter((t) => t.series === series);
+    if (items.length === 0) continue;
+    lines.push(`## ${series} (${items.length})`);
+    for (const item of items) {
+      const statusLabel = STATUS_LABEL_MAP.get(item.status) ?? item.status;
+      const meta = [item.durationLabel, statusLabel].filter(Boolean).join(" · ");
+      lines.push(`${idx}. ${item.title}${meta ? ` [${meta}]` : ""}`);
+      idx++;
+    }
+    lines.push("");
+  }
+
+  return lines.join("\n").trim();
 }
 
 export function formatTopicDate(createdAtMs: number): string {
@@ -241,11 +377,15 @@ export function computeTopicStats(topics: StudioTopicItem[]): TopicStats {
   const backedUp = topics.filter((item) => item.gdriveBackedUp).length;
   const pendingBackup = total - backedUp;
   const backupPercent = total === 0 ? 0 : Math.round((backedUp / total) * 100);
+  const scheduledCount = topics.filter((item) => item.status === "scheduled").length;
+  const pendingApprovalCount = topics.filter((item) => item.status === "rendered").length;
   return {
     total,
     backedUp,
     pendingBackup,
     backupPercent,
+    scheduledCount,
+    pendingApprovalCount,
   };
 }
 

@@ -1,18 +1,24 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowDownWideNarrow,
   ArrowUpNarrowWide,
+  CalendarClock,
+  Check,
   CheckCircle2,
   Clock,
+  Copy,
+  Database,
   ExternalLink,
   FolderOpen,
   Mic,
   Pencil,
   Plus,
+  RefreshCw,
   RotateCcw,
   Search,
+  Sparkles,
   Trash2,
   X,
 } from "lucide-react";
@@ -30,13 +36,17 @@ import {
   computeTopicStats,
   createDefaultTopicsEnvelope,
   filterTopics,
+  formatFbPostText,
   formatTopicDate,
+  formatTopicsForPrompt,
+  getUpcomingFbSchedule,
   normalizeDriveUrl,
   normalizeStoredTopicsEnvelope,
   slugifyTopicId,
   type StoredTopicsEnvelope,
   type TopicBackupFilter,
   type TopicSortOrder,
+  type TopicStatusFilter,
 } from "@/lib/topicsTracker";
 
 interface TopicsTableViewProps {
@@ -79,6 +89,8 @@ const SERIES_BADGE_STYLES: Record<TopicSeriesCategory, string> = {
     "bg-violet-50 text-violet-800 border-violet-200 dark:bg-violet-950/40 dark:text-violet-200 dark:border-violet-800/50",
   "Mga Alamat":
     "bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-200 dark:border-emerald-800/50",
+  "Kultura ng Mundo":
+    "bg-cyan-50 text-cyan-800 border-cyan-200 dark:bg-cyan-950/40 dark:text-cyan-200 dark:border-cyan-800/50",
   "Channel Intro":
     "bg-[#FDF3F0] text-[#B8391B] border-[#F2CFC5] dark:bg-[#2F1D18] dark:text-[#F49A83] dark:border-[#5C3126]",
 };
@@ -95,13 +107,65 @@ export function TopicsTableView({ onOpenInStudio }: TopicsTableViewProps) {
     "all"
   );
   const [backupFilter, setBackupFilter] = useState<TopicBackupFilter>("all");
+  const [statusFilter, setStatusFilter] = useState<TopicStatusFilter>("all");
   const [sortOrder, setSortOrder] = useState<TopicSortOrder>("latest");
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [formDraft, setFormDraft] = useState<TopicFormDraft>(EMPTY_FORM_DRAFT);
   const [formError, setFormError] = useState<string | null>(null);
   const [confirmReset, setConfirmReset] = useState(false);
+  const [dataSource, setDataSource] = useState<"gsheet" | "seed">("seed");
+  const [isSyncing, setIsSyncing] = useState(false);
+  const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [copiedAllTopics, setCopiedAllTopics] = useState(false);
 
-  // Hydrate persisted topics from localStorage once on mount
+  const syncFromApi = useCallback(async () => {
+    setIsSyncing(true);
+    try {
+      const res = await fetch("/api/topics", { cache: "no-store" });
+      if (!res.ok) return;
+      const payload = (await res.json()) as {
+        source?: "gsheet" | "seed";
+        topics?: StudioTopicItem[];
+      };
+      if (payload.source) {
+        setDataSource(payload.source);
+      }
+      if (Array.isArray(payload.topics) && payload.topics.length > 0) {
+        if (payload.source === "gsheet") {
+          setEnvelope((prev) => ({
+            version: 1,
+            topics: payload.topics!,
+            deletedSeedIds: prev.deletedSeedIds,
+          }));
+        } else {
+          setEnvelope((prev) =>
+            normalizeStoredTopicsEnvelope(prev, payload.topics!)
+          );
+        }
+      }
+    } catch {
+      // Keep local envelope on network error
+    } finally {
+      setIsSyncing(false);
+    }
+  }, []);
+
+  const persistRemoteMutation = useCallback(
+    async (payload: { action: "upsert" | "delete"; topic?: StudioTopicItem; id?: string }) => {
+      try {
+        await fetch("/api/topics", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+      } catch {
+        // Local storage already holds the change
+      }
+    },
+    []
+  );
+
+  // Hydrate persisted topics from localStorage once on mount, then pull live Google Sheet DB if configured
   useEffect(() => {
     try {
       const raw = window.localStorage.getItem(TOPICS_STORAGE_KEY);
@@ -115,7 +179,8 @@ export function TopicsTableView({ onOpenInStudio }: TopicsTableViewProps) {
       setEnvelope(createDefaultTopicsEnvelope(SEEDED_TOPICS));
     }
     hasHydratedRef.current = true;
-  }, []);
+    void syncFromApi();
+  }, [syncFromApi]);
 
   // Persist updates after hydration
   useEffect(() => {
@@ -147,15 +212,22 @@ export function TopicsTableView({ onOpenInStudio }: TopicsTableViewProps) {
         search,
         series: seriesFilter,
         backupFilter,
+        statusFilter,
         sortOrder,
       }),
-    [envelope.topics, search, seriesFilter, backupFilter, sortOrder]
+    [envelope.topics, search, seriesFilter, backupFilter, statusFilter, sortOrder]
+  );
+
+  const upcomingSchedule = useMemo(
+    () => getUpcomingFbSchedule(envelope.topics),
+    [envelope.topics]
   );
 
   const hasActiveFilters =
     search.trim().length > 0 ||
     seriesFilter !== "all" ||
-    backupFilter !== "all";
+    backupFilter !== "all" ||
+    statusFilter !== "all";
 
   const handleOpenAddForm = () => {
     setFormError(null);
@@ -199,30 +271,35 @@ export function TopicsTableView({ onOpenInStudio }: TopicsTableViewProps) {
 
     const now = Date.now();
     if (formDraft.editingId) {
+      let updatedItem: StudioTopicItem | null = null;
       setEnvelope((prev) => ({
         ...prev,
-        topics: prev.topics.map((item) =>
-          item.id === formDraft.editingId
-            ? {
-                ...item,
-                title: cleanTitle,
-                series: formDraft.series,
-                durationLabel: formDraft.durationLabel.trim(),
-                voiceFile: formDraft.voiceFile.trim(),
-                status: formDraft.status,
-                gdriveBackedUp: formDraft.gdriveBackedUp,
-                gdriveUrl: validUrl,
-                notes: formDraft.notes.trim(),
-                updatedAtMs: now,
-              }
-            : item
-        ),
+        topics: prev.topics.map((item) => {
+          if (item.id !== formDraft.editingId) return item;
+          updatedItem = {
+            ...item,
+            title: cleanTitle,
+            series: formDraft.series,
+            durationLabel: formDraft.durationLabel.trim(),
+            voiceFile: formDraft.voiceFile.trim(),
+            status: formDraft.status,
+            gdriveBackedUp: formDraft.gdriveBackedUp,
+            gdriveUrl: validUrl,
+            notes: formDraft.notes.trim(),
+            updatedAtMs: now,
+          };
+          return updatedItem;
+        }),
       }));
+      if (updatedItem) {
+        void persistRemoteMutation({ action: "upsert", topic: updatedItem });
+      }
     } else {
+      let createdItem: StudioTopicItem | null = null;
       setEnvelope((prev) => {
         const existingIds = new Set(prev.topics.map((item) => item.id));
         const newId = slugifyTopicId(cleanTitle, existingIds);
-        const newItem: StudioTopicItem = {
+        createdItem = {
           id: newId,
           title: cleanTitle,
           series: formDraft.series,
@@ -238,9 +315,12 @@ export function TopicsTableView({ onOpenInStudio }: TopicsTableViewProps) {
         };
         return {
           ...prev,
-          topics: [newItem, ...prev.topics],
+          topics: [createdItem, ...prev.topics],
         };
       });
+      if (createdItem) {
+        void persistRemoteMutation({ action: "upsert", topic: createdItem });
+      }
     }
 
     setFormError(null);
@@ -250,34 +330,66 @@ export function TopicsTableView({ onOpenInStudio }: TopicsTableViewProps) {
 
   const handleToggleBackup = (id: string) => {
     const now = Date.now();
+    let updatedItem: StudioTopicItem | null = null;
     setEnvelope((prev) => ({
       ...prev,
-      topics: prev.topics.map((item) =>
-        item.id === id
-          ? {
-              ...item,
-              gdriveBackedUp: !item.gdriveBackedUp,
-              updatedAtMs: now,
-            }
-          : item
-      ),
+      topics: prev.topics.map((item) => {
+        if (item.id !== id) return item;
+        updatedItem = {
+          ...item,
+          gdriveBackedUp: !item.gdriveBackedUp,
+          updatedAtMs: now,
+        };
+        return updatedItem;
+      }),
     }));
+    if (updatedItem) {
+      void persistRemoteMutation({ action: "upsert", topic: updatedItem });
+    }
   };
 
   const handleStatusChange = (id: string, status: TopicProductionStatus) => {
     const now = Date.now();
+    let updatedItem: StudioTopicItem | null = null;
     setEnvelope((prev) => ({
       ...prev,
-      topics: prev.topics.map((item) =>
-        item.id === id
-          ? {
-              ...item,
-              status,
-              updatedAtMs: now,
-            }
-          : item
-      ),
+      topics: prev.topics.map((item) => {
+        if (item.id !== id) return item;
+        updatedItem = {
+          ...item,
+          status,
+          updatedAtMs: now,
+        };
+        return updatedItem;
+      }),
     }));
+    if (updatedItem) {
+      void persistRemoteMutation({ action: "upsert", topic: updatedItem });
+    }
+  };
+
+  const handleCopyAllTopics = async () => {
+    try {
+      await navigator.clipboard.writeText(formatTopicsForPrompt(envelope.topics));
+      setCopiedAllTopics(true);
+      window.setTimeout(() => {
+        setCopiedAllTopics(false);
+      }, 2000);
+    } catch {
+      // Ignore clipboard permission failures
+    }
+  };
+
+  const handleCopyFbPost = async (item: StudioTopicItem) => {
+    try {
+      await navigator.clipboard.writeText(formatFbPostText(item));
+      setCopiedId(item.id);
+      window.setTimeout(() => {
+        setCopiedId((cur) => (cur === item.id ? null : cur));
+      }, 1800);
+    } catch {
+      // Ignore clipboard permission failures
+    }
   };
 
   const handleDeleteTopic = (item: StudioTopicItem) => {
@@ -292,6 +404,7 @@ export function TopicsTableView({ onOpenInStudio }: TopicsTableViewProps) {
         deletedSeedIds: nextDeleted,
       };
     });
+    void persistRemoteMutation({ action: "delete", id: item.id });
     if (formDraft.editingId === item.id) {
       setIsFormOpen(false);
       setFormDraft(EMPTY_FORM_DRAFT);
@@ -303,6 +416,7 @@ export function TopicsTableView({ onOpenInStudio }: TopicsTableViewProps) {
     setSearch("");
     setSeriesFilter("all");
     setBackupFilter("all");
+    setStatusFilter("all");
     setSortOrder("latest");
     setIsFormOpen(false);
     setFormDraft(EMPTY_FORM_DRAFT);
@@ -313,6 +427,7 @@ export function TopicsTableView({ onOpenInStudio }: TopicsTableViewProps) {
     setSearch("");
     setSeriesFilter("all");
     setBackupFilter("all");
+    setStatusFilter("all");
     setSortOrder("latest");
   };
 
@@ -321,21 +436,62 @@ export function TopicsTableView({ onOpenInStudio }: TopicsTableViewProps) {
       {/* Header */}
       <section className="flex flex-col gap-4 rounded-2xl border border-[#E5E3DC] bg-white p-5 sm:flex-row sm:items-center sm:justify-between dark:border-[#2E2E2A] dark:bg-[#1A1A18]">
         <div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <h1 className="font-display text-xl font-bold tracking-tight text-[#171715] dark:text-[#F5F4EF]">
-              Topics &amp; GDrive Backup
+              Topics, FB Schedule &amp; Drive DB
             </h1>
             <span className="rounded-full border border-[#E5E3DC] bg-[#F9F8F5] px-2.5 py-0.5 font-mono text-[11px] font-medium text-[#5F5E5A] dark:border-[#2E2E2A] dark:bg-[#222220] dark:text-[#A3A199]">
               SYSTEM SHAPERS
             </span>
+            <span
+              className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 font-mono text-[11px] font-medium ${
+                dataSource === "gsheet"
+                  ? "border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-800/60 dark:bg-emerald-950/40 dark:text-emerald-300"
+                  : "border-[#E5E3DC] bg-[#F9F8F5] text-[#5F5E5A] dark:border-[#2E2E2A] dark:bg-[#222220] dark:text-[#A3A199]"
+              }`}
+            >
+              <Database className="h-3 w-3" aria-hidden="true" />
+              <span>{dataSource === "gsheet" ? "Google Sheet DB" : "Synced Catalog"}</span>
+            </span>
           </div>
           <p className="mt-1 text-sm text-[#5F5E5A] dark:text-[#A3A199]">
-            Pre-loaded from workspace Productions Log &bull; Edits and backup
-            toggles save locally in this browser.
+            All episodes, unproduced voiceovers, Drive backups, and 12 PM / 6 PM PHT Facebook Reels schedule.
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => void handleCopyAllTopics()}
+            title="Copy all topics formatted for ChatGPT / AI memory"
+            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#E5E3DC] bg-white px-3 text-xs font-semibold text-[#171715] transition-colors hover:border-[#D94826] hover:text-[#D94826] dark:border-[#2E2E2A] dark:bg-[#222220] dark:text-[#F5F4EF] dark:hover:border-[#E85D3B] dark:hover:text-[#E85D3B]"
+          >
+            {copiedAllTopics ? (
+              <>
+                <Check className="h-3.5 w-3.5 text-emerald-600" aria-hidden="true" />
+                <span>Copied ({envelope.topics.length})</span>
+              </>
+            ) : (
+              <>
+                <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Copy Topics</span>
+              </>
+            )}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => void syncFromApi()}
+            disabled={isSyncing}
+            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#E5E3DC] bg-white px-3 text-xs font-semibold text-[#171715] transition-colors hover:border-[#171715] disabled:opacity-60 dark:border-[#2E2E2A] dark:bg-[#222220] dark:text-[#F5F4EF] dark:hover:border-[#A3A199]"
+          >
+            <RefreshCw
+              className={`h-3.5 w-3.5 ${isSyncing ? "animate-spin" : ""}`}
+              aria-hidden="true"
+            />
+            <span>{isSyncing ? "Syncing..." : "Refresh"}</span>
+          </button>
+
           <a
             href={GDRIVE_ROOT_FOLDER_URL}
             target="_blank"
@@ -434,6 +590,50 @@ export function TopicsTableView({ onOpenInStudio }: TopicsTableViewProps) {
             />
           </div>
         </div>
+      </section>
+
+      {/* Upcoming Facebook Reels Schedule Strip (12:00 PM & 6:00 PM PHT Slots) */}
+      <section
+        aria-label="Upcoming Facebook Reels Schedule"
+        className="rounded-2xl border border-[#E5E3DC] bg-white p-4 dark:border-[#2E2E2A] dark:bg-[#1A1A18]"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <CalendarClock className="h-4 w-4 text-[#D94826] dark:text-[#E85D3B]" aria-hidden="true" />
+            <h2 className="font-display text-sm font-bold text-[#171715] dark:text-[#F5F4EF]">
+              FB Reels Auto-Schedule Queue
+            </h2>
+            <span className="rounded-full bg-[#FDF3F0] px-2 py-0.5 font-mono text-[11px] font-semibold text-[#B8391B] dark:bg-[#2F1D18] dark:text-[#F49A83]">
+              12:00 PM &amp; 6:00 PM PHT
+            </span>
+          </div>
+          <span className="font-mono text-xs text-[#5F5E5A] dark:text-[#A3A199]">
+            {upcomingSchedule.length} scheduled · {stats.pendingApprovalCount} pending approval
+          </span>
+        </div>
+
+        {upcomingSchedule.length === 0 ? (
+          <p className="mt-2 text-xs text-[#5F5E5A] dark:text-[#A3A199]">
+            No Reels scheduled yet. Run <code className="rounded bg-[#F4F2EC] px-1.5 py-0.5 font-mono text-[11px] text-[#171715] dark:bg-[#262623] dark:text-[#E5E3DC]">approve-episode.ps1 -Slug &lt;episode&gt;</code> after reviewing a render to auto-fill the next open 12:00 PM or 6:00 PM PHT slot.
+          </p>
+        ) : (
+          <div className="mt-3 flex flex-wrap gap-2">
+            {upcomingSchedule.slice(0, 6).map((slot) => (
+              <div
+                key={slot.id}
+                className="flex items-center gap-2 rounded-xl border border-sky-200 bg-sky-50/70 px-3 py-1.5 text-xs dark:border-sky-800/50 dark:bg-sky-950/30"
+              >
+                <span className="font-mono font-semibold text-sky-900 dark:text-sky-200">
+                  {slot.fbScheduledLabel || "Scheduled"}
+                </span>
+                <span className="text-[#5F5E5A] dark:text-[#A3A199]">•</span>
+                <span className="max-w-[200px] truncate font-medium text-[#171715] dark:text-[#F5F4EF]">
+                  {slot.title}
+                </span>
+              </div>
+            ))}
+          </div>
+        )}
       </section>
 
       {/* Inline Add / Edit Form Panel */}
@@ -717,6 +917,35 @@ export function TopicsTableView({ onOpenInStudio }: TopicsTableViewProps) {
           </div>
         </div>
 
+        {/* Status Filter Pills */}
+        <div className="flex flex-wrap items-center gap-1.5">
+          {(
+            [
+              { id: "all", label: "All Statuses" },
+              { id: "pending_approval", label: `Pending Approval (${stats.pendingApprovalCount})` },
+              { id: "scheduled", label: `Scheduled on FB (${stats.scheduledCount})` },
+              { id: "approved", label: "Approved / Published" },
+              { id: "voiced_only", label: "Unproduced / Voice Only" },
+            ] as { id: TopicStatusFilter; label: string }[]
+          ).map((opt) => {
+            const active = statusFilter === opt.id;
+            return (
+              <button
+                key={opt.id}
+                type="button"
+                onClick={() => setStatusFilter(opt.id)}
+                className={`rounded-full border px-3 py-1 text-xs font-medium transition-colors ${
+                  active
+                    ? "border-[#171715] bg-[#171715] text-white dark:border-[#F5F4EF] dark:bg-[#F5F4EF] dark:text-[#171715]"
+                    : "border-[#E5E3DC] bg-[#F9F8F5] text-[#5F5E5A] hover:text-[#171715] dark:border-[#2E2E2A] dark:bg-[#222220] dark:text-[#A3A199] dark:hover:text-[#F5F4EF]"
+                }`}
+              >
+                {opt.label}
+              </button>
+            );
+          })}
+        </div>
+
         {/* Series Pills */}
         <div className="flex flex-wrap items-center gap-1.5">
           <button
@@ -796,9 +1025,25 @@ export function TopicsTableView({ onOpenInStudio }: TopicsTableViewProps) {
                       </td>
 
                       <td className="px-4 py-3.5">
-                        <div className="font-semibold text-[#171715] dark:text-[#F5F4EF]">
-                          {item.title}
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="font-semibold text-[#171715] dark:text-[#F5F4EF]">
+                            {item.title}
+                          </span>
+                          {(item.qaOverall != null || item.qaHook != null) && (
+                            <span className="inline-flex items-center gap-1 rounded-full border border-violet-200 bg-violet-50 px-2 py-0.5 font-mono text-[10px] font-semibold text-violet-800 dark:border-violet-800/50 dark:bg-violet-950/40 dark:text-violet-200">
+                              <Sparkles className="h-2.5 w-2.5" aria-hidden="true" />
+                              <span>
+                                QA {item.qaOverall ?? "—"} · Hook {item.qaHook ?? "—"}
+                              </span>
+                            </span>
+                          )}
                         </div>
+                        {item.fbScheduledLabel && (
+                          <div className="mt-1 inline-flex items-center gap-1 rounded-md border border-sky-200 bg-sky-50 px-2 py-0.5 font-mono text-[11px] font-semibold text-sky-800 dark:border-sky-800/50 dark:bg-sky-950/40 dark:text-sky-200">
+                            <CalendarClock className="h-3 w-3" aria-hidden="true" />
+                            <span>FB: {item.fbScheduledLabel}</span>
+                          </div>
+                        )}
                         {(item.voiceFile || item.notes) && (
                           <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-[#5F5E5A] dark:text-[#A3A199]">
                             {item.voiceFile && (
@@ -898,6 +1143,25 @@ export function TopicsTableView({ onOpenInStudio }: TopicsTableViewProps) {
 
                       <td className="px-4 py-3.5">
                         <div className="flex items-center justify-end gap-1">
+                          <button
+                            type="button"
+                            onClick={() => void handleCopyFbPost(item)}
+                            title="Copy Facebook caption, description & hashtags"
+                            aria-label={`Copy Facebook post for ${item.title}`}
+                            className="inline-flex h-8 items-center gap-1 rounded-lg border border-[#E5E3DC] bg-white px-2 text-xs font-semibold text-[#171715] hover:border-sky-600 hover:text-sky-700 dark:border-[#2E2E2A] dark:bg-[#222220] dark:text-[#F5F4EF] dark:hover:border-sky-400 dark:hover:text-sky-300"
+                          >
+                            {copiedId === item.id ? (
+                              <>
+                                <Check className="h-3.5 w-3.5 text-emerald-600" aria-hidden="true" />
+                                <span>Copied</span>
+                              </>
+                            ) : (
+                              <>
+                                <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+                                <span>FB</span>
+                              </>
+                            )}
+                          </button>
                           <button
                             type="button"
                             onClick={() => onOpenInStudio(item.title)}

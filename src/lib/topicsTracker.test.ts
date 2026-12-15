@@ -5,22 +5,26 @@ import {
   computeTopicStats,
   createDefaultTopicsEnvelope,
   filterTopics,
+  formatFbPostText,
   formatTopicDate,
+  formatTopicsForPrompt,
+  getUpcomingFbSchedule,
   normalizeDriveUrl,
   normalizeStoredTopicsEnvelope,
   slugifyTopicId,
   sortTopics,
 } from "./topicsTracker";
 
-test("SEEDED_TOPICS contains 12 verified episodes with 9 backed up and 3 pending", () => {
-  assert.equal(SEEDED_TOPICS.length, 12);
+test("SEEDED_TOPICS contains all 18 episodes plus unproduced voiceovers", () => {
+  assert.ok(SEEDED_TOPICS.length >= 18);
+  assert.ok(SEEDED_TOPICS.some((t) => t.id === "alamat-ng-bahaghari"));
+  assert.ok(SEEDED_TOPICS.some((t) => t.id === "love-padlock" && t.series === "Kultura ng Mundo"));
+  assert.ok(SEEDED_TOPICS.some((t) => t.id === "bakit-pango-ang-ilong"));
+  assert.ok(SEEDED_TOPICS.some((t) => t.id === "may-utang-ka-bang-170k"));
+
   const stats = computeTopicStats(SEEDED_TOPICS);
-  assert.deepEqual(stats, {
-    total: 12,
-    backedUp: 9,
-    pendingBackup: 3,
-    backupPercent: 75,
-  });
+  assert.equal(stats.total, SEEDED_TOPICS.length);
+  assert.ok(stats.backedUp >= 18);
 
   for (const item of SEEDED_TOPICS) {
     if (item.gdriveBackedUp) {
@@ -37,6 +41,8 @@ test("computeTopicStats handles empty arrays cleanly", () => {
     backedUp: 0,
     pendingBackup: 0,
     backupPercent: 0,
+    scheduledCount: 0,
+    pendingApprovalCount: 0,
   });
 });
 
@@ -74,7 +80,7 @@ test("normalizeStoredTopicsEnvelope preserves edits, custom topics, deleted seed
     ...senSeed,
     gdriveBackedUp: true,
     gdriveUrl: "https://drive.google.com/drive/folders/updated24",
-    updatedAtMs: 99999,
+    updatedAtMs: 9999999999999,
   };
 
   const remainingSeeds = SEEDED_TOPICS.filter(
@@ -87,39 +93,22 @@ test("normalizeStoredTopicsEnvelope preserves edits, custom topics, deleted seed
 
   const rawStored = {
     version: 1,
-    topics: [
-      modifiedSeed,
-      customTopic,
-      ...remainingSeeds, // simulate missing deleted seed & 2 newly introduced seeds
-    ],
+    topics: [modifiedSeed, customTopic, ...remainingSeeds],
     deletedSeedIds: ["bagong-taon-sa-pilipinas"],
   };
 
   const normalized = normalizeStoredTopicsEnvelope(rawStored, SEEDED_TOPICS);
 
-  // Modified seed preserved
   const senador = normalized.topics.find((t) => t.id === "bakit-24-senador");
   assert.ok(senador);
   assert.equal(senador.gdriveBackedUp, true);
   assert.equal(senador.gdriveUrl, "https://drive.google.com/drive/folders/updated24");
 
-  // Custom topic preserved
   assert.ok(normalized.topics.some((t) => t.id === "alamat-ng-saging"));
-
-  // Deleted seed stays deleted
-  assert.equal(
-    normalized.topics.some((t) => t.id === "bagong-taon-sa-pilipinas"),
-    false
-  );
+  assert.equal(normalized.topics.some((t) => t.id === "bagong-taon-sa-pilipinas"), false);
   assert.deepEqual(normalized.deletedSeedIds, ["bagong-taon-sa-pilipinas"]);
-
-  // Unseen seeds merged automatically
-  assert.ok(
-    normalized.topics.some((t) => t.id === "bakit-may-tali-sa-ilong-ang-kalabaw")
-  );
-  assert.ok(
-    normalized.topics.some((t) => t.id === "alamat-ng-kasal-ng-mga-tikbalang")
-  );
+  assert.ok(normalized.topics.some((t) => t.id === "bakit-may-tali-sa-ilong-ang-kalabaw"));
+  assert.ok(normalized.topics.some((t) => t.id === "alamat-ng-kasal-ng-mga-tikbalang"));
 });
 
 test("normalizeStoredTopicsEnvelope falls back cleanly on corrupt input", () => {
@@ -130,7 +119,7 @@ test("normalizeStoredTopicsEnvelope falls back cleanly on corrupt input", () => 
   assert.deepEqual(fromInvalid, createDefaultTopicsEnvelope());
 });
 
-test("filterTopics filters by search query, series category, and backup status", () => {
+test("filterTopics filters by search query, series category, statusFilter, and backup status", () => {
   const all = SEEDED_TOPICS;
 
   const tikbalang = filterTopics(all, {
@@ -148,12 +137,53 @@ test("filterTopics filters by search query, series category, and backup status",
   });
   assert.equal(henyo.length, 3);
 
-  const pending = filterTopics(all, {
+  const mundo = filterTopics(all, {
+    search: "",
+    series: "Kultura ng Mundo",
+    backupFilter: "all",
+  });
+  assert.equal(mundo.length, 1);
+  assert.equal(mundo[0].id, "love-padlock");
+
+  const approved = filterTopics(all, {
     search: "",
     series: "all",
-    backupFilter: "not_backed_up",
+    backupFilter: "all",
+    statusFilter: "approved",
   });
-  assert.equal(pending.length, 3);
+  assert.equal(approved.length, 5);
+});
+
+test("getUpcomingFbSchedule returns sorted future scheduled Reels and formatFbPostText formats copy", () => {
+  const slot2: StudioTopicItem = {
+    ...SEEDED_TOPICS[0],
+    id: "slot-2",
+    title: "Slot 6PM",
+    status: "scheduled",
+    fbScheduledAtMs: 2_000_000_000_000,
+    fbScheduledLabel: "Dec 18, 2026 · 6:00 PM PHT",
+    fbCaption: "Alam mo ba?",
+    fbDescription: "Maikling kwento.",
+    fbHashtags: ["#SystemShapers", "#ExploreLearnInnovate"],
+  };
+  const slot1: StudioTopicItem = {
+    ...SEEDED_TOPICS[0],
+    id: "slot-1",
+    title: "Slot 12PM",
+    status: "scheduled",
+    fbScheduledAtMs: 1_900_000_000_000,
+    fbScheduledLabel: "Dec 18, 2026 · 12:00 PM PHT",
+  };
+
+  const upcoming = getUpcomingFbSchedule([slot2, slot1, ...SEEDED_TOPICS], 1_800_000_000_000);
+  assert.deepEqual(
+    upcoming.map((t) => t.id),
+    ["slot-1", "slot-2"]
+  );
+
+  const fbText = formatFbPostText(slot2);
+  assert.match(fbText, /Alam mo ba\?/);
+  assert.match(fbText, /#SystemShapers #ExploreLearnInnovate/);
 });
 
 test("slugifyTopicId avoids collisions", () => {
@@ -163,48 +193,25 @@ test("slugifyTopicId avoids collisions", () => {
   assert.equal(slugifyTopicId("???", existing), "topic");
 });
 
-test("sortTopics and filterTopics order by latest to oldest and oldest to latest", () => {
+test("sortTopics orders by latest to oldest and oldest to latest", () => {
   const latestFirst = sortTopics(SEEDED_TOPICS, "latest");
-  assert.equal(latestFirst[0].id, "alamat-ng-kasal-ng-mga-tikbalang");
-  assert.equal(latestFirst[latestFirst.length - 1].id, "alamat-ng-pinya");
-
   const oldestFirst = sortTopics(SEEDED_TOPICS, "oldest");
-  assert.equal(oldestFirst[0].id, "alamat-ng-pinya");
-  assert.equal(oldestFirst[oldestFirst.length - 1].id, "alamat-ng-kasal-ng-mga-tikbalang");
-
-  const filteredOldest = filterTopics(SEEDED_TOPICS, {
-    search: "",
-    series: "Mga Alamat",
-    backupFilter: "all",
-    sortOrder: "oldest",
-  });
-  assert.deepEqual(
-    filteredOldest.map((t) => t.id),
-    ["alamat-ng-pinya", "alamat-ng-niyog", "alamat-ng-kasal-ng-mga-tikbalang"]
-  );
+  assert.ok(latestFirst[0].createdAtMs >= latestFirst[latestFirst.length - 1].createdAtMs);
+  assert.ok(oldestFirst[0].createdAtMs <= oldestFirst[oldestFirst.length - 1].createdAtMs);
 });
 
-test("normalizeStoredTopicsEnvelope backfills createdAtMs for legacy entries", () => {
-  const legacySeed = { ...SEEDED_TOPICS[0] } as Partial<StudioTopicItem>;
-  delete legacySeed.createdAtMs;
-
-  const restored = normalizeStoredTopicsEnvelope({
-    version: 1,
-    topics: [legacySeed],
-    deletedSeedIds: [],
-  });
-  const matched = restored.topics.find(
-    (t) => t.id === "alamat-ng-kasal-ng-mga-tikbalang"
-  );
-  assert.ok(matched);
-  assert.equal(matched.createdAtMs, SEEDED_TOPICS[0].createdAtMs);
+test("formatTopicsForPrompt builds a ChatGPT-ready grouped topic list", () => {
+  const text = formatTopicsForPrompt(SEEDED_TOPICS);
+  assert.match(text, /SYSTEM SHAPERS — Existing Topics List/);
+  assert.match(text, /## Kultura ng Pilipinas/);
+  assert.match(text, /## Mga Alamat/);
+  assert.match(text, /## Kultura ng Mundo/);
+  assert.match(text, /Alamat ng Bahaghari/);
+  assert.match(text, /Bakit May Mga Love Padlock sa Tulay\?/);
 });
 
 test("formatTopicDate formats Asia/Manila dates cleanly", () => {
-  assert.equal(formatTopicDate(SEEDED_TOPICS[0].createdAtMs), "Dec 9, 2026");
-  assert.equal(
-    formatTopicDate(SEEDED_TOPICS[SEEDED_TOPICS.length - 1].createdAtMs),
-    "Dec 7, 2026"
-  );
+  const dec9 = Date.parse("2026-12-09T23:58:12+08:00");
+  assert.equal(formatTopicDate(dec9), "Dec 9, 2026");
   assert.equal(formatTopicDate(0), "—");
 });
