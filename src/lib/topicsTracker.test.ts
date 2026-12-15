@@ -200,6 +200,34 @@ test("sortTopics orders by latest to oldest and oldest to latest", () => {
   assert.ok(oldestFirst[0].createdAtMs <= oldestFirst[oldestFirst.length - 1].createdAtMs);
 });
 
+test("normalizeStoredTopicsEnvelope backfills verified Drive links onto stale Pending localStorage rows while keeping Published status", () => {
+  const staleBrowserRow: StudioTopicItem = {
+    id: "bakit-24-senador",
+    title: "Bakit 24 Lang ang Senador ng Pilipinas?",
+    series: "Kasaysayan ng Pilipinas",
+    durationLabel: "83s",
+    voiceFile: "Senador.mp3",
+    status: "published",
+    gdriveBackedUp: false,
+    gdriveUrl: "",
+    notes: "Pending GDrive upload (1987 Constitution)",
+    isSeeded: true,
+    createdAtMs: Date.parse("2026-12-09T23:12:12+08:00"),
+    updatedAtMs: Date.parse("2026-12-10T10:00:00+08:00"),
+  };
+
+  const normalized = normalizeStoredTopicsEnvelope(
+    { version: 1, topics: [staleBrowserRow], deletedSeedIds: [] },
+    SEEDED_TOPICS
+  );
+  const senador = normalized.topics.find((t) => t.id === "bakit-24-senador");
+  assert.ok(senador);
+  assert.equal(senador.status, "published");
+  assert.equal(senador.gdriveBackedUp, true);
+  assert.match(senador.gdriveUrl, /^https:\/\/drive\.google\.com\/drive\/folders\//);
+  assert.doesNotMatch(senador.notes, /Pending GDrive upload/i);
+});
+
 test("formatTopicsForPrompt builds a ChatGPT-ready grouped topic list", () => {
   const text = formatTopicsForPrompt(SEEDED_TOPICS);
   assert.match(text, /SYSTEM SHAPERS — Existing Topics List/);

@@ -206,27 +206,38 @@ export function normalizeStoredTopicsEnvelope(
     if (!clean || seenIds.has(clean.id)) continue;
     seenIds.add(clean.id);
     const seed = seededById.get(clean.id);
-    // If a pipeline-synced seed is newer than the stale localStorage copy, refresh pipeline-owned fields.
-    if (seed && seed.updatedAtMs > clean.updatedAtMs && clean.updatedAtMs === 0) {
-      topics.push({
-        ...clean,
-        status: seed.status,
-        gdriveBackedUp: seed.gdriveBackedUp,
-        gdriveUrl: seed.gdriveUrl || clean.gdriveUrl,
-        fbStatus: seed.fbStatus || clean.fbStatus,
-        fbVideoId: seed.fbVideoId || clean.fbVideoId,
-        fbScheduledAtMs: seed.fbScheduledAtMs || clean.fbScheduledAtMs,
-        fbScheduledLabel: seed.fbScheduledLabel || clean.fbScheduledLabel,
-        fbCaption: seed.fbCaption || clean.fbCaption,
-        fbDescription: seed.fbDescription || clean.fbDescription,
-        fbHashtags: seed.fbHashtags?.length ? seed.fbHashtags : clean.fbHashtags,
-        qaOverall: seed.qaOverall ?? clean.qaOverall,
-        qaHook: seed.qaHook ?? clean.qaHook,
-        updatedAtMs: seed.updatedAtMs,
-      });
-    } else {
-      topics.push(clean);
+    // If a pipeline-synced seed has verified Drive/FB metadata that the cached browser copy is missing,
+    // backfill those pipeline-owned fields while preserving the user's manual status/edits.
+    if (seed) {
+      const needsDriveBackfill =
+        seed.gdriveBackedUp &&
+        Boolean(seed.gdriveUrl) &&
+        (!clean.gdriveBackedUp || !clean.gdriveUrl);
+      const hasStalePendingNote = /pending gdrive upload/i.test(clean.notes);
+      const isUntouchedSeed = seed.updatedAtMs > clean.updatedAtMs && clean.updatedAtMs === 0;
+
+      if (isUntouchedSeed || needsDriveBackfill || hasStalePendingNote) {
+        topics.push({
+          ...clean,
+          status: isUntouchedSeed ? seed.status : clean.status,
+          gdriveBackedUp: seed.gdriveBackedUp || clean.gdriveBackedUp,
+          gdriveUrl: clean.gdriveUrl || seed.gdriveUrl,
+          notes: hasStalePendingNote ? seed.notes : clean.notes,
+          fbStatus: seed.fbStatus || clean.fbStatus,
+          fbVideoId: seed.fbVideoId || clean.fbVideoId,
+          fbScheduledAtMs: seed.fbScheduledAtMs || clean.fbScheduledAtMs,
+          fbScheduledLabel: seed.fbScheduledLabel || clean.fbScheduledLabel,
+          fbCaption: seed.fbCaption || clean.fbCaption,
+          fbDescription: seed.fbDescription || clean.fbDescription,
+          fbHashtags: seed.fbHashtags?.length ? seed.fbHashtags : clean.fbHashtags,
+          qaOverall: seed.qaOverall ?? clean.qaOverall,
+          qaHook: seed.qaHook ?? clean.qaHook,
+          updatedAtMs: Math.max(clean.updatedAtMs, seed.updatedAtMs),
+        });
+        continue;
+      }
     }
+    topics.push(clean);
   }
 
   for (const seed of seeded) {
