@@ -10,6 +10,7 @@ import {
   formatSrtTimestamp,
   formatTimecode,
   generateSrt,
+  hasExplicitScriptTitle,
   joinBeatsToScript,
   splitScriptIntoBeats,
 } from "./scriptUtils";
@@ -178,8 +179,13 @@ test("encodeFloat32PcmToWav writes a valid 16-bit PCM WAV buffer", () => {
   assert.equal(header.durationSeconds, 0.5);
 });
 
-test("deriveTitleFromScript extracts clean titles for arbitrary scripts", () => {
+test("deriveTitleFromScript extracts clean smart titles for headings, ALL CAPS, and arbitrary scripts", () => {
   assert.equal(deriveTitleFromScript("# Ang Alamat ng Bulkang Mayon\n\nNoong unang panahon..."), "Ang Alamat ng Bulkang Mayon");
+  assert.equal(deriveTitleFromScript("# BAKIT BAWAL MAGWALIS SA GABI?\n\nAlam mo ba?"), "Bakit Bawal Magwalis sa Gabi?");
+  assert.equal(deriveTitleFromScript("Title: MAY UTANG KA BANG 170K?\n\nNarito..."), "May Utang Ka Bang 170K?");
+  assert.equal(deriveTitleFromScript("**TAGUIG AT BGC SA PH**\n\nKwento..."), "Taguig at BGC sa PH");
+  assert.equal(hasExplicitScriptTitle("# BAKIT BAWAL MAGWALIS SA GABI?\n\nAlam mo ba?"), true);
+  assert.equal(hasExplicitScriptTitle("Alam mo ba? May mga Pilipinong..."), false);
   assert.equal(deriveTitleFromScript("\n\n  Maikling kwento tungkol sa kape."), "Maikling kwento tungkol sa kape.");
   assert.equal(deriveTitleFromScript("   "), "");
   const longLine = "Isa itong napakahabang pamagat na dapat putulin sa tamang pagitan ng mga salita";

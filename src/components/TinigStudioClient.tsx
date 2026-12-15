@@ -30,6 +30,7 @@ import {
   computeScriptStats,
   deriveTitleFromScript,
   findActiveBeatIndex,
+  hasExplicitScriptTitle,
   joinBeatsToScript,
   splitScriptIntoBeats,
   type TimedBeat,
@@ -435,12 +436,30 @@ export function TinigStudioClient({ showLockButton }: TinigStudioClientProps) {
   const handleScriptTextChange = useCallback(
     (nextText: string, options?: { suggestTitleIfEmpty?: boolean }) => {
       setScriptText((prevText) => {
-        const wasEmpty = !prevText.trim();
-        const nowHasText = Boolean(nextText.trim());
-        if (options?.suggestTitleIfEmpty && wasEmpty && nowHasText) {
-          setProjectTitle((prevTitle) =>
-            prevTitle.trim() ? prevTitle : deriveTitleFromScript(nextText)
-          );
+        const nextDerived = deriveTitleFromScript(nextText);
+        if (nextDerived) {
+          const prevDerived = deriveTitleFromScript(prevText);
+          const explicitHeading = hasExplicitScriptTitle(nextText);
+          const isPasteOrImport = Boolean(options?.suggestTitleIfEmpty);
+
+          setProjectTitle((prevTitle) => {
+            const trimmedPrev = prevTitle.trim();
+            const wasAutoTitle =
+              !trimmedPrev ||
+              trimmedPrev === prevDerived ||
+              trimmedPrev === SAMPLE_PROJECT_TITLE;
+
+            if (wasAutoTitle) {
+              return nextDerived;
+            }
+            if (explicitHeading && nextDerived !== prevDerived) {
+              return nextDerived;
+            }
+            if (isPasteOrImport && nextDerived !== prevDerived) {
+              return nextDerived;
+            }
+            return prevTitle;
+          });
         }
         return nextText;
       });

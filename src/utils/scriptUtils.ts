@@ -151,17 +151,111 @@ export function generateSrt(timedBeats: TimedBeat[]): string {
     .join("\n\n");
 }
 
+const TITLE_SMALL_WORDS = new Set([
+  "ng",
+  "sa",
+  "ang",
+  "mga",
+  "at",
+  "o",
+  "na",
+  "ni",
+  "kay",
+  "ba",
+  "pa",
+  "lang",
+  "din",
+  "rin",
+  "of",
+  "the",
+  "in",
+  "on",
+  "to",
+  "for",
+  "and",
+  "a",
+  "an",
+]);
+
+const TITLE_KEEP_UPPER = new Set([
+  "PH",
+  "BGC",
+  "OFW",
+  "AI",
+  "FB",
+  "TV",
+  "3D",
+  "PC",
+  "US",
+  "UK",
+  "DNA",
+  "NASA",
+  "SYSTEM",
+  "SHAPERS",
+]);
+
+function smartTitleCaseIfAllCaps(text: string): string {
+  const letters = text.replace(/[^A-Za-zÀ-ÖØ-öø-ÿ]/g, "");
+  if (letters.length < 4 || letters !== letters.toUpperCase()) {
+    return text;
+  }
+
+  return text
+    .split(/\s+/)
+    .map((token, idx) => {
+      const m = token.match(/^([^A-Za-z0-9À-ÖØ-öø-ÿ]*)([A-Za-z0-9À-ÖØ-öø-ÿ'-]+)([^A-Za-z0-9À-ÖØ-öø-ÿ]*)$/);
+      if (!m) return token;
+      const [, lead, core, trail] = m;
+      const upper = core.toUpperCase();
+      if (TITLE_KEEP_UPPER.has(upper) || /^\d+[A-Z]+$/.test(upper)) {
+        return `${lead}${upper}${trail}`;
+      }
+      const lower = core.toLowerCase();
+      if (idx > 0 && TITLE_SMALL_WORDS.has(lower)) {
+        return `${lead}${lower}${trail}`;
+      }
+      return `${lead}${lower.charAt(0).toUpperCase()}${lower.slice(1)}${trail}`;
+    })
+    .join(" ");
+}
+
+function getFirstNonEmptyLine(script: string): string {
+  return (
+    script
+      .replace(/\r\n/g, "\n")
+      .split("\n")
+      .map((line) => line.trim())
+      .find(Boolean) ?? ""
+  );
+}
+
+export function hasExplicitScriptTitle(script: string): boolean {
+  const first = getFirstNonEmptyLine(script);
+  if (!first) return false;
+  return (
+    /^#{1,6}\s*\S/.test(first) ||
+    /^(?:title|pamagat|topic)\s*:\s*\S/i.test(first) ||
+    /^\*\*.+\*\*$/.test(first)
+  );
+}
+
 export function deriveTitleFromScript(script: string): string {
-  const firstLine = script
-    .replace(/\r\n/g, "\n")
-    .split("\n")
-    .map((line) => line.replace(/^[#>*\-\s]+/, "").trim())
-    .find(Boolean);
+  const rawFirst = getFirstNonEmptyLine(script);
+  if (!rawFirst) return "";
 
-  if (!firstLine) return "";
-  if (firstLine.length <= 56) return firstLine;
+  const cleaned = rawFirst
+    .replace(/^(?:title|pamagat|topic)\s*:\s*/i, "")
+    .replace(/^[#>*\-\s]+/, "")
+    .replace(/[*_#]+$/, "")
+    .replace(/\s+/g, " ")
+    .trim();
 
-  const sliced = firstLine.slice(0, 56);
+  if (!cleaned) return "";
+  const formatted = smartTitleCaseIfAllCaps(cleaned);
+
+  if (formatted.length <= 56) return formatted;
+
+  const sliced = formatted.slice(0, 56);
   const lastSpace = sliced.lastIndexOf(" ");
   return (lastSpace > 24 ? sliced.slice(0, lastSpace) : sliced).trim();
 }
