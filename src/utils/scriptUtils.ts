@@ -1,4 +1,4 @@
-import type { PaceOption } from "../data/scriptData";
+import type { PaceOption, TargetDurationSeconds } from "../data/scriptData";
 
 export interface ScriptBeat {
   id: string;
@@ -258,6 +258,96 @@ export function deriveTitleFromScript(script: string): string {
   const sliced = formatted.slice(0, 56);
   const lastSpace = sliced.lastIndexOf(" ");
   return (lastSpace > 24 ? sliced.slice(0, lastSpace) : sliced).trim();
+}
+
+export type DurationFitStatus =
+  | "on_target"
+  | "slightly_short"
+  | "slightly_long"
+  | "too_short"
+  | "too_long";
+
+export interface DurationFitEvaluation {
+  targetSeconds: TargetDurationSeconds;
+  estimatedSeconds: number;
+  diffSeconds: number;
+  ratio: number;
+  fit: DurationFitStatus;
+  recommendedWords: number;
+  wordDelta: number;
+  targetWpm: number;
+  guidance: string;
+}
+
+export function evaluateDurationFit(
+  wordCount: number,
+  estimatedSeconds: number,
+  targetSeconds: TargetDurationSeconds,
+  pace: PaceOption = "natural"
+): DurationFitEvaluation {
+  const wpm = WORDS_PER_MINUTE[pace] ?? WORDS_PER_MINUTE.natural;
+  const recommendedWords = Math.round((targetSeconds / 60) * wpm);
+  const diffSeconds = Math.round(estimatedSeconds - targetSeconds);
+  const ratio = targetSeconds > 0 ? estimatedSeconds / targetSeconds : 1;
+  const wordDelta = wordCount - recommendedWords;
+  const rawWpm = wordCount > 0 ? Math.round((wordCount / targetSeconds) * 60) : wpm;
+  const targetWpm = Math.max(115, Math.min(185, rawWpm));
+  const targetLabel = formatTimecode(targetSeconds);
+
+  let fit: DurationFitStatus;
+  let guidance: string;
+
+  if (Math.abs(ratio - 1) <= 0.12) {
+    fit = "on_target";
+    guidance = `On target for ${targetLabel} (~${targetWpm} WPM).`;
+  } else if (ratio < 0.75) {
+    fit = "too_short";
+    guidance = `Too short (${diffSeconds}s) — add ~${Math.abs(wordDelta)} words to hit ${targetLabel} naturally.`;
+  } else if (ratio < 1) {
+    fit = "slightly_short";
+    guidance = `Slightly short (${diffSeconds}s) — TTS will pace slower, or add ~${Math.abs(wordDelta)} words.`;
+  } else if (ratio <= 1.25) {
+    fit = "slightly_long";
+    guidance = `Slightly long (+${diffSeconds}s) — TTS will pace briskly, or trim ~${Math.abs(wordDelta)} words.`;
+  } else {
+    fit = "too_long";
+    guidance = `Too long (+${diffSeconds}s) — trim ~${Math.abs(wordDelta)} words to fit ${targetLabel} naturally.`;
+  }
+
+  return {
+    targetSeconds,
+    estimatedSeconds,
+    diffSeconds,
+    ratio,
+    fit,
+    recommendedWords,
+    wordDelta,
+    targetWpm,
+    guidance,
+  };
+}
+
+export function buildTargetDurationInstruction(
+  targetSeconds: TargetDurationSeconds,
+  wordCount: number
+): string {
+  const rawWpm = wordCount > 0 ? Math.round((wordCount / targetSeconds) * 60) : 150;
+  const clampedWpm = Math.max(115, Math.min(185, rawWpm));
+  const label = formatTimecode(targetSeconds);
+  return `Target total spoken duration: approximately ${targetSeconds} seconds (${label}). Deliver smoothly at roughly ${clampedWpm} words per minute with balanced sentence pauses so the full narration finishes close to ${label} without rushing or dragging.`;
+}
+
+export function computeMeasuredElevenLabsSpeed(
+  baseSpeed: number,
+  estimatedSeconds: number,
+  targetSeconds: TargetDurationSeconds
+): number {
+  if (!Number.isFinite(estimatedSeconds) || estimatedSeconds <= 0 || targetSeconds <= 0) {
+    return Math.round(Math.max(0.78, Math.min(1.2, baseSpeed)) * 100) / 100;
+  }
+  const scaled = baseSpeed * (estimatedSeconds / targetSeconds);
+  const clamped = Math.max(0.78, Math.min(1.2, scaled));
+  return Math.round(clamped * 100) / 100;
 }
 
 export function buildDownloadFilename(

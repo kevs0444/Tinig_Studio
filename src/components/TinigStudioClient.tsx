@@ -9,6 +9,7 @@ import {
   STYLE_PRESETS,
   VOICE_PROFILES,
   type PaceOption,
+  type TargetDurationOption,
 } from "@/data/scriptData";
 import { DEFAULT_ELEVENLABS_VOICE_ID } from "@/lib/elevenLabs";
 import type {
@@ -64,6 +65,7 @@ interface PersistedState {
   styleId: string;
   customStylePrompt: string;
   pace: PaceOption;
+  targetDuration: TargetDurationOption;
   broadcastWarmth: boolean;
   autoTaglish: boolean;
   exportFormat: AudioExportFormat;
@@ -83,6 +85,7 @@ const DEFAULT_PERSISTED_STATE: PersistedState = {
   styleId: DEFAULT_STYLE.id,
   customStylePrompt: DEFAULT_STYLE.instruction,
   pace: "natural",
+  targetDuration: "auto",
   broadcastWarmth: true,
   autoTaglish: true,
   exportFormat: "mp3",
@@ -143,6 +146,13 @@ function readPersistedState(): PersistedState {
       parsed.pace === "measured" || parsed.pace === "natural" || parsed.pace === "brisk"
         ? parsed.pace
         : DEFAULT_PERSISTED_STATE.pace;
+    const validTargetDuration: TargetDurationOption =
+      parsed.targetDuration === 30 ||
+      parsed.targetDuration === 60 ||
+      parsed.targetDuration === 90 ||
+      parsed.targetDuration === 120
+        ? parsed.targetDuration
+        : "auto";
     const validFormat: AudioExportFormat =
       parsed.exportFormat === "wav" || parsed.exportFormat === "mp3"
         ? parsed.exportFormat
@@ -171,6 +181,7 @@ function readPersistedState(): PersistedState {
           ? parsed.customStylePrompt
           : DEFAULT_PERSISTED_STATE.customStylePrompt,
       pace: validPace,
+      targetDuration: validTargetDuration,
       broadcastWarmth:
         typeof parsed.broadcastWarmth === "boolean"
           ? parsed.broadcastWarmth
@@ -217,6 +228,9 @@ export function TinigStudioClient({ showLockButton }: TinigStudioClientProps) {
     DEFAULT_PERSISTED_STATE.customStylePrompt
   );
   const [pace, setPace] = useState<PaceOption>(DEFAULT_PERSISTED_STATE.pace);
+  const [targetDuration, setTargetDuration] = useState<TargetDurationOption>(
+    DEFAULT_PERSISTED_STATE.targetDuration
+  );
   const [broadcastWarmth, setBroadcastWarmth] = useState<boolean>(
     DEFAULT_PERSISTED_STATE.broadcastWarmth
   );
@@ -316,6 +330,7 @@ export function TinigStudioClient({ showLockButton }: TinigStudioClientProps) {
     setStyleId(saved.styleId);
     setCustomStylePrompt(saved.customStylePrompt);
     setPace(saved.pace);
+    setTargetDuration(saved.targetDuration);
     setBroadcastWarmth(saved.broadcastWarmth);
     setAutoTaglish(saved.autoTaglish);
     setExportFormat(saved.exportFormat);
@@ -339,6 +354,7 @@ export function TinigStudioClient({ showLockButton }: TinigStudioClientProps) {
         styleId,
         customStylePrompt,
         pace,
+        targetDuration,
         broadcastWarmth,
         autoTaglish,
         exportFormat,
@@ -359,6 +375,7 @@ export function TinigStudioClient({ showLockButton }: TinigStudioClientProps) {
     styleId,
     customStylePrompt,
     pace,
+    targetDuration,
     broadcastWarmth,
     autoTaglish,
     exportFormat,
@@ -543,6 +560,10 @@ export function TinigStudioClient({ showLockButton }: TinigStudioClientProps) {
             voiceLabel: requestVoiceLabel,
             style: customStylePrompt,
             pace,
+            targetDurationSeconds:
+              options.scope === "full" && targetDuration !== "auto"
+                ? targetDuration
+                : undefined,
             broadcastWarmth,
             autoTaglish,
             pronunciationNotes,
@@ -655,6 +676,7 @@ export function TinigStudioClient({ showLockButton }: TinigStudioClientProps) {
       elevenLabsTaglishMode,
       customStylePrompt,
       pace,
+      targetDuration,
       broadcastWarmth,
       autoTaglish,
       pronunciationNotes,
@@ -969,6 +991,8 @@ export function TinigStudioClient({ showLockButton }: TinigStudioClientProps) {
                 onChangeCustomStylePrompt={setCustomStylePrompt}
                 pace={pace}
                 onChangePace={setPace}
+                targetDuration={targetDuration}
+                onChangeTargetDuration={setTargetDuration}
                 broadcastWarmth={broadcastWarmth}
                 onChangeBroadcastWarmth={setBroadcastWarmth}
                 autoTaglish={autoTaglish}

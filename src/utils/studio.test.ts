@@ -3,9 +3,12 @@ import assert from "node:assert/strict";
 import { SAMPLE_SCRIPT } from "../data/scriptData";
 import {
   buildDownloadFilename,
+  buildTargetDurationInstruction,
   computeBeatTimings,
+  computeMeasuredElevenLabsSpeed,
   computeScriptStats,
   deriveTitleFromScript,
+  evaluateDurationFit,
   findActiveBeatIndex,
   formatSrtTimestamp,
   formatTimecode,
@@ -191,6 +194,29 @@ test("deriveTitleFromScript extracts clean smart titles for headings, ALL CAPS, 
   const longLine = "Isa itong napakahabang pamagat na dapat putulin sa tamang pagitan ng mga salita";
   const derived = deriveTitleFromScript(longLine);
   assert.ok(derived.length <= 56 && derived.length > 0);
+});
+
+test("evaluateDurationFit, buildTargetDurationInstruction, and computeMeasuredElevenLabsSpeed calibrate 30s/1m/1m30/2m targets", () => {
+  const onTarget = evaluateDurationFit(150, 61, 60, "natural");
+  assert.equal(onTarget.fit, "on_target");
+  assert.match(onTarget.guidance, /On target for 01:00/);
+
+  const tooShort = evaluateDurationFit(60, 26, 90, "natural");
+  assert.equal(tooShort.fit, "too_short");
+  assert.match(tooShort.guidance, /add ~/i);
+
+  const tooLong = evaluateDurationFit(210, 88, 30, "natural");
+  assert.equal(tooLong.fit, "too_long");
+  assert.match(tooLong.guidance, /trim ~/i);
+
+  const instr = buildTargetDurationInstruction(120, 300);
+  assert.match(instr, /120 seconds/);
+  assert.match(instr, /02:00/);
+
+  // Speed clamping guardrails (0.78 - 1.20)
+  assert.equal(computeMeasuredElevenLabsSpeed(1.0, 66, 60), 1.1);
+  assert.equal(computeMeasuredElevenLabsSpeed(1.0, 200, 30), 1.2);
+  assert.equal(computeMeasuredElevenLabsSpeed(1.0, 20, 120), 0.78);
 });
 
 test("applyBroadcastWarmth preserves length, avoids overflow, and warms bright signals", () => {

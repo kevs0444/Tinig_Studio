@@ -8,13 +8,19 @@ import {
 } from "@/lib/elevenLabs";
 import { hasTaglishMix, normalizeTaglishForTts } from "@/lib/taglishNormalizer";
 import { SESSION_COOKIE_NAME, isRequestAuthenticated } from "@/lib/studioAuth";
-import type { PaceOption } from "@/data/scriptData";
+import type { PaceOption, TargetDurationSeconds } from "@/data/scriptData";
 import type {
   ElevenLabsLanguageCode,
   ElevenLabsModelId,
   ElevenLabsTaglishMode,
 } from "@/types";
 import { encodeWavToMp3 } from "@/utils/mp3Encoder";
+import {
+  buildTargetDurationInstruction,
+  computeMeasuredElevenLabsSpeed,
+  countWords,
+  estimateScriptDuration,
+} from "@/utils/scriptUtils";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -117,6 +123,7 @@ async function synthesizeWithRetry(params: {
 async function handleElevenLabsSynthesis(params: {
   rawText: string;
   paceKey: PaceOption;
+  targetDurationSeconds: TargetDurationSeconds | null;
   body: Record<string, unknown>;
 }) {
   const apiKey = process.env.ELEVENLABS_API_KEY?.trim();
@@ -159,6 +166,14 @@ async function handleElevenLabsSynthesis(params: {
       : languageCodeParam;
 
   const tuned = getElevenLabsVoiceSettings(resolvedMode, params.paceKey);
+  if (params.targetDurationSeconds) {
+    const estSeconds = estimateScriptDuration(params.rawText, params.paceKey);
+    tuned.voiceSettings.speed = computeMeasuredElevenLabsSpeed(
+      tuned.voiceSettings.speed,
+      estSeconds,
+      params.targetDurationSeconds
+    );
+  }
 
   const payload: Record<string, unknown> = {
     text: params.rawText,
@@ -298,11 +313,21 @@ export async function POST(request: Request) {
 
     const paceKey: PaceOption =
       body.pace === "measured" || body.pace === "brisk" ? body.pace : "natural";
+    const rawTarget = Number(body.targetDurationSeconds);
+    const targetDurationSeconds: TargetDurationSeconds | null =
+      rawTarget === 30 || rawTarget === 60 || rawTarget === 90 || rawTarget === 120
+        ? (rawTarget as TargetDurationSeconds)
+        : null;
     const autoTaglish = body.autoTaglish !== false;
     const ttsText = autoTaglish ? normalizeTaglishForTts(rawText) : rawText;
 
     if (body.provider === "elevenlabs") {
-      return await handleElevenLabsSynthesis({ rawText: ttsText, paceKey, body });
+      return await handleElevenLabsSynthesis({
+        rawText: ttsText,
+        paceKey,
+        targetDurationSeconds,
+        body,
+      });
     }
 
     const apiKey = process.env.GEMINI_API_KEY?.trim();
@@ -333,6 +358,9 @@ export async function POST(request: Request) {
     const styleParts = [
       voiceProfile.baseStyle,
       PACE_INSTRUCTIONS[paceKey],
+      targetDurationSeconds
+        ? buildTargetDurationInstruction(targetDurationSeconds, countWords(rawText))
+        : "",
       hasTaglishMix(rawText) ? TAGLISH_CODE_SWITCH_RULE : "",
       customStyle,
       pronunciationNotes

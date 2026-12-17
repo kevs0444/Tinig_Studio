@@ -1,5 +1,21 @@
 export type PaceOption = "measured" | "natural" | "brisk";
 
+export type TargetDurationSeconds = 30 | 60 | 90 | 120;
+export type TargetDurationOption = "auto" | TargetDurationSeconds;
+
+export const TARGET_DURATION_OPTIONS: {
+  id: TargetDurationOption;
+  label: string;
+  seconds: TargetDurationSeconds | null;
+  recommendedWords: number | null;
+}[] = [
+  { id: "auto", label: "Auto", seconds: null, recommendedWords: null },
+  { id: 30, label: "30s", seconds: 30, recommendedWords: 75 },
+  { id: 60, label: "1m", seconds: 60, recommendedWords: 150 },
+  { id: 90, label: "1m 30s", seconds: 90, recommendedWords: 225 },
+  { id: 120, label: "2m", seconds: 120, recommendedWords: 300 },
+];
+
 export interface VoiceProfile {
   id: string;
   label: string;

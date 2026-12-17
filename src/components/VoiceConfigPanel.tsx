@@ -12,8 +12,10 @@ import {
 } from "lucide-react";
 import {
   STYLE_PRESETS,
+  TARGET_DURATION_OPTIONS,
   VOICE_PROFILES,
   type PaceOption,
+  type TargetDurationOption,
 } from "@/data/scriptData";
 import type {
   AudioExportFormat,
@@ -23,7 +25,7 @@ import type {
   ElevenLabsVoiceItem,
   TtsProvider,
 } from "@/types";
-import { formatTimecode } from "@/utils/scriptUtils";
+import { evaluateDurationFit, formatTimecode } from "@/utils/scriptUtils";
 
 interface VoiceConfigPanelProps {
   provider: TtsProvider;
@@ -36,6 +38,8 @@ interface VoiceConfigPanelProps {
   onChangeCustomStylePrompt: (value: string) => void;
   pace: PaceOption;
   onChangePace: (pace: PaceOption) => void;
+  targetDuration: TargetDurationOption;
+  onChangeTargetDuration: (target: TargetDurationOption) => void;
   broadcastWarmth: boolean;
   onChangeBroadcastWarmth: (value: boolean) => void;
   autoTaglish: boolean;
@@ -81,6 +85,8 @@ export function VoiceConfigPanel({
   onChangeCustomStylePrompt,
   pace,
   onChangePace,
+  targetDuration,
+  onChangeTargetDuration,
   broadcastWarmth,
   onChangeBroadcastWarmth,
   autoTaglish,
@@ -613,6 +619,81 @@ export function VoiceConfigPanel({
             );
           })}
         </div>
+      </div>
+
+      {/* Measured Duration Target */}
+      <div className="mb-4">
+        <div className="mb-1.5 flex items-baseline justify-between">
+          <span
+            id="target-duration-label"
+            className="text-xs font-semibold text-[#171715] dark:text-[#F5F4EF]"
+          >
+            Measured Duration
+          </span>
+          <span className="font-mono text-xs tabular-nums text-[#5F5E5A] dark:text-[#A3A199]">
+            {targetDuration === "auto"
+              ? "Free pace"
+              : `Target ${formatTimecode(targetDuration)}`}
+          </span>
+        </div>
+        <div
+          role="group"
+          aria-labelledby="target-duration-label"
+          className="grid grid-cols-5 gap-1 rounded-lg bg-[#F2F0EA] p-1 dark:bg-[#222220]"
+        >
+          {TARGET_DURATION_OPTIONS.map((opt) => {
+            const active = targetDuration === opt.id;
+            return (
+              <button
+                key={String(opt.id)}
+                type="button"
+                aria-pressed={active}
+                onClick={() => onChangeTargetDuration(opt.id)}
+                className={`rounded-md px-1.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
+                  active
+                    ? "bg-white text-[#D94826] shadow-xs dark:bg-[#1A1A18] dark:text-[#E85D3B]"
+                    : "text-[#5F5E5A] hover:text-[#171715] dark:text-[#A3A199] dark:hover:text-[#F5F4EF]"
+                }`}
+              >
+                {opt.label}
+              </button>
+            );
+          })}
+        </div>
+
+        {targetDuration !== "auto" && wordCount > 0 && (() => {
+          const fit = evaluateDurationFit(wordCount, estimatedSeconds, targetDuration, pace);
+          const pct = Math.min(100, Math.round((estimatedSeconds / targetDuration) * 100));
+          const toneClasses =
+            fit.fit === "on_target"
+              ? "border-emerald-200 bg-emerald-50/70 text-emerald-900 dark:border-emerald-800/50 dark:bg-emerald-950/30 dark:text-emerald-200"
+              : fit.fit === "slightly_short" || fit.fit === "slightly_long"
+                ? "border-amber-200 bg-amber-50/70 text-amber-900 dark:border-amber-800/50 dark:bg-amber-950/30 dark:text-amber-200"
+                : "border-red-200 bg-red-50/70 text-red-900 dark:border-red-900/50 dark:bg-red-950/30 dark:text-red-200";
+          const barClasses =
+            fit.fit === "on_target"
+              ? "bg-emerald-600 dark:bg-emerald-500"
+              : fit.fit === "slightly_short" || fit.fit === "slightly_long"
+                ? "bg-amber-500 dark:bg-amber-400"
+                : "bg-red-500 dark:bg-red-400";
+          return (
+            <div className={`mt-2 rounded-lg border px-3 py-2 text-[11px] ${toneClasses}`}>
+              <div className="flex items-center justify-between font-mono font-semibold tabular-nums">
+                <span>
+                  Est. {formatTimecode(estimatedSeconds)} / {formatTimecode(targetDuration)}
+                </span>
+                <span>~{fit.recommendedWords}w ideal</span>
+              </div>
+              <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-black/10 dark:bg-white/10">
+                <div
+                  className={`h-full rounded-full transition-all duration-200 ${barClasses}`}
+                  style={{ width: `${pct}%` }}
+                />
+              </div>
+              <p className="mt-1.5 leading-snug">{fit.guidance}</p>
+            </div>
+          );
+        })()}
       </div>
 
       {/* Auto Taglish Pronunciation Toggle (both engines, non-destructive to SRT) */}
