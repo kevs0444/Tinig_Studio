@@ -84,6 +84,11 @@ const PACE_INSTRUCTIONS: Record<PaceOption, string> = {
     "Use a crisp, energetic, slightly brisk short-form video pacing while keeping every syllable clear.",
 };
 
+const GEMINI_TTS_MODELS = [
+  "gemini-3.8-flash-lite-tts",
+  "gemini-2.5-flash-preview-tts",
+] as const;
+
 async function synthesizeWithRetry(params: {
   ai: GoogleGenAI;
   text: string;
@@ -91,45 +96,57 @@ async function synthesizeWithRetry(params: {
   style: string;
 }) {
   let lastError: unknown;
-  for (let attempt = 0; attempt < 2; attempt++) {
-    try {
-      const response = await params.ai.models.generateContent({
-        model: "gemini-3.8-flash-lite-tts",
-        contents: [
-          {
-            role: "user",
-            parts: [
-              {
-                text: params.text,
-                speechMetadata: {
-                  style: params.style,
+  for (const model of GEMINI_TTS_MODELS) {
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        const useSpeechMetadata = model === "gemini-3.8-flash-lite-tts";
+        const response = await params.ai.models.generateContent({
+          model,
+          contents: [
+            {
+              role: "user",
+              parts: [
+                useSpeechMetadata
+                  ? {
+                      text: params.text,
+                      speechMetadata: {
+                        style: params.style,
+                      },
+                    }
+                  : {
+                      text: `${params.style}\n\n${params.text}`,
+                    },
+              ],
+            },
+          ],
+          config: {
+            responseModalities: ["AUDIO"],
+            speechConfig: {
+              languageCode: "fil-PH",
+              voiceConfig: {
+                prebuiltVoiceConfig: {
+                  voiceName: params.voiceName,
                 },
-              },
-            ],
-          },
-        ],
-        config: {
-          responseModalities: ["AUDIO"],
-          speechConfig: {
-            languageCode: "fil-PH",
-            voiceConfig: {
-              prebuiltVoiceConfig: {
-                voiceName: params.voiceName,
               },
             },
           },
-        },
-      });
-      return response;
-    } catch (err: unknown) {
-      lastError = err;
-      const status = (err as { status?: number })?.status;
-      // Only retry transient 5xx / network errors
-      if (attempt === 0 && (!status || status >= 500)) {
-        await new Promise((resolve) => setTimeout(resolve, 600));
-        continue;
+        });
+        return response;
+      } catch (err: unknown) {
+        lastError = err;
+        const status = (err as { status?: number })?.status;
+        const msg = (err as { message?: string })?.message || "";
+        // Move to next Gemini TTS model on rate limit / not found / unsupported field
+        if (status === 429 || status === 404 || status === 400 || msg.includes("RESOURCE_EXHAUSTED")) {
+          break;
+        }
+        // Retry once on transient 5xx / network errors
+        if (attempt === 0 && (!status || status >= 500)) {
+          await new Promise((resolve) => setTimeout(resolve, 600));
+          continue;
+        }
+        throw err;
       }
-      throw err;
     }
   }
   throw lastError;
@@ -365,7 +382,9 @@ export async function POST(request: Request) {
         ? (rawTarget as TargetDurationSeconds)
         : null;
     const autoTaglish = body.autoTaglish !== false;
-    const autoPronunciationCoach = body.autoPronunciationCoach !== false && autoTaglish;
+    // Only invoke the extra AI Pronunciation Coach LLM call during synthesis when explicitly opted in,
+    // so normal generation doesn't double-spend Gemini RPM/RPD quota.
+    const autoPronunciationCoach = body.autoPronunciationCoach === true && autoTaglish;
     const customRules = parseCustomRules(body.customPronunciationRules);
     const rawPronunciationNotes =
       typeof body.pronunciationNotes === "string"
@@ -502,12 +521,53 @@ export async function POST(request: Request) {
       },
     });
 
-    const response = await synthesizeWithRetry({
-      ai: ttsAi,
-      text: ttsText,
-      voiceName: voiceProfile.prebuiltVoice,
-      style: styleParts.join(" "),
-    });
+    let response;
+    try {
+      response = await synthesizeWithRetry({
+        ai: ttsAi,
+        text: ttsText,
+        voiceName: voiceProfile.prebuiltVoice,
+        style: styleParts.join(" "),
+      });
+    } catch (geminiErr: unknown) {
+      const gErr = geminiErr as { status?: number; message?: string };
+      const isRateLimited =
+        gErr?.status === 429 || (gErr?.message || "").includes("RESOURCE_EXHAUSTED");
+      const canFallbackToElevenLabs =
+        isRateLimited &&
+        body.allowFallback !== false &&
+        Boolean(process.env.ELEVENLABS_API_KEY?.trim());
+
+      if (canFallbackToElevenLabs) {
+        const fallbackVoiceId =
+          typeof body.fallbackElevenLabsVoiceId === "string" &&
+          body.fallbackElevenLabsVoiceId.trim()
+            ? body.fallbackElevenLabsVoiceId.trim()
+            : DEFAULT_ELEVENLABS_VOICE_ID;
+        const fallbackResp = await handleElevenLabsSynthesis({
+          rawText: ttsText,
+          paceKey,
+          targetDurationSeconds,
+          body: {
+            ...body,
+            provider: "elevenlabs",
+            voiceId: fallbackVoiceId,
+          },
+          appliedPronunciationFixes,
+          pronunciationCoachGuidance: coachStyleGuidance,
+          scriptProfile: autoTaglish ? scriptProfile : null,
+        });
+        if (fallbackResp.ok) {
+          const fallbackJson = (await fallbackResp.json()) as Record<string, unknown>;
+          return NextResponse.json({
+            ...fallbackJson,
+            fallbackNotice:
+              "Gemini TTS reached its rate limit — automatically switched to ElevenLabs.",
+          });
+        }
+      }
+      throw geminiErr;
+    }
 
     const part = response.candidates?.[0]?.content?.parts?.[0];
     const base64Audio = part?.inlineData?.data;

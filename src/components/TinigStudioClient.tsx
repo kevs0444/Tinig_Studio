@@ -120,7 +120,7 @@ const DEFAULT_PERSISTED_STATE: PersistedState = {
   targetDuration: "auto",
   broadcastWarmth: true,
   autoTaglish: true,
-  autoPronunciationCoach: true,
+  autoPronunciationCoach: false,
   exportFormat: "mp3",
   pronunciationNotes: "",
 };
@@ -698,6 +698,7 @@ export function TinigStudioClient({ showLockButton }: TinigStudioClientProps) {
             customPronunciationRules: pronunciationRules.filter((r) => r.enabled),
             pronunciationNotes,
             elevenLabsModel,
+            fallbackElevenLabsVoiceId: elevenLabsVoiceId,
             taglishMode: elevenLabsTaglishMode,
           }),
         });
@@ -723,6 +724,9 @@ export function TinigStudioClient({ showLockButton }: TinigStudioClientProps) {
         );
         if (data.pronunciationCoachGuidance) {
           setCoachGuidance(data.pronunciationCoachGuidance);
+        }
+        if (data.fallbackNotice) {
+          setErrorMessage(data.fallbackNotice);
         }
 
         const mp3Url = createAudioBlobUrl(data.audioBase64, "audio/mpeg");

@@ -109,5 +109,6 @@ export interface TtsApiResponse {
   peaks?: number[];
   appliedPronunciationFixes?: AppliedPronunciationFix[];
   pronunciationCoachGuidance?: string;
+  fallbackNotice?: string;
   error?: string;
 }
