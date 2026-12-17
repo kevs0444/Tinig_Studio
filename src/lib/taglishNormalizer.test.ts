@@ -24,7 +24,38 @@ test("normalizeTaglishForTts smooths Taglish affixes, currency, percent, and PH 
   assert.ok(normalized.includes("B-G-C"));
 });
 
-test("normalizeTaglishForTts handles English context without forcing Tagalog 'at'", () => {
-  const normalized = normalizeTaglishForTts("Design & engineering for 100% reliability.");
-  assert.equal(normalized, "Design and engineering for 100 percent reliability.");
+test("normalizeTaglishForTts fixes Simbang Gabi Tagalog glides, Markdown headings, and Misa de Gallo", () => {
+  const script = [
+    "# BAKIT SIYAM NA GABI ANG SIMBANG GABI?",
+    "",
+    "Alam mo ba? Tuwing sasapit ang Disyembre, maraming Pilipino ang gumigising nang alas-kuwatro ng madaling-araw para magsimba!",
+    "",
+    "Pero bakit nga ba siyam na araw ang Simbang Gabi?",
+    "",
+    "Tinatawag din itong Misa de Gallo, o misa ng tandang!",
+  ].join("\n");
+
+  const normalized = normalizeTaglishForTts(script);
+
+  assert.ok(!normalized.includes("# "), "Should strip Markdown heading marker");
+  assert.ok(normalized.toLowerCase().includes("syam na araw"));
+  assert.ok(!/\bsiyam\b/i.test(normalized));
+  assert.ok(normalized.includes("alas kwatro ng madaling araw"));
+  assert.ok(normalized.includes("Misa de Galyo"));
+});
+
+test("normalizeTaglishForTts applies Philippine Spanish loanword phonetics in Tagalog context", () => {
+  const input = "Noong Noche Buena sa Quiapo at Malacañang, nagdasal sila sa Santo Niño at bumiyahe sa Cordillera.";
+  const normalized = normalizeTaglishForTts(input);
+
+  assert.ok(normalized.includes("Notse Bwena"));
+  assert.ok(normalized.includes("Kyapo"));
+  assert.ok(normalized.includes("Malakanyang"));
+  assert.ok(normalized.includes("Santo Ninyo"));
+  assert.ok(normalized.includes("Kordilyera"));
+});
+
+test("normalizeTaglishForTts handles English context without forcing Tagalog 'at' or Spanish rewrites", () => {
+  const normalized = normalizeTaglishForTts("Design & engineering for 100% reliability in a fiesta pueblo.");
+  assert.equal(normalized, "Design and engineering for 100 percent reliability in a fiesta pueblo.");
 });
