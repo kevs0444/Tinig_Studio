@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
+  applyDynamicElevenLabsProsody,
   estimateElevenLabsDurationFromAlignment,
   getElevenLabsVoiceSettings,
   mapPaceToElevenLabsSpeed,
@@ -64,4 +65,21 @@ test("sortElevenLabsVoices prioritizes Juan - System Shapers, Pinoy Broadcaster,
     sorted.map((v) => v.id),
     ["js", "pb", "c1", "p1", "p2"]
   );
+});
+
+test("applyDynamicElevenLabsProsody adapts stability, style, and languageCode by script profile", () => {
+  const base = getElevenLabsVoiceSettings("taglish", "natural");
+  const folklore = applyDynamicElevenLabsProsody(base, {
+    detectedMode: "trilingual",
+    detectedGenre: "folklore",
+  });
+  assert.ok(folklore.voiceSettings.style > base.voiceSettings.style);
+  assert.ok(folklore.voiceSettings.stability < base.voiceSettings.stability);
+
+  const science = applyDynamicElevenLabsProsody(base, {
+    detectedMode: "english",
+    detectedGenre: "science",
+  });
+  assert.equal(science.languageCode, "en");
+  assert.ok(science.voiceSettings.stability > base.voiceSettings.stability);
 });

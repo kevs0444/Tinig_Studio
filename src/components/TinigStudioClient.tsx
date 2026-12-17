@@ -12,8 +12,10 @@ import {
   type TargetDurationOption,
 } from "@/data/scriptData";
 import { DEFAULT_ELEVENLABS_VOICE_ID } from "@/lib/elevenLabs";
+import { BASELINE_PRONUNCIATION_RULES } from "@/lib/taglishNormalizer";
 import type {
   ActiveTab,
+  AppliedPronunciationFix,
   AudioExportFormat,
   AudioTake,
   EditorMode,
@@ -22,6 +24,9 @@ import type {
   ElevenLabsSubscriptionInfo,
   ElevenLabsTaglishMode,
   ElevenLabsVoiceItem,
+  PronunciationCoachResponse,
+  PronunciationCoachSuggestion,
+  PronunciationRule,
   TtsApiResponse,
   TtsProvider,
 } from "@/types";
@@ -52,6 +57,32 @@ import { AdminGptTrackerView } from "@/components/AdminGptTrackerView";
 
 const STORAGE_KEY = "tinig_studio_state_v4";
 const PREV_STORAGE_KEY = "tinig_studio_state_v3";
+const LEXICON_STORAGE_KEY = "tinig_studio_pronunciation_lexicon_v1";
+
+function readPersistedLexicon(): PronunciationRule[] {
+  if (typeof window === "undefined") return BASELINE_PRONUNCIATION_RULES;
+  try {
+    const raw = window.localStorage.getItem(LEXICON_STORAGE_KEY);
+    if (!raw) return BASELINE_PRONUNCIATION_RULES;
+    const parsed = JSON.parse(raw) as unknown;
+    if (!Array.isArray(parsed)) return BASELINE_PRONUNCIATION_RULES;
+    const saved = parsed.filter(
+      (r): r is PronunciationRule =>
+        Boolean(r) &&
+        typeof r === "object" &&
+        typeof (r as PronunciationRule).written === "string" &&
+        typeof (r as PronunciationRule).spoken === "string"
+    );
+    // Merge any newly added baseline rules not yet in the user's saved lexicon
+    const existingKeys = new Set(saved.map((r) => r.written.trim().toLowerCase()));
+    const newBaseline = BASELINE_PRONUNCIATION_RULES.filter(
+      (b) => !existingKeys.has(b.written.trim().toLowerCase())
+    );
+    return [...saved, ...newBaseline];
+  } catch {
+    return BASELINE_PRONUNCIATION_RULES;
+  }
+}
 
 interface PersistedState {
   projectTitle: string;
@@ -68,6 +99,7 @@ interface PersistedState {
   targetDuration: TargetDurationOption;
   broadcastWarmth: boolean;
   autoTaglish: boolean;
+  autoPronunciationCoach: boolean;
   exportFormat: AudioExportFormat;
   pronunciationNotes: string;
 }
@@ -88,6 +120,7 @@ const DEFAULT_PERSISTED_STATE: PersistedState = {
   targetDuration: "auto",
   broadcastWarmth: true,
   autoTaglish: true,
+  autoPronunciationCoach: true,
   exportFormat: "mp3",
   pronunciationNotes: "",
 };
@@ -190,6 +223,10 @@ function readPersistedState(): PersistedState {
         typeof parsed.autoTaglish === "boolean"
           ? parsed.autoTaglish
           : DEFAULT_PERSISTED_STATE.autoTaglish,
+      autoPronunciationCoach:
+        typeof parsed.autoPronunciationCoach === "boolean"
+          ? parsed.autoPronunciationCoach
+          : DEFAULT_PERSISTED_STATE.autoPronunciationCoach,
       exportFormat: validFormat,
       pronunciationNotes:
         typeof parsed.pronunciationNotes === "string"
@@ -237,6 +274,18 @@ export function TinigStudioClient({ showLockButton }: TinigStudioClientProps) {
   const [autoTaglish, setAutoTaglish] = useState<boolean>(
     DEFAULT_PERSISTED_STATE.autoTaglish
   );
+  const [autoPronunciationCoach, setAutoPronunciationCoach] = useState<boolean>(
+    DEFAULT_PERSISTED_STATE.autoPronunciationCoach
+  );
+  const [pronunciationRules, setPronunciationRules] = useState<PronunciationRule[]>(
+    BASELINE_PRONUNCIATION_RULES
+  );
+  const [isScanningPronunciation, setIsScanningPronunciation] = useState(false);
+  const [coachSuggestions, setCoachSuggestions] = useState<PronunciationCoachSuggestion[]>(
+    []
+  );
+  const [coachGuidance, setCoachGuidance] = useState("");
+  const [lastAppliedFixes, setLastAppliedFixes] = useState<AppliedPronunciationFix[]>([]);
   const [exportFormat, setExportFormat] = useState<AudioExportFormat>(
     DEFAULT_PERSISTED_STATE.exportFormat
   );
@@ -333,6 +382,8 @@ export function TinigStudioClient({ showLockButton }: TinigStudioClientProps) {
     setTargetDuration(saved.targetDuration);
     setBroadcastWarmth(saved.broadcastWarmth);
     setAutoTaglish(saved.autoTaglish);
+    setAutoPronunciationCoach(saved.autoPronunciationCoach);
+    setPronunciationRules(readPersistedLexicon());
     setExportFormat(saved.exportFormat);
     setPronunciationNotes(saved.pronunciationNotes);
     hasHydratedRef.current = true;
@@ -357,10 +408,15 @@ export function TinigStudioClient({ showLockButton }: TinigStudioClientProps) {
         targetDuration,
         broadcastWarmth,
         autoTaglish,
+        autoPronunciationCoach,
         exportFormat,
         pronunciationNotes,
       };
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+      window.localStorage.setItem(
+        LEXICON_STORAGE_KEY,
+        JSON.stringify(pronunciationRules)
+      );
     } catch {
       // Ignore storage quota issues
     }
@@ -378,6 +434,8 @@ export function TinigStudioClient({ showLockButton }: TinigStudioClientProps) {
     targetDuration,
     broadcastWarmth,
     autoTaglish,
+    autoPronunciationCoach,
+    pronunciationRules,
     exportFormat,
     pronunciationNotes,
   ]);
@@ -520,6 +578,76 @@ export function TinigStudioClient({ showLockButton }: TinigStudioClientProps) {
     [playbackRate, isMuted]
   );
 
+  const handleAddPronunciationRule = useCallback(
+    (written: string, spoken: string, note?: string) => {
+      const cleanWritten = written.trim();
+      const cleanSpoken = spoken.trim();
+      if (!cleanWritten || !cleanSpoken) return;
+      setPronunciationRules((prev) => {
+        const key = cleanWritten.toLowerCase();
+        const existing = prev.find((r) => r.written.toLowerCase() === key);
+        if (existing) {
+          return prev.map((r) =>
+            r.written.toLowerCase() === key
+              ? { ...r, spoken: cleanSpoken, note: note || r.note, enabled: true }
+              : r
+          );
+        }
+        return [
+          {
+            id: `user-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+            written: cleanWritten,
+            spoken: cleanSpoken,
+            note,
+            category: "custom",
+            tagalogOnly: false,
+            enabled: true,
+          },
+          ...prev,
+        ];
+      });
+    },
+    []
+  );
+
+  const handleTogglePronunciationRule = useCallback((id: string) => {
+    setPronunciationRules((prev) =>
+      prev.map((r) => (r.id === id ? { ...r, enabled: !r.enabled } : r))
+    );
+  }, []);
+
+  const handleDeletePronunciationRule = useCallback((id: string) => {
+    setPronunciationRules((prev) => prev.filter((r) => r.id !== id));
+  }, []);
+
+  const handleScanPronunciation = useCallback(async () => {
+    const trimmed = scriptText.trim();
+    if (!trimmed) return;
+    setIsScanningPronunciation(true);
+    setErrorMessage(null);
+    try {
+      const res = await fetch("/api/pronunciation-coach", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text: trimmed }),
+      });
+      if (res.status === 401) {
+        router.refresh();
+        return;
+      }
+      const data = (await res.json()) as PronunciationCoachResponse;
+      setCoachSuggestions(Array.isArray(data.suggestions) ? data.suggestions : []);
+      setCoachGuidance(typeof data.geminiStyleGuidance === "string" ? data.geminiStyleGuidance : "");
+      if (data.error) {
+        setErrorMessage(data.error);
+      }
+    } catch {
+      setErrorMessage("Could not scan pronunciation right now.");
+    } finally {
+      setIsScanningPronunciation(false);
+    }
+  }, [scriptText, router]);
+
   const synthesizeText = useCallback(
     async (options: {
       text: string;
@@ -566,6 +694,8 @@ export function TinigStudioClient({ showLockButton }: TinigStudioClientProps) {
                 : undefined,
             broadcastWarmth,
             autoTaglish,
+            autoPronunciationCoach,
+            customPronunciationRules: pronunciationRules.filter((r) => r.enabled),
             pronunciationNotes,
             elevenLabsModel,
             taglishMode: elevenLabsTaglishMode,
@@ -585,6 +715,14 @@ export function TinigStudioClient({ showLockButton }: TinigStudioClientProps) {
         const data = (await response.json()) as TtsApiResponse;
         if (!response.ok || !data.audioBase64) {
           throw new Error(data.error || "Unable to synthesize speech right now.");
+        }
+        setLastAppliedFixes(
+          Array.isArray(data.appliedPronunciationFixes)
+            ? data.appliedPronunciationFixes
+            : []
+        );
+        if (data.pronunciationCoachGuidance) {
+          setCoachGuidance(data.pronunciationCoachGuidance);
         }
 
         const mp3Url = createAudioBlobUrl(data.audioBase64, "audio/mpeg");
@@ -997,6 +1135,18 @@ export function TinigStudioClient({ showLockButton }: TinigStudioClientProps) {
                 onChangeBroadcastWarmth={setBroadcastWarmth}
                 autoTaglish={autoTaglish}
                 onChangeAutoTaglish={setAutoTaglish}
+                scriptText={scriptText}
+                autoPronunciationCoach={autoPronunciationCoach}
+                onChangeAutoPronunciationCoach={setAutoPronunciationCoach}
+                pronunciationRules={pronunciationRules}
+                onAddPronunciationRule={handleAddPronunciationRule}
+                onTogglePronunciationRule={handleTogglePronunciationRule}
+                onDeletePronunciationRule={handleDeletePronunciationRule}
+                onScanPronunciation={() => void handleScanPronunciation()}
+                isScanningPronunciation={isScanningPronunciation}
+                coachSuggestions={coachSuggestions}
+                coachGuidance={coachGuidance}
+                lastAppliedFixes={lastAppliedFixes}
                 exportFormat={exportFormat}
                 onChangeExportFormat={setExportFormat}
                 pronunciationNotes={pronunciationNotes}

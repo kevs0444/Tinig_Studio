@@ -1,13 +1,16 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import {
   ChevronDown,
   ChevronUp,
   Loader2,
   Play,
+  Plus,
   RefreshCw,
+  Sparkles,
   Square,
+  Trash2,
   Volume2,
 } from "lucide-react";
 import {
@@ -18,14 +21,22 @@ import {
   type TargetDurationOption,
 } from "@/data/scriptData";
 import type {
+  AppliedPronunciationFix,
   AudioExportFormat,
   ElevenLabsModelId,
   ElevenLabsSubscriptionInfo,
   ElevenLabsTaglishMode,
   ElevenLabsVoiceItem,
+  PronunciationCoachSuggestion,
+  PronunciationRule,
   TtsProvider,
 } from "@/types";
 import { evaluateDurationFit, formatTimecode } from "@/utils/scriptUtils";
+import {
+  analyzeScriptProfile,
+  normalizeTaglishForTtsDetailed,
+  parseCustomPronunciationOverrides,
+} from "@/lib/taglishNormalizer";
 
 interface VoiceConfigPanelProps {
   provider: TtsProvider;
@@ -44,6 +55,17 @@ interface VoiceConfigPanelProps {
   onChangeBroadcastWarmth: (value: boolean) => void;
   autoTaglish: boolean;
   onChangeAutoTaglish: (value: boolean) => void;
+  autoPronunciationCoach: boolean;
+  onChangeAutoPronunciationCoach: (value: boolean) => void;
+  pronunciationRules: PronunciationRule[];
+  onAddPronunciationRule: (written: string, spoken: string, note?: string) => void;
+  onTogglePronunciationRule: (id: string) => void;
+  onDeletePronunciationRule: (id: string) => void;
+  onScanPronunciation: () => void;
+  isScanningPronunciation: boolean;
+  coachSuggestions: PronunciationCoachSuggestion[];
+  coachGuidance: string;
+  lastAppliedFixes: AppliedPronunciationFix[];
   exportFormat: AudioExportFormat;
   onChangeExportFormat: (format: AudioExportFormat) => void;
   pronunciationNotes: string;
@@ -62,6 +84,7 @@ interface VoiceConfigPanelProps {
   onChangeElevenLabsTaglishMode: (mode: ElevenLabsTaglishMode) => void;
   onRefreshElevenLabs: () => void;
   // Shared metadata
+  scriptText?: string;
   estimatedSeconds: number;
   wordCount: number;
   isGenerating: boolean;
@@ -91,6 +114,17 @@ export function VoiceConfigPanel({
   onChangeBroadcastWarmth,
   autoTaglish,
   onChangeAutoTaglish,
+  autoPronunciationCoach,
+  onChangeAutoPronunciationCoach,
+  pronunciationRules,
+  onAddPronunciationRule,
+  onTogglePronunciationRule,
+  onDeletePronunciationRule,
+  onScanPronunciation,
+  isScanningPronunciation,
+  coachSuggestions,
+  coachGuidance,
+  lastAppliedFixes,
   exportFormat,
   onChangeExportFormat,
   pronunciationNotes,
@@ -107,6 +141,7 @@ export function VoiceConfigPanel({
   elevenLabsTaglishMode,
   onChangeElevenLabsTaglishMode,
   onRefreshElevenLabs,
+  scriptText = "",
   estimatedSeconds,
   wordCount,
   isGenerating,
@@ -115,6 +150,24 @@ export function VoiceConfigPanel({
   const [showPronunciation, setShowPronunciation] = useState(
     Boolean(pronunciationNotes.trim())
   );
+  const [showLivePreview, setShowLivePreview] = useState(false);
+
+  const scriptProfile = useMemo(
+    () => (scriptText.trim() ? analyzeScriptProfile(scriptText) : null),
+    [scriptText]
+  );
+
+  const liveFixes = useMemo(() => {
+    if (!autoTaglish || !scriptText.trim()) return [];
+    const noteRules = parseCustomPronunciationOverrides(pronunciationNotes);
+    return normalizeTaglishForTtsDetailed(scriptText, {
+      customRules: [...noteRules, ...pronunciationRules],
+      includeBaselineLexicon: true,
+    }).appliedFixes;
+  }, [autoTaglish, scriptText, pronunciationNotes, pronunciationRules]);
+  const [showDictionary, setShowDictionary] = useState(false);
+  const [newWritten, setNewWritten] = useState("");
+  const [newSpoken, setNewSpoken] = useState("");
   const [showPremadeVoices, setShowPremadeVoices] = useState(false);
   const [previewPlayingId, setPreviewPlayingId] = useState<string | null>(null);
   const previewAudioRef = useRef<HTMLAudioElement | null>(null);
@@ -696,23 +749,234 @@ export function VoiceConfigPanel({
         })()}
       </div>
 
-      {/* Auto Taglish Pronunciation Toggle (both engines, non-destructive to SRT) */}
-      <label className="mb-4 flex cursor-pointer items-start justify-between gap-3 rounded-lg border border-[#E5E3DC] bg-[#FAF9F6] px-3 py-2.5 dark:border-[#2E2E2A] dark:bg-[#222220]">
-        <div className="min-w-0">
-          <span className="block text-xs font-semibold text-[#171715] dark:text-[#F5F4EF]">
-            Auto Taglish Pronunciation
-          </span>
-          <span className="mt-0.5 block text-[11px] leading-snug text-[#5F5E5A] dark:text-[#A3A199]">
-            Smooths Taglish affixes (i-check, nag-save), ₱, %, &amp; acronyms for TTS only
-          </span>
+      {/* Dynamic Pronunciation Guard (Algorithmic + AI Coach + Persistent Dictionary — non-destructive to SRT) */}
+      <div className="mb-4 rounded-lg border border-[#E5E3DC] bg-[#FAF9F6] p-3 dark:border-[#2E2E2A] dark:bg-[#222220]">
+        <label className="flex cursor-pointer items-start justify-between gap-3">
+          <div className="min-w-0">
+            <span className="block text-xs font-semibold text-[#171715] dark:text-[#F5F4EF]">
+              Smart Dynamic Voice (TL · ES · EN)
+            </span>
+            <span className="mt-0.5 block text-[11px] leading-snug text-[#5F5E5A] dark:text-[#A3A199]">
+              Fixes titles (St.→Saint), glides, Spanish ñ/ll/qu, units, &amp; acronyms for TTS only
+            </span>
+            {scriptProfile && (
+              <span className="mt-1.5 inline-flex items-center rounded-full border border-[#E5E3DC] bg-white px-2 py-0.5 font-mono text-[10px] font-medium text-[#5F5E5A] dark:border-[#34342F] dark:bg-[#1A1A18] dark:text-[#B5B2A8]">
+                {scriptProfile.summaryLabel}
+              </span>
+            )}
+          </div>
+          <input
+            type="checkbox"
+            checked={autoTaglish}
+            onChange={(e) => onChangeAutoTaglish(e.target.checked)}
+            className="mt-0.5 h-4 w-4 shrink-0 accent-[#D94826]"
+          />
+        </label>
+
+        {autoTaglish && (
+          <label className="mt-2.5 flex cursor-pointer items-start justify-between gap-3 border-t border-[#ECEAE4] pt-2.5 dark:border-[#2E2E2A]">
+            <div className="min-w-0">
+              <span className="block text-xs font-medium text-[#171715] dark:text-[#F5F4EF]">
+                Dynamic AI Pronunciation Coach
+              </span>
+              <span className="mt-0.5 block text-[11px] leading-snug text-[#5F5E5A] dark:text-[#A3A199]">
+                Auto-detects Tagalog stress traps, folklore &amp; science terms in any script
+              </span>
+            </div>
+            <input
+              type="checkbox"
+              checked={autoPronunciationCoach}
+              onChange={(e) => onChangeAutoPronunciationCoach(e.target.checked)}
+              className="mt-0.5 h-4 w-4 shrink-0 accent-[#D94826]"
+            />
+          </label>
+        )}
+
+        <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 border-t border-[#ECEAE4] pt-2.5 dark:border-[#2E2E2A]">
+          <button
+            type="button"
+            onClick={onScanPronunciation}
+            disabled={isScanningPronunciation || wordCount === 0}
+            className="inline-flex items-center gap-1.5 rounded-md border border-[#D94826]/30 bg-white px-2.5 py-1 text-[11px] font-semibold text-[#D94826] transition-colors hover:bg-[#FDF3F0] disabled:opacity-50 dark:bg-[#1A1A18] dark:text-[#F07858] dark:hover:bg-[#2C1814]"
+          >
+            {isScanningPronunciation ? (
+              <Loader2 className="h-3 w-3 animate-spin" aria-hidden="true" />
+            ) : (
+              <Sparkles className="h-3 w-3" aria-hidden="true" />
+            )}
+            <span>{isScanningPronunciation ? "Scanning..." : "Scan Script"}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setShowLivePreview((v) => !v)}
+            disabled={liveFixes.length === 0}
+            className="inline-flex items-center gap-1 text-[11px] font-medium text-[#5F5E5A] hover:text-[#171715] disabled:opacity-40 dark:text-[#A3A199] dark:hover:text-[#F5F4EF]"
+          >
+            <span>Preview ({liveFixes.length})</span>
+            {showLivePreview ? (
+              <ChevronUp className="h-3 w-3" aria-hidden="true" />
+            ) : (
+              <ChevronDown className="h-3 w-3" aria-hidden="true" />
+            )}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setShowDictionary((v) => !v)}
+            className="inline-flex items-center gap-1 text-[11px] font-medium text-[#5F5E5A] hover:text-[#171715] dark:text-[#A3A199] dark:hover:text-[#F5F4EF]"
+          >
+            <span>
+              Dictionary ({pronunciationRules.filter((r) => r.enabled).length})
+            </span>
+            {showDictionary ? (
+              <ChevronUp className="h-3 w-3" aria-hidden="true" />
+            ) : (
+              <ChevronDown className="h-3 w-3" aria-hidden="true" />
+            )}
+          </button>
         </div>
-        <input
-          type="checkbox"
-          checked={autoTaglish}
-          onChange={(e) => onChangeAutoTaglish(e.target.checked)}
-          className="mt-0.5 h-4 w-4 shrink-0 accent-[#D94826]"
-        />
-      </label>
+
+        {/* Live Non-Destructive TTS Pronunciation Preview */}
+        {showLivePreview && liveFixes.length > 0 && (
+          <div className="mt-2.5 flex flex-wrap gap-1.5 rounded-md border border-[#E5E3DC] bg-white p-2 text-[10px] dark:border-[#2E2E2A] dark:bg-[#1A1A18]">
+            {liveFixes.slice(0, 24).map((fix) => (
+              <span
+                key={`${fix.written}-${fix.spoken}`}
+                className="inline-flex items-center gap-1 rounded border border-[#ECEAE4] bg-[#FAF9F6] px-1.5 py-0.5 font-mono text-[#171715] dark:border-[#2E2E2A] dark:bg-[#222220] dark:text-[#E5E3DC]"
+              >
+                <span className="opacity-70">{fix.written}</span>
+                <span className="text-[#8A8882]">→</span>
+                <span className="font-semibold text-[#D94826] dark:text-[#F07858]">{fix.spoken}</span>
+              </span>
+            ))}
+          </div>
+        )}
+
+        {/* AI Scan Results Preview */}
+        {(coachSuggestions.length > 0 || coachGuidance) && (
+          <div className="mt-2.5 space-y-1.5 rounded-md border border-[#E5E3DC] bg-white p-2 text-[11px] dark:border-[#2E2E2A] dark:bg-[#1A1A18]">
+            <div className="font-semibold text-[#171715] dark:text-[#F5F4EF]">
+              Detected pronunciation cues ({coachSuggestions.length})
+            </div>
+            {coachSuggestions.map((s) => {
+              const alreadySaved = pronunciationRules.some(
+                (r) => r.written.toLowerCase() === s.written.toLowerCase()
+              );
+              return (
+                <div
+                  key={`${s.written}-${s.spoken}`}
+                  className="flex items-start justify-between gap-2 border-t border-[#F2F0EA] pt-1.5 dark:border-[#2A2A26]"
+                >
+                  <div className="min-w-0">
+                    <div className="font-mono text-[11px] text-[#171715] dark:text-[#F5F4EF]">
+                      <span>{s.written}</span>
+                      {s.spoken.toLowerCase() !== s.written.toLowerCase() && (
+                        <>
+                          <span className="mx-1 text-[#8A8882]">→</span>
+                          <span className="font-semibold text-[#D94826] dark:text-[#F07858]">
+                            {s.spoken}
+                          </span>
+                        </>
+                      )}
+                    </div>
+                    {s.reason && (
+                      <p className="text-[10px] leading-snug text-[#5F5E5A] dark:text-[#A3A199]">
+                        {s.reason}
+                      </p>
+                    )}
+                  </div>
+                  {!alreadySaved && (
+                    <button
+                      type="button"
+                      onClick={() => onAddPronunciationRule(s.written, s.spoken, s.reason)}
+                      className="shrink-0 rounded bg-[#F2F0EA] px-1.5 py-0.5 text-[10px] font-semibold text-[#171715] hover:bg-[#E5E3DC] dark:bg-[#2A2A26] dark:text-[#F5F4EF]"
+                    >
+                      Save
+                    </button>
+                  )}
+                </div>
+              );
+            })}
+            {coachGuidance && (
+              <p className="border-t border-[#F2F0EA] pt-1.5 text-[10px] italic text-[#5F5E5A] dark:border-[#2A2A26] dark:text-[#A3A199]">
+                Coach note: {coachGuidance}
+              </p>
+            )}
+          </div>
+        )}
+
+        {/* Persistent Cross-Project Dictionary Editor */}
+        {showDictionary && (
+          <div className="mt-2.5 space-y-2 border-t border-[#ECEAE4] pt-2.5 dark:border-[#2E2E2A]">
+            <div className="grid grid-cols-2 gap-1.5">
+              <input
+                type="text"
+                value={newWritten}
+                onChange={(e) => setNewWritten(e.target.value)}
+                placeholder="Written (e.g. Santelmo)"
+                className="rounded border border-[#E5E3DC] bg-white px-2 py-1 text-[11px] text-[#171715] placeholder:text-[#8A8882] focus:border-[#D94826] focus:outline-none dark:border-[#2E2E2A] dark:bg-[#1A1A18] dark:text-[#F5F4EF]"
+              />
+              <input
+                type="text"
+                value={newSpoken}
+                onChange={(e) => setNewSpoken(e.target.value)}
+                placeholder="Spoken (e.g. San-tel-mo)"
+                className="rounded border border-[#E5E3DC] bg-white px-2 py-1 text-[11px] text-[#171715] placeholder:text-[#8A8882] focus:border-[#D94826] focus:outline-none dark:border-[#2E2E2A] dark:bg-[#1A1A18] dark:text-[#F5F4EF]"
+              />
+            </div>
+            <button
+              type="button"
+              disabled={!newWritten.trim() || !newSpoken.trim()}
+              onClick={() => {
+                onAddPronunciationRule(newWritten, newSpoken);
+                setNewWritten("");
+                setNewSpoken("");
+              }}
+              className="inline-flex w-full items-center justify-center gap-1 rounded bg-[#171715] px-2 py-1 text-[11px] font-semibold text-white hover:bg-[#33332F] disabled:opacity-40 dark:bg-[#F5F4EF] dark:text-[#171715]"
+            >
+              <Plus className="h-3 w-3" aria-hidden="true" />
+              <span>Add to Cross-Project Dictionary</span>
+            </button>
+
+            <div className="max-h-36 space-y-1 overflow-y-auto pr-0.5">
+              {pronunciationRules.map((rule) => (
+                <div
+                  key={rule.id}
+                  className="flex items-center justify-between gap-2 rounded bg-white px-2 py-1 text-[11px] dark:bg-[#1A1A18]"
+                >
+                  <label className="flex min-w-0 flex-1 cursor-pointer items-center gap-1.5">
+                    <input
+                      type="checkbox"
+                      checked={rule.enabled}
+                      onChange={() => onTogglePronunciationRule(rule.id)}
+                      className="h-3.5 w-3.5 shrink-0 accent-[#D94826]"
+                    />
+                    <span className="truncate font-mono text-[#171715] dark:text-[#F5F4EF]">
+                      {rule.written} → {rule.spoken}
+                    </span>
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() => onDeletePronunciationRule(rule.id)}
+                    aria-label={`Remove rule for ${rule.written}`}
+                    className="shrink-0 text-[#8A8882] hover:text-[#D94826]"
+                  >
+                    <Trash2 className="h-3 w-3" aria-hidden="true" />
+                  </button>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {lastAppliedFixes.length > 0 && (
+          <p className="mt-2 border-t border-[#ECEAE4] pt-2 text-[10px] text-[#5F5E5A] dark:border-[#2E2E2A] dark:text-[#A3A199]">
+            Last take protected {lastAppliedFixes.length} pronunciation{" "}
+            {lastAppliedFixes.length === 1 ? "rule" : "rules"} (SRT captions untouched).
+          </p>
+        )}
+      </div>
 
       {/* Export Format Option */}
       <div className="mb-4">
@@ -754,40 +1018,38 @@ export function VoiceConfigPanel({
         </div>
       </div>
 
-      {/* Optional Custom Pronunciation Notes (Gemini only) */}
-      {provider === "gemini" && (
-        <div className="mb-4 border-t border-[#ECEAE4] pt-3.5 dark:border-[#2E2E2A]">
-          <button
-            type="button"
-            onClick={() => setShowPronunciation((v) => !v)}
-            aria-expanded={showPronunciation}
-            className="flex w-full items-center justify-between text-xs font-medium text-[#5F5E5A] hover:text-[#171715] dark:text-[#A3A199] dark:hover:text-[#F5F4EF]"
-          >
-            <span>Custom pronunciation notes (optional)</span>
-            {showPronunciation ? (
-              <ChevronUp className="h-3.5 w-3.5" aria-hidden="true" />
-            ) : (
-              <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
-            )}
-          </button>
-
-          {showPronunciation && (
-            <div className="mt-2">
-              <label htmlFor="pronunciation-notes-input" className="sr-only">
-                Custom pronunciation notes
-              </label>
-              <textarea
-                id="pronunciation-notes-input"
-                rows={2}
-                value={pronunciationNotes}
-                onChange={(e) => onChangePronunciationNotes(e.target.value)}
-                placeholder='e.g. Spell out acronyms, brand names, or place names (e.g. "DOH as D-O-H")'
-                className="w-full resize-none rounded-lg border border-[#E5E3DC] bg-[#FAF9F6] px-3 py-2 text-xs leading-relaxed text-[#171715] placeholder:text-[#8A8882] focus:border-[#D94826] focus:bg-white focus:outline-none dark:border-[#2E2E2A] dark:bg-[#222220] dark:text-[#F5F4EF] dark:placeholder:text-[#78756E] dark:focus:border-[#E85D3B] dark:focus:bg-[#1A1A18]"
-              />
-            </div>
+      {/* Optional Custom Pronunciation Notes (both Gemini & ElevenLabs via word = spoken) */}
+      <div className="mb-4 border-t border-[#ECEAE4] pt-3.5 dark:border-[#2E2E2A]">
+        <button
+          type="button"
+          onClick={() => setShowPronunciation((v) => !v)}
+          aria-expanded={showPronunciation}
+          className="flex w-full items-center justify-between text-xs font-medium text-[#5F5E5A] hover:text-[#171715] dark:text-[#A3A199] dark:hover:text-[#F5F4EF]"
+        >
+          <span>Custom pronunciation notes (optional)</span>
+          {showPronunciation ? (
+            <ChevronUp className="h-3.5 w-3.5" aria-hidden="true" />
+          ) : (
+            <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
           )}
-        </div>
-      )}
+        </button>
+
+        {showPronunciation && (
+          <div className="mt-2">
+            <label htmlFor="pronunciation-notes-input" className="sr-only">
+              Custom pronunciation notes
+            </label>
+            <textarea
+              id="pronunciation-notes-input"
+              rows={2}
+              value={pronunciationNotes}
+              onChange={(e) => onChangePronunciationNotes(e.target.value)}
+              placeholder='Use "word = spoken" (works on both engines), e.g. Bibingka = Bi-bing-ka or Ibalong = I-ba-long'
+              className="w-full resize-none rounded-lg border border-[#E5E3DC] bg-[#FAF9F6] px-3 py-2 text-xs leading-relaxed text-[#171715] placeholder:text-[#8A8882] focus:border-[#D94826] focus:bg-white focus:outline-none dark:border-[#2E2E2A] dark:bg-[#222220] dark:text-[#F5F4EF] dark:placeholder:text-[#78756E] dark:focus:border-[#E85D3B] dark:focus:bg-[#1A1A18]"
+            />
+          </div>
+        )}
+      </div>
 
       {/* Primary Synthesize Button */}
       <button

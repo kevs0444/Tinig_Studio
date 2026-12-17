@@ -3,16 +3,31 @@ import { NextResponse } from "next/server";
 import { GoogleGenAI } from "@google/genai";
 import {
   DEFAULT_ELEVENLABS_VOICE_ID,
+  applyDynamicElevenLabsProsody,
   estimateElevenLabsDurationFromAlignment,
   getElevenLabsVoiceSettings,
 } from "@/lib/elevenLabs";
-import { hasTaglishMix, normalizeTaglishForTts } from "@/lib/taglishNormalizer";
+import {
+  analyzeScriptProfile,
+  applyPronunciationRules,
+  hasTagalogContext,
+  hasTaglishMix,
+  normalizeTaglishForTtsDetailed,
+  parseCustomPronunciationOverrides,
+  type ScriptProfile,
+} from "@/lib/taglishNormalizer";
+import {
+  analyzeScriptPronunciation,
+  buildSafeCoachReplacements,
+} from "@/lib/pronunciationCoach";
 import { SESSION_COOKIE_NAME, isRequestAuthenticated } from "@/lib/studioAuth";
 import type { PaceOption, TargetDurationSeconds } from "@/data/scriptData";
 import type {
+  AppliedPronunciationFix,
   ElevenLabsLanguageCode,
   ElevenLabsModelId,
   ElevenLabsTaglishMode,
+  PronunciationRule,
 } from "@/types";
 import { encodeWavToMp3 } from "@/utils/mp3Encoder";
 import {
@@ -120,11 +135,37 @@ async function synthesizeWithRetry(params: {
   throw lastError;
 }
 
+function parseCustomRules(raw: unknown): PronunciationRule[] {
+  if (!Array.isArray(raw)) return [];
+  const rules: PronunciationRule[] = [];
+  for (let i = 0; i < raw.length && rules.length < 100; i += 1) {
+    const item = raw[i];
+    if (!item || typeof item !== "object") continue;
+    const rec = item as Record<string, unknown>;
+    const written = typeof rec.written === "string" ? rec.written.trim().slice(0, 64) : "";
+    const spoken = typeof rec.spoken === "string" ? rec.spoken.trim().slice(0, 80) : "";
+    if (!written || !spoken) continue;
+    rules.push({
+      id: typeof rec.id === "string" ? rec.id : `custom-${i}`,
+      written,
+      spoken,
+      note: typeof rec.note === "string" ? rec.note.trim().slice(0, 140) : undefined,
+      tagalogOnly: Boolean(rec.tagalogOnly),
+      caseSensitive: Boolean(rec.caseSensitive),
+      enabled: rec.enabled !== false,
+    });
+  }
+  return rules;
+}
+
 async function handleElevenLabsSynthesis(params: {
   rawText: string;
   paceKey: PaceOption;
   targetDurationSeconds: TargetDurationSeconds | null;
   body: Record<string, unknown>;
+  appliedPronunciationFixes: AppliedPronunciationFix[];
+  pronunciationCoachGuidance: string;
+  scriptProfile: ScriptProfile | null;
 }) {
   const apiKey = process.env.ELEVENLABS_API_KEY?.trim();
   if (!apiKey) {
@@ -165,7 +206,10 @@ async function handleElevenLabsSynthesis(params: {
       ? taglishModeParam
       : languageCodeParam;
 
-  const tuned = getElevenLabsVoiceSettings(resolvedMode, params.paceKey);
+  const baseTuned = getElevenLabsVoiceSettings(resolvedMode, params.paceKey);
+  const tuned = params.scriptProfile
+    ? applyDynamicElevenLabsProsody(baseTuned, params.scriptProfile)
+    : baseTuned;
   if (params.targetDurationSeconds) {
     const estSeconds = estimateScriptDuration(params.rawText, params.paceKey);
     tuned.voiceSettings.speed = computeMeasuredElevenLabsSpeed(
@@ -273,6 +317,8 @@ async function handleElevenLabsSynthesis(params: {
     durationSeconds,
     byteLength: mp3ByteLength,
     wavByteLength: estimatedWavByteLength,
+    appliedPronunciationFixes: params.appliedPronunciationFixes,
+    pronunciationCoachGuidance: params.pronunciationCoachGuidance || undefined,
   });
 }
 
@@ -319,7 +365,76 @@ export async function POST(request: Request) {
         ? (rawTarget as TargetDurationSeconds)
         : null;
     const autoTaglish = body.autoTaglish !== false;
-    const ttsText = autoTaglish ? normalizeTaglishForTts(rawText) : rawText;
+    const autoPronunciationCoach = body.autoPronunciationCoach !== false && autoTaglish;
+    const customRules = parseCustomRules(body.customPronunciationRules);
+    const rawPronunciationNotes =
+      typeof body.pronunciationNotes === "string"
+        ? body.pronunciationNotes.trim().slice(0, 400)
+        : "";
+    const noteOverrides = parseCustomPronunciationOverrides(rawPronunciationNotes);
+    const scriptProfile = analyzeScriptProfile(rawText);
+    const geminiApiKey = process.env.GEMINI_API_KEY?.trim() || "";
+
+    let ttsText = rawText;
+    let appliedPronunciationFixes: AppliedPronunciationFix[] = [];
+    let lexiconNotes: string[] = [];
+    let coachStyleGuidance = "";
+
+    if (autoTaglish) {
+      const detailed = normalizeTaglishForTtsDetailed(rawText, {
+        customRules: [...noteOverrides, ...customRules],
+        includeBaselineLexicon: true,
+      });
+      ttsText = detailed.text;
+      appliedPronunciationFixes = [...detailed.appliedFixes];
+      lexiconNotes = [...detailed.lexiconNotes];
+    } else if (customRules.length > 0 || noteOverrides.length > 0) {
+      const customOnly = applyPronunciationRules(
+        rawText,
+        [...noteOverrides, ...customRules],
+        hasTagalogContext(rawText),
+        "lexicon"
+      );
+      ttsText = customOnly.text;
+      appliedPronunciationFixes = [...customOnly.appliedFixes];
+      lexiconNotes = [...customOnly.notes];
+    }
+
+    if (autoPronunciationCoach && geminiApiKey) {
+      const coachResult = await analyzeScriptPronunciation({
+        apiKey: geminiApiKey,
+        scriptText: rawText,
+        timeoutMs: 6500,
+      });
+      coachStyleGuidance = coachResult.geminiStyleGuidance;
+
+      // Apply AI coach phonetic rewrites ONLY for terms not already handled by user/baseline lexicon
+      const alreadyHandled = new Set(
+        appliedPronunciationFixes.map((f) => f.written.toLowerCase())
+      );
+      const safeCoachRules: PronunciationRule[] = buildSafeCoachReplacements(
+        coachResult.suggestions
+      )
+        .filter((r) => !alreadyHandled.has(r.written.toLowerCase()))
+        .map((r, idx) => ({
+          id: `coach-${idx}`,
+          written: r.written,
+          spoken: r.spoken,
+          note: r.note,
+          enabled: true,
+        }));
+
+      if (safeCoachRules.length > 0) {
+        const coachApplied = applyPronunciationRules(
+          ttsText,
+          safeCoachRules,
+          hasTagalogContext(rawText),
+          "ai_coach"
+        );
+        ttsText = coachApplied.text;
+        appliedPronunciationFixes.push(...coachApplied.appliedFixes);
+      }
+    }
 
     if (body.provider === "elevenlabs") {
       return await handleElevenLabsSynthesis({
@@ -327,10 +442,13 @@ export async function POST(request: Request) {
         paceKey,
         targetDurationSeconds,
         body,
+        appliedPronunciationFixes,
+        pronunciationCoachGuidance: coachStyleGuidance,
+        scriptProfile: autoTaglish ? scriptProfile : null,
       });
     }
 
-    const apiKey = process.env.GEMINI_API_KEY?.trim();
+    const apiKey = geminiApiKey;
     if (!apiKey) {
       return NextResponse.json(
         {
@@ -355,6 +473,8 @@ export async function POST(request: Request) {
         ? body.pronunciationNotes.trim().slice(0, 400)
         : "";
 
+    const combinedLexiconNotes = lexiconNotes.slice(0, 6).join("; ");
+
     const styleParts = [
       voiceProfile.baseStyle,
       PACE_INSTRUCTIONS[paceKey],
@@ -362,7 +482,10 @@ export async function POST(request: Request) {
         ? buildTargetDurationInstruction(targetDurationSeconds, countWords(rawText))
         : "",
       hasTaglishMix(rawText) ? TAGLISH_CODE_SWITCH_RULE : "",
+      scriptProfile.dynamicStyleCue,
       customStyle,
+      coachStyleGuidance ? `Dynamic phonetic coaching: ${coachStyleGuidance}` : "",
+      combinedLexiconNotes ? `Lexicon stress cues: ${combinedLexiconNotes}` : "",
       pronunciationNotes
         ? `Follow these pronunciation notes carefully: ${pronunciationNotes}`
         : "",
@@ -435,6 +558,8 @@ export async function POST(request: Request) {
       byteLength: encoded.mp3Bytes.byteLength,
       wavByteLength: wavBuffer.length,
       peaks: encoded.peaks,
+      appliedPronunciationFixes,
+      pronunciationCoachGuidance: coachStyleGuidance || undefined,
     });
   } catch (err: unknown) {
     const errorObj = err as { status?: number; message?: string };

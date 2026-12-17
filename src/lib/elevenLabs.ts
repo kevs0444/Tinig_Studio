@@ -1,6 +1,8 @@
 import type { PaceOption } from "@/data/scriptData";
+import type { ScriptProfile } from "@/lib/taglishNormalizer";
 import type {
   ElevenLabsLanguageCode,
+  ElevenLabsModelId,
   ElevenLabsTaglishMode,
   ElevenLabsVoiceItem,
 } from "@/types";
@@ -84,6 +86,38 @@ export function getElevenLabsVoiceSettings(
   };
 }
 
+/**
+ * Gently adapts ElevenLabs stability, expressiveness (style), and languageCode
+ * based on the detected script language mix & storytelling genre.
+ */
+export function applyDynamicElevenLabsProsody(
+  config: ElevenLabsTunedConfig,
+  profile: Pick<ScriptProfile, "detectedMode" | "detectedGenre">
+): ElevenLabsTunedConfig {
+  const next: ElevenLabsTunedConfig = {
+    languageCode: config.languageCode,
+    voiceSettings: { ...config.voiceSettings },
+  };
+
+  if (profile.detectedMode === "english") {
+    next.languageCode = "en";
+  }
+
+  if (profile.detectedGenre === "folklore" || profile.detectedGenre === "cultural") {
+    next.voiceSettings.stability =
+      Math.round(Math.max(0.32, next.voiceSettings.stability - 0.05) * 100) / 100;
+    next.voiceSettings.style =
+      Math.round(Math.min(0.28, next.voiceSettings.style + 0.06) * 100) / 100;
+  } else if (profile.detectedGenre === "historical" || profile.detectedGenre === "science") {
+    next.voiceSettings.stability =
+      Math.round(Math.min(0.65, next.voiceSettings.stability + 0.05) * 100) / 100;
+    next.voiceSettings.style =
+      Math.round(Math.max(0.06, next.voiceSettings.style - 0.02) * 100) / 100;
+  }
+
+  return next;
+}
+
 export function estimateElevenLabsDurationFromAlignment(
   alignment: { character_end_times_seconds?: unknown } | undefined,
   fallbackText: string,
@@ -119,3 +153,5 @@ export function sortElevenLabsVoices(voices: ElevenLabsVoiceItem[]): ElevenLabsV
     return a.name.localeCompare(b.name);
   });
 }
+
+export type { ElevenLabsModelId };

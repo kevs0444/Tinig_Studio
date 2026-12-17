@@ -1,0 +1,114 @@
+{
+  "version": 1,
+  "description": "Shared SYSTEM SHAPERS & Tinig Studio baseline pronunciation lexicon. Applied ONLY to TTS payloads — never modifies scripts or SRT captions.",
+  "rules": [
+    {
+      "id": "brand-system-shapers",
+      "written": "SYSTEM SHAPERS",
+      "spoken": "System Shapers",
+      "note": "Clear crisp Filipino-English broadcast delivery",
+      "category": "brand",
+      "tagalogOnly": false,
+      "enabled": true
+    },
+    {
+      "id": "folklore-santelmo",
+      "written": "Santelmo",
+      "spoken": "San-tel-mo",
+      "note": "Stress on second syllable: San-TEL-mo",
+      "category": "folklore_local",
+      "tagalogOnly": false,
+      "enabled": true
+    },
+    {
+      "id": "science-st-elmos-fire",
+      "written": "St. Elmo's Fire",
+      "spoken": "Saint Elmo's Fire",
+      "note": "Always pronounce 'St.' as 'Saint', never 'Street'",
+      "category": "science_english",
+      "tagalogOnly": false,
+      "enabled": true
+    },
+    {
+      "id": "folklore-latian",
+      "written": "latian",
+      "spoken": "la-ti-an",
+      "note": "Three clear Filipino syllables: la-TI-an (marshland)",
+      "category": "folklore_local",
+      "tagalogOnly": true,
+      "enabled": true
+    },
+    {
+      "id": "folklore-kuwentong-bayan",
+      "written": "kuwentong-bayan",
+      "spoken": "kwentong bayan",
+      "note": "Smooth natural Tagalog glide 'kwen-tong ba-yan'",
+      "category": "tagalog_glide",
+      "tagalogOnly": true,
+      "enabled": true
+    },
+    {
+      "id": "folklore-biringan",
+      "written": "Biringan",
+      "spoken": "Bi-ri-ngan",
+      "note": "Filipino 'ng' nasal sound, stress on 'ri': Bi-RI-ngan",
+      "category": "folklore_local",
+      "tagalogOnly": false,
+      "enabled": true
+    },
+    {
+      "id": "folklore-tikbalang",
+      "written": "Tikbalang",
+      "spoken": "Tik-ba-lang",
+      "note": "Stress on 'ba': Tik-BA-lang",
+      "category": "folklore_local",
+      "tagalogOnly": false,
+      "enabled": true
+    },
+    {
+      "id": "folklore-balete",
+      "written": "Balete",
+      "spoken": "Ba-le-te",
+      "note": "Pure Filipino vowels: Ba-LE-te (never English 'ballet')",
+      "category": "folklore_local",
+      "tagalogOnly": false,
+      "enabled": true
+    },
+    {
+      "id": "folklore-duwende",
+      "written": "duwende",
+      "spoken": "dwende",
+      "note": "Natural connected Filipino glide 'dwen-de'",
+      "category": "tagalog_glide",
+      "tagalogOnly": true,
+      "enabled": true
+    },
+    {
+      "id": "folklore-albularyo",
+      "written": "albularyo",
+      "spoken": "al-bu-lar-yo",
+      "note": "Smooth Filipino syllables: al-bu-LAR-yo",
+      "category": "folklore_local",
+      "tagalogOnly": true,
+      "enabled": true
+    },
+    {
+      "id": "folklore-makahiya",
+      "written": "makahiya",
+      "spoken": "ma-ka-hi-ya",
+      "note": "Clear four syllables with light glottal ending: ma-ka-hi-YA",
+      "category": "folklore_local",
+      "tagalogOnly": false,
+      "enabled": true
+    },
+    {
+      "id": "science-nepenthes",
+      "written": "Nepenthes",
+      "spoken": "Ne-pen-theez",
+      "note": "Botanical genus: ne-PEN-theez",
+      "category": "science_english",
+      "tagalogOnly": false,
+      "enabled": true
+    }
+  ]
+}

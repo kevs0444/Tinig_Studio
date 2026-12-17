@@ -50,6 +50,49 @@ export interface AudioTake {
   textSnapshot: string;
 }
 
+export type PronunciationRuleCategory =
+  | "brand"
+  | "tagalog_stress"
+  | "tagalog_glide"
+  | "folklore_local"
+  | "spanish_ph"
+  | "science_english"
+  | "abbreviation"
+  | "custom";
+
+export interface PronunciationRule {
+  id: string;
+  written: string;
+  spoken: string;
+  note?: string;
+  category?: PronunciationRuleCategory;
+  tagalogOnly?: boolean;
+  caseSensitive?: boolean;
+  enabled: boolean;
+}
+
+export interface AppliedPronunciationFix {
+  written: string;
+  spoken: string;
+  source: "algorithmic" | "lexicon" | "ai_coach";
+  note?: string;
+}
+
+export interface PronunciationCoachSuggestion {
+  written: string;
+  spoken: string;
+  reason: string;
+  category: PronunciationRuleCategory;
+}
+
+export interface PronunciationCoachResponse {
+  suggestions: PronunciationCoachSuggestion[];
+  geminiStyleGuidance: string;
+  cached?: boolean;
+  model?: string;
+  error?: string;
+}
+
 export interface TtsApiResponse {
   audioBase64: string;
   mimeType: string;
@@ -64,5 +107,7 @@ export interface TtsApiResponse {
   byteLength: number;
   wavByteLength?: number;
   peaks?: number[];
+  appliedPronunciationFixes?: AppliedPronunciationFix[];
+  pronunciationCoachGuidance?: string;
   error?: string;
 }
