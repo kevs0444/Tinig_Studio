@@ -38,6 +38,16 @@ const VALID_STATUS = new Set<TopicProductionStatus>(
   TOPIC_STATUS_OPTIONS.map((opt) => opt.value)
 );
 
+const STATUS_PROGRESS_RANK: Record<TopicProductionStatus, number> = {
+  idea: 0,
+  scripted: 1,
+  voiced: 2,
+  rendered: 3,
+  approved: 4,
+  scheduled: 5,
+  published: 6,
+};
+
 /**
  * Validates and normalizes an external Drive folder URL so only http(s) URLs are stored.
  */
@@ -213,19 +223,18 @@ export function normalizeStoredTopicsEnvelope(
         seed.gdriveBackedUp &&
         Boolean(seed.gdriveUrl) &&
         (!clean.gdriveBackedUp || !clean.gdriveUrl);
-      const hasStalePendingNote = /pending gdrive upload/i.test(clean.notes);
-      const needsPublishedUpgrade =
-        seed.status === "published" &&
-        (clean.status === "rendered" || clean.status === "approved");
+      const hasStalePendingNote = /pending gdrive upload|in progress locally/i.test(clean.notes);
+      const seedAdvancedStatus =
+        STATUS_PROGRESS_RANK[seed.status] > STATUS_PROGRESS_RANK[clean.status];
       const isUntouchedSeed = seed.updatedAtMs > clean.updatedAtMs && clean.updatedAtMs === 0;
 
-      if (isUntouchedSeed || needsDriveBackfill || hasStalePendingNote || needsPublishedUpgrade) {
+      if (isUntouchedSeed || needsDriveBackfill || hasStalePendingNote || seedAdvancedStatus) {
         topics.push({
           ...clean,
-          status: isUntouchedSeed || needsPublishedUpgrade ? seed.status : clean.status,
+          status: isUntouchedSeed || seedAdvancedStatus ? seed.status : clean.status,
           gdriveBackedUp: seed.gdriveBackedUp || clean.gdriveBackedUp,
           gdriveUrl: clean.gdriveUrl || seed.gdriveUrl,
-          notes: hasStalePendingNote ? seed.notes : clean.notes,
+          notes: hasStalePendingNote && seed.notes ? seed.notes : clean.notes,
           fbStatus: seed.fbStatus || clean.fbStatus,
           fbVideoId: seed.fbVideoId || clean.fbVideoId,
           fbScheduledAtMs: seed.fbScheduledAtMs || clean.fbScheduledAtMs,

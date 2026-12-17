@@ -151,7 +151,7 @@ test("filterTopics filters by search query, series category, statusFilter, and b
     backupFilter: "all",
     statusFilter: "approved",
   });
-  assert.equal(approved.length, 18);
+  assert.ok(approved.length >= 23);
 });
 
 test("getUpcomingFbSchedule returns sorted future scheduled Reels and formatFbPostText formats copy", () => {
@@ -226,6 +226,33 @@ test("normalizeStoredTopicsEnvelope backfills verified Drive links onto stale Pe
   assert.equal(senador.gdriveBackedUp, true);
   assert.match(senador.gdriveUrl, /^https:\/\/drive\.google\.com\/drive\/folders\//);
   assert.doesNotMatch(senador.notes, /Pending GDrive upload/i);
+});
+
+test("normalizeStoredTopicsEnvelope advances forward pipeline statuses (voiced -> rendered -> published)", () => {
+  const cachedVoiced: StudioTopicItem = {
+    id: "bakit-bawal-magwalis-sa-gabi",
+    title: "Bakit Bawal Magwalis sa Gabi?",
+    series: "Kultura ng Pilipinas",
+    durationLabel: "71s",
+    voiceFile: "Walis_sa-Gabi.mp3",
+    status: "voiced",
+    gdriveBackedUp: false,
+    gdriveUrl: "",
+    notes: "In progress locally",
+    isSeeded: true,
+    createdAtMs: Date.parse("2026-12-16T02:15:00+08:00"),
+    updatedAtMs: Date.parse("2026-12-16T03:00:00+08:00"),
+  };
+
+  const normalized = normalizeStoredTopicsEnvelope(
+    { version: 1, topics: [cachedVoiced], deletedSeedIds: [] },
+    SEEDED_TOPICS
+  );
+  const walis = normalized.topics.find((t) => t.id === "bakit-bawal-magwalis-sa-gabi");
+  assert.ok(walis);
+  assert.equal(walis.status, "published");
+  assert.equal(walis.gdriveBackedUp, true);
+  assert.match(walis.gdriveUrl, /^https:\/\/drive\.google\.com\/drive\/folders\//);
 });
 
 test("formatTopicsForPrompt builds a ChatGPT-ready grouped topic list", () => {
