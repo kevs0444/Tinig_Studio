@@ -78,18 +78,18 @@ export const SEEDED_TOPICS: StudioTopicItem[] = [
     "fbVideoId": "",
     "fbScheduledAtMs": 0,
     "fbScheduledLabel": "",
-    "fbCaption": "Alam mo ba ang totoong kwento sa likod ng Bakit Siyam na Gabi ang Simbang Gabi?? Alamin kasama ang SYSTEM SHAPERS! Ano ang masasabi mo? I-comment sa ibaba!",
+    "fbCaption": "4:00 AM pa lang, gising na ang buong barangay para sa Simbang Gabi—pero alam mo ba kung bakit eksaktong SIYAM na gabi ito at bakit tinatawag ding Misa de Gallo? ⛪✨ Ikaw, kumpleto ka na ba sa siyam na Simbang Gabi at ano ang paborito mong kainin pagkatapos: bibingka o puto bumbong? I-comment sa ibaba!",
     "fbDescription": "",
     "fbHashtags": [
       "#SystemShapers",
       "#ExploreLearnInnovate",
+      "#SimbangGabi",
+      "#MisaDeGallo",
       "#KulturaNgPilipinas",
-      "#PinoyCulture",
-      "#AlamMoBa",
-      "#PinoyTrivia",
+      "#PaskongPinoy",
       "#fyp",
-      "#ReelsPH",
       "#FBReels",
+      "#ReelsPH",
       "#PinoyReels"
     ],
     "qaOverall": 8.7,
@@ -97,7 +97,7 @@ export const SEEDED_TOPICS: StudioTopicItem[] = [
     "notes": "Pending Drive backup",
     "isSeeded": true,
     "createdAtMs": 1797539760000,
-    "updatedAtMs": 1797541568000
+    "updatedAtMs": 1797541680000
   },
   {
     "id": "ang-santelmo-apoy-na-gumagala-sa-gabi",
