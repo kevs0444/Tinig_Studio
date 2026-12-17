@@ -343,12 +343,11 @@ export function getUpcomingFbSchedule(
 export function formatFbPostText(item: StudioTopicItem): string {
   const parts: string[] = [];
   if (item.fbCaption?.trim()) parts.push(item.fbCaption.trim());
-  if (item.fbDescription?.trim()) parts.push(item.fbDescription.trim());
   if (item.fbHashtags && item.fbHashtags.length > 0) {
     parts.push(item.fbHashtags.join(" "));
   }
   if (parts.length === 0) {
-    return `${item.title}\n\nSYSTEM SHAPERS — EXPLORE • LEARN • INNOVATE\n#SystemShapers #ExploreLearnInnovate`;
+    return `${item.title}\n\n#SystemShapers #ExploreLearnInnovate #fyp`;
   }
   return parts.join("\n\n");
 }

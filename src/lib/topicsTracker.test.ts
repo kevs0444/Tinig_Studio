@@ -184,6 +184,7 @@ test("getUpcomingFbSchedule returns sorted future scheduled Reels and formatFbPo
   const fbText = formatFbPostText(slot2);
   assert.match(fbText, /Alam mo ba\?/);
   assert.match(fbText, /#SystemShapers #ExploreLearnInnovate/);
+  assert.doesNotMatch(fbText, /Maikling kwento\./);
 });
 
 test("slugifyTopicId avoids collisions", () => {
