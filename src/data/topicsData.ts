@@ -124,15 +124,26 @@ export const SEEDED_TOPICS: StudioTopicItem[] = [
     "fbVideoId": "",
     "fbScheduledAtMs": 0,
     "fbScheduledLabel": "",
-    "fbCaption": "",
+    "fbCaption": "Alam mo ba na hindi nagkakaroon ng bagong eleksyon kapag nabakante ang puwesto ng Bise Presidente? Alamin ang malinaw na proseso sa ilalim ng Article VII, Section 9 ng 1987 Philippine Constitution at ang naging kasaysayan nito noong 2001. Ano ang masasabi mo sa prosesong ito sa ating Saligang Batas?",
     "fbDescription": "",
-    "fbHashtags": [],
+    "fbHashtags": [
+      "#SystemShapers",
+      "#ExploreLearnInnovate",
+      "#KasaysayanNgPilipinas",
+      "#PhilippineHistory",
+      "#AlamMoBa",
+      "#1987Constitution",
+      "#fyp",
+      "#ReelsPH",
+      "#FBReels",
+      "#LearnOnFacebook"
+    ],
     "qaOverall": 8.8,
     "qaHook": 8.5,
     "notes": "Pending Drive backup",
     "isSeeded": true,
     "createdAtMs": 1797596760000,
-    "updatedAtMs": 1797596760000
+    "updatedAtMs": 1797598124000
   },
   {
     "id": "bakit-mabaho-ang-pinakamalalaking-bulaklak-sa-mundo",
