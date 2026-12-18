@@ -86,7 +86,7 @@ export const SEEDED_TOPICS: StudioTopicItem[] = [
       "#KasaysayanNgPilipinas",
       "#PhilippineHistory",
       "#AlamMoBa",
-      "#13thMonthPayPHList",
+      "#13thMonthPayPH",
       "#fyp",
       "#ReelsPH",
       "#FBReels",
