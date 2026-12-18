@@ -78,7 +78,7 @@ export const SEEDED_TOPICS: StudioTopicItem[] = [
     "fbVideoId": "",
     "fbScheduledAtMs": 0,
     "fbScheduledLabel": "",
-    "fbCaption": "Alam mo ba ang totoong kwento sa likod ng Bakit 12 Bilog na Prutas Tuwing New Year?? Alamin kasama ang SYSTEM SHAPERS! Ano ang masasabi mo? I-comment sa ibaba!",
+    "fbCaption": "Alam mo ba kung bakit eksaktong labindalawang bilog na prutas ang inihahanda natin tuwing Bagong Taon? Tuklasin ang pinaghalong impluwensya ng kulturang Tsino at Espanyol sa sikat na tradisyong ito ng mga Pilipino. Ikaw, anong bilog na prutas ang laging nauuna mong kainin tuwing Media Noche?",
     "fbDescription": "",
     "fbHashtags": [
       "#SystemShapers",
@@ -86,18 +86,18 @@ export const SEEDED_TOPICS: StudioTopicItem[] = [
       "#KulturaNgPilipinas",
       "#PinoyCulture",
       "#AlamMoBa",
-      "#PinoyTrivia",
+      "#TradisyongPinoy",
       "#fyp",
       "#ReelsPH",
       "#FBReels",
       "#PinoyReels"
     ],
-    "qaOverall": 9.1,
-    "qaHook": 8.8,
+    "qaOverall": 8.2,
+    "qaHook": 7.8,
     "notes": "Pending Drive backup",
     "isSeeded": true,
     "createdAtMs": 1797597240000,
-    "updatedAtMs": 1797598246000
+    "updatedAtMs": 1797599127000
   },
   {
     "id": "voice-tuwing-bisperas-ng-bagong-taon-siguradong-kumple-fil-ph-studio-juan",
