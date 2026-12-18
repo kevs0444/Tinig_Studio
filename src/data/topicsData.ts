@@ -66,6 +66,40 @@ export interface StudioTopicItem {
 
 export const SEEDED_TOPICS: StudioTopicItem[] = [
   {
+    "id": "bakit-may-13th-month-pay-ang-mga-pilipino",
+    "title": "Bakit May 13th Month Pay ang mga Pilipino?",
+    "series": "Kasaysayan ng Pilipinas",
+    "durationLabel": "86s",
+    "voiceFile": "bakit-may-13th-month-pay-ang-mga-pilipino-fil-ph-studio-juan.mp3",
+    "status": "rendered",
+    "gdriveBackedUp": false,
+    "gdriveUrl": "",
+    "fbStatus": "PENDING_HUMAN_APPROVAL",
+    "fbVideoId": "",
+    "fbScheduledAtMs": 0,
+    "fbScheduledLabel": "",
+    "fbCaption": "Hindi simpleng Christmas gift ang 13th month pay kundi isang legal na karapatan! Alamin ang kasaysayan ng PD 851 at kung paano ito kinukuwenta ng tama. Saan mo kadalasang inilalaan ang iyong 13th month pay?",
+    "fbDescription": "",
+    "fbHashtags": [
+      "#SystemShapers",
+      "#ExploreLearnInnovate",
+      "#KasaysayanNgPilipinas",
+      "#PhilippineHistory",
+      "#AlamMoBa",
+      "#13thMonthPayPHList",
+      "#fyp",
+      "#ReelsPH",
+      "#FBReels",
+      "#LearnOnFacebook"
+    ],
+    "qaOverall": null,
+    "qaHook": null,
+    "notes": "Pending Drive backup",
+    "isSeeded": true,
+    "createdAtMs": 1797569897000,
+    "updatedAtMs": 1797572184000
+  },
+  {
     "id": "bakit-siyam-na-gabi-ang-simbang-gabi",
     "title": "Bakit Siyam na Gabi ang Simbang Gabi?",
     "series": "Kultura ng Pilipinas",
