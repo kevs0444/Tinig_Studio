@@ -135,15 +135,26 @@ export const SEEDED_TOPICS: StudioTopicItem[] = [
     "fbVideoId": "",
     "fbScheduledAtMs": 0,
     "fbScheduledLabel": "",
-    "fbCaption": "",
+    "fbCaption": "Alam mo ba ang totoong kwento sa likod ng Bakit Walang 13Th Floor Ang Maraming Building? Alamin kasama ang SYSTEM SHAPERS! Ano ang masasabi mo? I-comment sa ibaba!",
     "fbDescription": "",
-    "fbHashtags": [],
-    "qaOverall": 8.2,
-    "qaHook": 7.8,
+    "fbHashtags": [
+      "#SystemShapers",
+      "#ExploreLearnInnovate",
+      "#KulturaNgMundo",
+      "#WorldTrivia",
+      "#AlamMoBa",
+      "#PinoyTrivia",
+      "#fyp",
+      "#FBReels",
+      "#ReelsPH",
+      "#PinoyReels"
+    ],
+    "qaOverall": 8.6,
+    "qaHook": 8.5,
     "notes": "Pending Drive backup",
     "isSeeded": true,
     "createdAtMs": 1797601280000,
-    "updatedAtMs": 1797601280000
+    "updatedAtMs": 1797603954000
   },
   {
     "id": "bakit-12-bilog-na-prutas-tuwing-new-year",
