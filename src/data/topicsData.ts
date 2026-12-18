@@ -78,15 +78,26 @@ export const SEEDED_TOPICS: StudioTopicItem[] = [
     "fbVideoId": "",
     "fbScheduledAtMs": 0,
     "fbScheduledLabel": "",
-    "fbCaption": "",
+    "fbCaption": "Alam mo ba ang totoong kwento sa likod ng Bakit 12 Bilog na Prutas Tuwing New Year?? Alamin kasama ang SYSTEM SHAPERS! Ano ang masasabi mo? I-comment sa ibaba!",
     "fbDescription": "",
-    "fbHashtags": [],
+    "fbHashtags": [
+      "#SystemShapers",
+      "#ExploreLearnInnovate",
+      "#KulturaNgPilipinas",
+      "#PinoyCulture",
+      "#AlamMoBa",
+      "#PinoyTrivia",
+      "#fyp",
+      "#ReelsPH",
+      "#FBReels",
+      "#PinoyReels"
+    ],
     "qaOverall": 9.1,
     "qaHook": 8.8,
     "notes": "Pending Drive backup",
     "isSeeded": true,
     "createdAtMs": 1797597240000,
-    "updatedAtMs": 1797597240000
+    "updatedAtMs": 1797598246000
   },
   {
     "id": "voice-tuwing-bisperas-ng-bagong-taon-siguradong-kumple-fil-ph-studio-juan",
