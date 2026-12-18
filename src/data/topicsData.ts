@@ -78,15 +78,15 @@ export const SEEDED_TOPICS: StudioTopicItem[] = [
     "fbVideoId": "",
     "fbScheduledAtMs": 0,
     "fbScheduledLabel": "",
-    "fbCaption": "Alam mo ba ang totoong kwento sa likod ng Ang Bulkan sa Pilipinas na Nagpalamig sa Mundo? Alamin kasama ang SYSTEM SHAPERS! Ano ang masasabi mo? I-comment sa ibaba!",
+    "fbCaption": "Paano nagawa ng isang mainit na bulkan sa Pilipinas na palamigin ang buong mundo noong 1991? 🌋❄️ Alamin ang kamangha-manghang agham sa likod ng pagsabog ng Mount Pinatubo! Ikaw, naabutan mo ba o narinig mo na ang kuwento ng Pinatubo? I-comment sa ibaba!",
     "fbDescription": "",
     "fbHashtags": [
       "#SystemShapers",
       "#ExploreLearnInnovate",
       "#KasaysayanNgPilipinas",
+      "#MountPinatubo",
+      "#Pinatubo1991",
       "#PhilippineHistory",
-      "#AlamMoBa",
-      "#PinoyTrivia",
       "#fyp",
       "#ReelsPH",
       "#FBReels",
@@ -97,7 +97,7 @@ export const SEEDED_TOPICS: StudioTopicItem[] = [
     "notes": "Pending Drive backup",
     "isSeeded": true,
     "createdAtMs": 1797601740000,
-    "updatedAtMs": 1797603095000
+    "updatedAtMs": 1797603150000
   },
   {
     "id": "voice-ang-bulkan-sa-pilipinas-na-nagpalamig-sa-mundo-fil-ph-studio-juan",
