@@ -66,6 +66,35 @@ export interface StudioTopicItem {
 
 export const SEEDED_TOPICS: StudioTopicItem[] = [
   {
+    "id": "walang-pasok-noong-bata-ka",
+    "title": "Walang Pasok Noong Bata Ka?",
+    "series": "Kultura ng Pilipinas",
+    "durationLabel": "69s",
+    "voiceFile": "",
+    "status": "rendered",
+    "gdriveBackedUp": false,
+    "gdriveUrl": "",
+    "fbStatus": "PENDING_HUMAN_APPROVAL",
+    "fbVideoId": "",
+    "fbScheduledAtMs": 0,
+    "fbScheduledLabel": "",
+    "fbCaption": "Naaalala mo pa ba ang \"walang pasok\" noong bata ka?\nNaka-uniform ka na, pero nakatutok pa rin sa TV at balita.\nIkaw, anong unang ginawa mo? I-comment sa ibaba!\nFollow System Shapers para sa alamat, kasaysayan, at kaalamang Pinoy! 🇵🇭",
+    "fbDescription": "",
+    "fbHashtags": [
+      "#SystemShapers",
+      "#explorelearninnovate",
+      "#KulturaNgPilipinas",
+      "#WalangPasok",
+      "#ReelsPH"
+    ],
+    "qaOverall": null,
+    "qaHook": null,
+    "notes": "Pending Drive backup",
+    "isSeeded": true,
+    "createdAtMs": 1797659586000,
+    "updatedAtMs": 1797660570000
+  },
+  {
     "id": "bakit-inaantok-ka-sa-taong-mahal-mo",
     "title": "Bakit Inaantok Ka sa Taong Mahal Mo?",
     "series": "Kultura ng Pilipinas",
@@ -107,15 +136,21 @@ export const SEEDED_TOPICS: StudioTopicItem[] = [
     "fbVideoId": "",
     "fbScheduledAtMs": 0,
     "fbScheduledLabel": "",
-    "fbCaption": "",
+    "fbCaption": "Pito pala dati ang simbahan sa Intramuros?\nBago ang World War II, hindi lang dalawa ang nakatayo roon.\nIkaw, alin na ang napuntahan mo? I-comment sa ibaba!\nFollow System Shapers para sa alamat, kasaysayan, at kaalamang Pinoy! 🇵🇭",
     "fbDescription": "",
-    "fbHashtags": [],
+    "fbHashtags": [
+      "#SystemShapers",
+      "#explorelearninnovate",
+      "#KasaysayanNgPilipinas",
+      "#Intramuros",
+      "#ReelsPH"
+    ],
     "qaOverall": null,
     "qaHook": null,
     "notes": "Pending Drive backup",
     "isSeeded": true,
     "createdAtMs": 1797651990000,
-    "updatedAtMs": 1797651990000
+    "updatedAtMs": 1797652861000
   },
   {
     "id": "sapat-na-ba-ang-laptop-para-sa-eskwela",
