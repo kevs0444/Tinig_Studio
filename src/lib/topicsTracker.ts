@@ -208,12 +208,27 @@ export function normalizeStoredTopicsEnvelope(
       : []
   );
 
+  const claimedVoiceFiles = new Set<string>(
+    seeded
+      .filter((item) => !item.id.startsWith("voice-") && item.voiceFile.trim().length > 0)
+      .map((item) => item.voiceFile.trim().toLowerCase())
+  );
+
   const topics: StudioTopicItem[] = [];
   const seenIds = new Set<string>();
 
   for (const entry of parsed.topics) {
     const clean = sanitizeTopicItem(entry, seededById);
     if (!clean || seenIds.has(clean.id)) continue;
+    // Prune obsolete standalone voice-* rows once a real episode in SEEDED_TOPICS claims that voiceFile.
+    if (
+      clean.id.startsWith("voice-") &&
+      !seededById.has(clean.id) &&
+      clean.voiceFile.trim().length > 0 &&
+      claimedVoiceFiles.has(clean.voiceFile.trim().toLowerCase())
+    ) {
+      continue;
+    }
     seenIds.add(clean.id);
     const seed = seededById.get(clean.id);
     // If a pipeline-synced seed has verified Drive/FB metadata that the cached browser copy is missing,
@@ -223,14 +238,27 @@ export function normalizeStoredTopicsEnvelope(
         seed.gdriveBackedUp &&
         Boolean(seed.gdriveUrl) &&
         (!clean.gdriveBackedUp || !clean.gdriveUrl);
-      const hasStalePendingNote = /pending gdrive upload|in progress locally/i.test(clean.notes);
+      const hasStalePendingNote = /pending gdrive upload|pending drive backup|in progress locally/i.test(clean.notes);
+      const hasLegacyPrefixedTitle =
+        /^(?:SYSTEM SHAPERS\s*[—-]\s*)?Episode\s+\d+\s*[:—-]/i.test(clean.title) ||
+        clean.title === clean.id;
+      const needsDurationBackfill = !clean.durationLabel && Boolean(seed.durationLabel);
       const seedAdvancedStatus =
         STATUS_PROGRESS_RANK[seed.status] > STATUS_PROGRESS_RANK[clean.status];
       const isUntouchedSeed = seed.updatedAtMs > clean.updatedAtMs && clean.updatedAtMs === 0;
 
-      if (isUntouchedSeed || needsDriveBackfill || hasStalePendingNote || seedAdvancedStatus) {
+      if (
+        isUntouchedSeed ||
+        needsDriveBackfill ||
+        hasStalePendingNote ||
+        seedAdvancedStatus ||
+        needsDurationBackfill ||
+        hasLegacyPrefixedTitle
+      ) {
         topics.push({
           ...clean,
+          title: hasLegacyPrefixedTitle ? seed.title : clean.title,
+          durationLabel: clean.durationLabel || seed.durationLabel,
           status: isUntouchedSeed || seedAdvancedStatus ? seed.status : clean.status,
           gdriveBackedUp: seed.gdriveBackedUp || clean.gdriveBackedUp,
           gdriveUrl: clean.gdriveUrl || seed.gdriveUrl,
@@ -244,6 +272,12 @@ export function normalizeStoredTopicsEnvelope(
           fbHashtags: seed.fbHashtags?.length ? seed.fbHashtags : clean.fbHashtags,
           qaOverall: seed.qaOverall ?? clean.qaOverall,
           qaHook: seed.qaHook ?? clean.qaHook,
+          createdAtMs:
+            seed.createdAtMs > 0 &&
+            seed.updatedAtMs > clean.updatedAtMs &&
+            (isUntouchedSeed || seedAdvancedStatus || hasStalePendingNote)
+              ? seed.createdAtMs
+              : clean.createdAtMs,
           updatedAtMs: Math.max(clean.updatedAtMs, seed.updatedAtMs),
         });
         continue;

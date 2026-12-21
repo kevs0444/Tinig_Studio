@@ -1,5 +1,7 @@
 import type { PaceOption } from "./data/scriptData";
 
+export type StudioBrand = "system_shapers" | "pixel_cortex";
+export type PixelCortexTab = "pc_episodes" | "pc_storyboards" | "pc_assets" | "pc_fb_copy";
 export type ActiveTab = "studio" | "beats" | "takes" | "srt" | "topics" | "admin";
 export type EditorMode = "beats" | "full";
 export type AudioExportFormat = "mp3" | "wav";

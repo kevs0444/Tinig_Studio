@@ -20,13 +20,13 @@ const THEME_INIT_SCRIPT = `(() => {
 })();`;
 
 export const metadata: Metadata = {
-  title: "Tinig Studio — Filipino Text-to-Voice",
+  title: "Tinig Studio — System Shapers & Pixel Cortex",
   description:
-    "Personal Filipino text-to-speech narration studio with Gemini TTS & ElevenLabs voices, copy-paste scripting, waveform playback, and MP3/WAV/SRT export.",
+    "Multi-brand production studio powering System Shapers (Filipino TTS & 3D Stickman scripting) and Pixel Cortex (zero-voiceover English 16-bit pixel-art science workspace).",
   openGraph: {
-    title: "Tinig Studio — Filipino Text-to-Voice",
+    title: "Tinig Studio — System Shapers & Pixel Cortex",
     description:
-      "Personal Filipino text-to-speech narration studio with Gemini TTS & ElevenLabs voices, copy-paste scripting, waveform playback, and MP3/WAV/SRT export.",
+      "Multi-brand production studio powering System Shapers (Filipino TTS & 3D Stickman scripting) and Pixel Cortex (zero-voiceover English 16-bit pixel-art science workspace).",
     type: "website",
   },
   twitter: {

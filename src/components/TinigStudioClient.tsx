@@ -24,9 +24,11 @@ import type {
   ElevenLabsSubscriptionInfo,
   ElevenLabsTaglishMode,
   ElevenLabsVoiceItem,
+  PixelCortexTab,
   PronunciationCoachResponse,
   PronunciationCoachSuggestion,
   PronunciationRule,
+  StudioBrand,
   TtsApiResponse,
   TtsProvider,
 } from "@/types";
@@ -54,7 +56,9 @@ import { TakesView } from "@/components/TakesView";
 import { SrtExportView } from "@/components/SrtExportView";
 import { TopicsTableView } from "@/components/TopicsTableView";
 import { AdminGptTrackerView } from "@/components/AdminGptTrackerView";
+import { PixelCortexWorkspace } from "@/components/PixelCortexWorkspace";
 
+const ACTIVE_BRAND_STORAGE_KEY = "tinig_studio_active_brand_v1";
 const STORAGE_KEY = "tinig_studio_state_v4";
 const PREV_STORAGE_KEY = "tinig_studio_state_v3";
 const LEXICON_STORAGE_KEY = "tinig_studio_pronunciation_lexicon_v1";
@@ -246,7 +250,29 @@ export function TinigStudioClient({ showLockButton }: TinigStudioClientProps) {
   const router = useRouter();
   const hasHydratedRef = useRef(false);
 
+  const [activeBrand, setActiveBrand] = useState<StudioBrand>("system_shapers");
+  const [pixelCortexTab, setPixelCortexTab] = useState<PixelCortexTab>("pc_episodes");
   const [activeTab, setActiveTab] = useState<ActiveTab>("studio");
+
+  useEffect(() => {
+    try {
+      const savedBrand = window.localStorage.getItem(ACTIVE_BRAND_STORAGE_KEY);
+      if (savedBrand === "pixel_cortex" || savedBrand === "system_shapers") {
+        setActiveBrand(savedBrand);
+      }
+    } catch {
+      // ignore storage errors
+    }
+  }, []);
+
+  const handleSelectBrand = useCallback((brand: StudioBrand) => {
+    setActiveBrand(brand);
+    try {
+      window.localStorage.setItem(ACTIVE_BRAND_STORAGE_KEY, brand);
+    } catch {
+      // ignore storage errors
+    }
+  }, []);
   const [editorMode, setEditorMode] = useState<EditorMode>("full");
   const [projectTitle, setProjectTitle] = useState(DEFAULT_PERSISTED_STATE.projectTitle);
   const [scriptText, setScriptText] = useState(DEFAULT_PERSISTED_STATE.scriptText);
@@ -1018,8 +1044,12 @@ export function TinigStudioClient({ showLockButton }: TinigStudioClientProps) {
   return (
     <div className="min-h-screen bg-[#F7F6F2] text-[#171715] dark:bg-[#111110] dark:text-[#F5F4EF]">
       <TopBar
+        activeBrand={activeBrand}
+        onSelectBrand={handleSelectBrand}
         activeTab={activeTab}
         onSelectTab={setActiveTab}
+        pixelCortexTab={pixelCortexTab}
+        onSelectPixelCortexTab={setPixelCortexTab}
         takesCount={takes.length}
         isGenerating={isSynthesizingAny}
         onGenerateFull={handleGenerateFull}
@@ -1069,7 +1099,11 @@ export function TinigStudioClient({ showLockButton }: TinigStudioClientProps) {
           </div>
         )}
 
-        {activeTab === "studio" && (
+        {activeBrand === "pixel_cortex" && (
+          <PixelCortexWorkspace activeTab={pixelCortexTab} onSelectTab={setPixelCortexTab} />
+        )}
+
+        {activeBrand === "system_shapers" && activeTab === "studio" && (
           <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
             {/* Primary Left Column: Audio Deck + Script Workbench */}
             <div className="flex flex-col gap-6 lg:col-span-8">
@@ -1176,7 +1210,7 @@ export function TinigStudioClient({ showLockButton }: TinigStudioClientProps) {
           </div>
         )}
 
-        {activeTab === "beats" && (
+        {activeBrand === "system_shapers" && activeTab === "beats" && (
           <div className="flex flex-col gap-6">
             <WaveformDeck
               activeTake={activeTake}
@@ -1226,7 +1260,7 @@ export function TinigStudioClient({ showLockButton }: TinigStudioClientProps) {
           </div>
         )}
 
-        {activeTab === "takes" && (
+        {activeBrand === "system_shapers" && activeTab === "takes" && (
           <TakesView
             takes={takes}
             activeTakeId={activeTakeId}
@@ -1241,7 +1275,7 @@ export function TinigStudioClient({ showLockButton }: TinigStudioClientProps) {
           />
         )}
 
-        {activeTab === "srt" && (
+        {activeBrand === "system_shapers" && activeTab === "srt" && (
           <SrtExportView
             timedBeats={timedBeats}
             isCalibratedToAudio={Boolean(fullAudioTake)}
@@ -1250,7 +1284,7 @@ export function TinigStudioClient({ showLockButton }: TinigStudioClientProps) {
           />
         )}
 
-        {activeTab === "topics" && (
+        {activeBrand === "system_shapers" && activeTab === "topics" && (
           <TopicsTableView
             onOpenInStudio={(title) => {
               setProjectTitle(title);
@@ -1259,7 +1293,7 @@ export function TinigStudioClient({ showLockButton }: TinigStudioClientProps) {
           />
         )}
 
-        {activeTab === "admin" && <AdminGptTrackerView />}
+        {activeBrand === "system_shapers" && activeTab === "admin" && <AdminGptTrackerView />}
       </main>
     </div>
   );
