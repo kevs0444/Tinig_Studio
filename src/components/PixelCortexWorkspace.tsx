@@ -1,10 +1,11 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { Check, Copy, Layers, Plus, Search, ShieldCheck, Sparkles, Subtitles, X } from "lucide-react";
+import { Check, Cloud, Copy, ExternalLink, Layers, Plus, Search, ShieldCheck, Sparkles, Subtitles, X } from "lucide-react";
 import {
   PIXEL_CORTEX_ASSETS,
   PIXEL_CORTEX_BRAND,
+  PIXEL_CORTEX_DRIVE_ROOT_URL,
   PIXEL_CORTEX_EPISODES,
   PIXEL_CORTEX_STATUS_OPTIONS,
   type PixelCortexEpisode,
@@ -58,9 +59,14 @@ function mergeStoredEpisodes(raw: unknown): PixelCortexEpisode[] {
         : seed?.status ?? "QUEUED";
 
     if (seed) {
+      const seedApproved = seed.status === "APPROVED" && status === "PENDING_REVIEW";
       merged.push({
         ...seed,
-        status,
+        status: seedApproved ? "APPROVED" : status,
+        gdriveBackedUp: seed.gdriveBackedUp || Boolean(candidate.gdriveBackedUp),
+        gdriveUrl: seed.gdriveUrl || candidate.gdriveUrl || "",
+        sourceBackupZip: seed.sourceBackupZip || candidate.sourceBackupZip,
+        backupNotes: seed.backupNotes || candidate.backupNotes,
       });
     } else {
       const title = typeof candidate.title === "string" ? candidate.title.trim() : "";
@@ -83,6 +89,10 @@ function mergeStoredEpisodes(raw: unknown): PixelCortexEpisode[] {
           typeof candidate.outputPath === "string" && candidate.outputPath.trim()
             ? candidate.outputPath.trim()
             : `Pixel Productions/${id}/final.mp4`,
+        gdriveBackedUp: Boolean(candidate.gdriveBackedUp),
+        gdriveUrl: typeof candidate.gdriveUrl === "string" ? candidate.gdriveUrl : "",
+        sourceBackupZip: typeof candidate.sourceBackupZip === "string" ? candidate.sourceBackupZip : "",
+        backupNotes: typeof candidate.backupNotes === "string" ? candidate.backupNotes : "Pending Drive backup",
         beats: Array.isArray(candidate.beats) ? candidate.beats : [],
         fbCopy: candidate.fbCopy && Array.isArray(candidate.fbCopy.hashtags) && candidate.fbCopy.hashtags.length === 5
           ? candidate.fbCopy
@@ -164,6 +174,7 @@ export function PixelCortexWorkspace({ activeTab, onSelectTab }: PixelCortexWork
       pendingReview: episodes.filter((e) => e.status === "PENDING_REVIEW").length,
       approved: episodes.filter((e) => e.status === "APPROVED").length,
       published: episodes.filter((e) => e.status === "PUBLISHED").length,
+      backedUp: episodes.filter((e) => e.gdriveBackedUp).length,
     };
   }, [episodes]);
 
@@ -245,6 +256,9 @@ export function PixelCortexWorkspace({ activeTab, onSelectTab }: PixelCortexWork
       voiceoverAllowed: false,
       audioSummary: "Planned retro score + DSP SFX · Zero Voiceover",
       outputPath: `Pixel Productions/EP${nextNum} - ${trimmedTitle.replace(/[\\/:*?"<>|]/g, "")}/final.mp4`,
+      gdriveBackedUp: false,
+      gdriveUrl: "",
+      backupNotes: "Pending Drive backup",
       beats: [],
       fbCopy: {
         hookCaption: `${trimmedTitle}\nFollow Pixel Cortex for retro pixel-art science inside your body.`,
@@ -290,9 +304,21 @@ export function PixelCortexWorkspace({ activeTab, onSelectTab }: PixelCortexWork
               Global English faceless pixel-art science episodes. All TTS and spoken narration controls are disabled on this branch.
             </p>
           </div>
-          <div className="flex items-center gap-2 text-xs font-mono text-[#5F5E5A] dark:text-[#A3A1B5]">
-            <ShieldCheck className="h-4 w-4 text-[#7C3AED] dark:text-[#A78BFA]" aria-hidden="true" />
-            <span>{PIXEL_CORTEX_ASSETS.length} Standardized Assets</span>
+          <div className="flex flex-wrap items-center gap-3 text-xs font-mono text-[#5F5E5A] dark:text-[#A3A1B5]">
+            <a
+              href={PIXEL_CORTEX_DRIVE_ROOT_URL}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[#DDD6FE] bg-[#F5F3FF] px-2.5 py-1 text-xs font-semibold text-[#6D28D9] hover:border-[#7C3AED] dark:border-[#3B2F63] dark:bg-[#262038] dark:text-[#C4B5FD]"
+            >
+              <Cloud className="h-3.5 w-3.5" aria-hidden="true" />
+              Drive Backup ({episodeStats.backedUp}/{episodeStats.total})
+              <ExternalLink className="h-3 w-3" aria-hidden="true" />
+            </a>
+            <span className="inline-flex items-center gap-1.5">
+              <ShieldCheck className="h-4 w-4 text-[#7C3AED] dark:text-[#A78BFA]" aria-hidden="true" />
+              {PIXEL_CORTEX_ASSETS.length} Standardized Assets
+            </span>
           </div>
         </div>
       </section>
@@ -308,12 +334,6 @@ export function PixelCortexWorkspace({ activeTab, onSelectTab }: PixelCortexWork
               </p>
             </div>
             <div className="rounded-xl border border-[#E5E3DC] bg-white p-4 dark:border-[#2E2E2A] dark:bg-[#1A1A18]">
-              <p className="text-xs font-medium text-[#5F5E5A] dark:text-[#A3A199]">Pending Review</p>
-              <p className="mt-1 font-mono text-2xl font-bold tabular-nums text-[#92400E] dark:text-[#FCD34D]">
-                {episodeStats.pendingReview}
-              </p>
-            </div>
-            <div className="rounded-xl border border-[#E5E3DC] bg-white p-4 dark:border-[#2E2E2A] dark:bg-[#1A1A18]">
               <p className="text-xs font-medium text-[#5F5E5A] dark:text-[#A3A199]">Approved</p>
               <p className="mt-1 font-mono text-2xl font-bold tabular-nums text-[#1E40AF] dark:text-[#93C5FD]">
                 {episodeStats.approved}
@@ -323,6 +343,12 @@ export function PixelCortexWorkspace({ activeTab, onSelectTab }: PixelCortexWork
               <p className="text-xs font-medium text-[#5F5E5A] dark:text-[#A3A199]">Published</p>
               <p className="mt-1 font-mono text-2xl font-bold tabular-nums text-[#166534] dark:text-[#86EFAC]">
                 {episodeStats.published}
+              </p>
+            </div>
+            <div className="rounded-xl border border-[#E5E3DC] bg-white p-4 dark:border-[#2E2E2A] dark:bg-[#1A1A18]">
+              <p className="text-xs font-medium text-[#5F5E5A] dark:text-[#A3A199]">Drive Backed Up</p>
+              <p className="mt-1 font-mono text-2xl font-bold tabular-nums text-[#6D28D9] dark:text-[#C4B5FD]">
+                {episodeStats.backedUp}/{episodeStats.total}
               </p>
             </div>
           </div>
@@ -472,6 +498,34 @@ export function PixelCortexWorkspace({ activeTab, onSelectTab }: PixelCortexWork
                     <p className="font-mono text-[11px] text-[#7A7872] dark:text-[#8E8C84]">
                       {ep.outputPath}
                     </p>
+                    <div className="flex flex-wrap items-center gap-2 pt-0.5">
+                      {ep.gdriveBackedUp ? (
+                        <span className="inline-flex items-center gap-1 rounded-md bg-[#DCFCE7] px-2 py-0.5 font-mono text-[11px] font-semibold text-[#166534] dark:bg-[#14532D]/40 dark:text-[#86EFAC]">
+                          <Cloud className="h-3 w-3" aria-hidden="true" />
+                          Backed Up
+                        </span>
+                      ) : (
+                        <span className="inline-flex items-center gap-1 rounded-md bg-[#FEF3C7] px-2 py-0.5 font-mono text-[11px] font-semibold text-[#92400E] dark:bg-[#451A03]/50 dark:text-[#FCD34D]">
+                          Pending Backup
+                        </span>
+                      )}
+                      {ep.gdriveUrl && (
+                        <a
+                          href={ep.gdriveUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="inline-flex items-center gap-1 font-mono text-[11px] font-semibold text-[#6D28D9] hover:underline dark:text-[#C4B5FD]"
+                        >
+                          Drive
+                          <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                        </a>
+                      )}
+                      {ep.backupNotes && (
+                        <span className="text-[11px] text-[#7A7872] dark:text-[#8E8C84]">
+                          {ep.backupNotes}
+                        </span>
+                      )}
+                    </div>
                   </div>
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex flex-wrap gap-2">

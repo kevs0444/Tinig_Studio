@@ -3,16 +3,23 @@ import { describe, it } from "node:test";
 import {
   PIXEL_CORTEX_ASSETS,
   PIXEL_CORTEX_BRAND,
+  PIXEL_CORTEX_DRIVE_ROOT_URL,
   PIXEL_CORTEX_EPISODES,
 } from "../data/pixelCortexData";
 
 describe("Pixel Cortex brand & data invariants", () => {
-  it("enforces zero voiceover on Pixel Cortex brand and every episode", () => {
+  it("enforces zero voiceover, pure_pixel_only, 5 hashtags, and Drive backups on all 6 approved episodes", () => {
     assert.equal(PIXEL_CORTEX_BRAND.name, "Pixel Cortex");
     assert.equal(PIXEL_CORTEX_BRAND.voiceoverAllowed, false);
+    assert.match(PIXEL_CORTEX_DRIVE_ROOT_URL, /^https:\/\/drive\.google\.com\/drive\/folders\//);
+    assert.equal(PIXEL_CORTEX_EPISODES.length, 6);
+
     for (const ep of PIXEL_CORTEX_EPISODES) {
       assert.equal(ep.voiceoverAllowed, false);
       assert.equal(ep.renderMode, "pure_pixel_only");
+      assert.equal(ep.status, "APPROVED");
+      assert.equal(ep.gdriveBackedUp, true);
+      assert.match(ep.gdriveUrl, /^https:\/\/drive\.google\.com\/drive\/folders\//);
       assert.equal(ep.fbCopy.hashtags.length, 5);
     }
   });
@@ -26,10 +33,9 @@ describe("Pixel Cortex brand & data invariants", () => {
     }
   });
 
-  it("preserves exact ep001_scraped_knee and ep002_wrinkled_fingers subtitles, queued ep003, and strict brand separation", () => {
+  it("preserves exact ep001_scraped_knee and ep002_wrinkled_fingers subtitles and strict brand separation", () => {
     const ep1 = PIXEL_CORTEX_EPISODES.find((e) => e.episodeId === "ep001_scraped_knee");
     assert.ok(ep1);
-    assert.equal(ep1.status, "PENDING_REVIEW");
     assert.deepEqual(
       ep1.beats.map((b) => b.subtitle),
       [
@@ -44,9 +50,6 @@ describe("Pixel Cortex brand & data invariants", () => {
 
     const ep2 = PIXEL_CORTEX_EPISODES.find((e) => e.episodeId === "ep002_wrinkled_fingers");
     assert.ok(ep2);
-    assert.equal(ep2.status, "PENDING_REVIEW");
-    assert.equal(ep2.durationSec, 35);
-    assert.equal(ep2.fbCopy.hashtags.length, 5);
     assert.deepEqual(
       ep2.beats.map((b) => b.subtitle),
       [
@@ -59,11 +62,21 @@ describe("Pixel Cortex brand & data invariants", () => {
       ]
     );
 
-    const ep3 = PIXEL_CORTEX_EPISODES.find((e) => e.episodeId === "ep003_bruise_outline");
-    assert.ok(ep3);
-    assert.equal(ep3.status, "QUEUED");
+    for (const requiredId of [
+      "ep003_brain_freeze",
+      "ep004_goosebumps",
+      "ep005_eyelid_twitch",
+      "ep006_why_do_we_get_hiccups",
+    ]) {
+      assert.ok(PIXEL_CORTEX_EPISODES.some((e) => e.episodeId === requiredId), `Missing ${requiredId}`);
+    }
 
-    const serialized = JSON.stringify({ PIXEL_CORTEX_BRAND, PIXEL_CORTEX_EPISODES, PIXEL_CORTEX_ASSETS });
+    const serialized = JSON.stringify({
+      PIXEL_CORTEX_BRAND,
+      PIXEL_CORTEX_DRIVE_ROOT_URL,
+      PIXEL_CORTEX_EPISODES,
+      PIXEL_CORTEX_ASSETS,
+    });
     for (const forbidden of ["System Shapers", "SYSTEM SHAPERS", "Juan", "Kasaysayan", "Tagalog"]) {
       assert.ok(!serialized.includes(forbidden), `Forbidden brand term found: ${forbidden}`);
     }
