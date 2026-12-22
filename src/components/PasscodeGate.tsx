@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { KeyRound, Loader2 } from "lucide-react";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { parseApiJson } from "@/lib/safeJson";
 import { TinigLogo } from "@/components/TinigLogo";
 
 interface PasscodeGateProps {
@@ -30,9 +31,12 @@ export function PasscodeGate({ configured }: PasscodeGateProps) {
         body: JSON.stringify({ passcode }),
       });
 
-      const data = (await response.json()) as { authenticated?: boolean; error?: string };
-      if (!response.ok || !data.authenticated) {
-        throw new Error(data.error || "Incorrect passcode.");
+      const { data, fallbackError } = await parseApiJson<{
+        authenticated?: boolean;
+        error?: string;
+      }>(response, "studio unlock");
+      if (!response.ok || !data?.authenticated) {
+        throw new Error(data?.error || fallbackError || "Incorrect passcode.");
       }
 
       setPasscode("");

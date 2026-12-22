@@ -12,6 +12,7 @@ import {
   type TargetDurationOption,
 } from "@/data/scriptData";
 import { DEFAULT_ELEVENLABS_VOICE_ID } from "@/lib/elevenLabs";
+import { parseApiJson } from "@/lib/safeJson";
 import { BASELINE_PRONUNCIATION_RULES } from "@/lib/taglishNormalizer";
 import type {
   ActiveTab,
@@ -367,12 +368,16 @@ export function TinigStudioClient({ showLockButton }: TinigStudioClientProps) {
         router.refresh();
         return;
       }
-      const data = (await response.json()) as {
+      const { data, fallbackError } = await parseApiJson<{
         configured?: boolean;
         voices?: ElevenLabsVoiceItem[];
         subscription?: ElevenLabsSubscriptionInfo | null;
         error?: string;
-      };
+      }>(response, "loading ElevenLabs voices");
+      if (!data) {
+        setElevenLabsError(fallbackError || "Unable to reach ElevenLabs API right now.");
+        return;
+      }
       setElevenLabsConfigured(Boolean(data.configured));
       if (data.error) {
         setElevenLabsError(data.error);
@@ -661,7 +666,14 @@ export function TinigStudioClient({ showLockButton }: TinigStudioClientProps) {
         router.refresh();
         return;
       }
-      const data = (await res.json()) as PronunciationCoachResponse;
+      const { data, fallbackError } = await parseApiJson<PronunciationCoachResponse>(
+        res,
+        "pronunciation scan"
+      );
+      if (!data) {
+        setErrorMessage(fallbackError || "Could not scan pronunciation right now.");
+        return;
+      }
       setCoachSuggestions(Array.isArray(data.suggestions) ? data.suggestions : []);
       setCoachGuidance(typeof data.geminiStyleGuidance === "string" ? data.geminiStyleGuidance : "");
       if (data.error) {
@@ -730,16 +742,22 @@ export function TinigStudioClient({ showLockButton }: TinigStudioClientProps) {
         });
 
         if (response.status === 401) {
-          const errPayload = (await response.json().catch(() => ({}))) as {
+          const { data: errPayload, fallbackError } = await parseApiJson<{
             error?: string;
-          };
-          if (errPayload.error?.includes("Studio is locked")) {
+          }>(response, "authorization");
+          if (errPayload?.error?.includes("Studio is locked")) {
             router.refresh();
           }
-          throw new Error(errPayload.error || "Authorization failed.");
+          throw new Error(errPayload?.error || fallbackError || "Authorization failed.");
         }
 
-        const data = (await response.json()) as TtsApiResponse;
+        const { data, fallbackError } = await parseApiJson<TtsApiResponse>(
+          response,
+          "voice synthesis"
+        );
+        if (!data) {
+          throw new Error(fallbackError || "Unable to synthesize speech right now.");
+        }
         if (!response.ok || !data.audioBase64) {
           throw new Error(data.error || "Unable to synthesize speech right now.");
         }

@@ -31,6 +31,7 @@ import {
   type TopicProductionStatus,
   type TopicSeriesCategory,
 } from "@/data/topicsData";
+import { parseApiJson } from "@/lib/safeJson";
 import {
   TOPICS_STORAGE_KEY,
   computeTopicStats,
@@ -123,10 +124,11 @@ export function TopicsTableView({ onOpenInStudio }: TopicsTableViewProps) {
     try {
       const res = await fetch("/api/topics", { cache: "no-store" });
       if (!res.ok) return;
-      const payload = (await res.json()) as {
+      const { data: payload } = await parseApiJson<{
         source?: "gsheet" | "seed";
         topics?: StudioTopicItem[];
-      };
+      }>(res, "topics sync");
+      if (!payload) return;
       if (payload.source) {
         setDataSource(payload.source);
       }

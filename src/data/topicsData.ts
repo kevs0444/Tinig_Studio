@@ -66,6 +66,35 @@ export interface StudioTopicItem {
 
 export const SEEDED_TOPICS: StudioTopicItem[] = [
   {
+    "id": "ep044_bakit_sinasabi_ang_tabi_tabi_po",
+    "title": "Bakit Sinasabi ng mga Pilipino ang Tabi-Tabi Po?",
+    "series": "Kultura ng Pilipinas",
+    "durationLabel": "63s",
+    "voiceFile": "ep044_bakit_sinasabi_ang_tabi_tabi_po.mp3",
+    "status": "rendered",
+    "gdriveBackedUp": true,
+    "gdriveUrl": "https://drive.google.com/drive/folders/1Ii3VZpMICdR4g6BuQdGikD9-y93rtLTo",
+    "fbStatus": "PENDING_HUMAN_APPROVAL",
+    "fbVideoId": "",
+    "fbScheduledAtMs": 0,
+    "fbScheduledLabel": "",
+    "fbCaption": "Bakit laging sinasabi ng mga Pinoy ang 'Tabi-tabi po'?\nKapag dumadaan sa malaking puno o masukal na lugar, may kakaibang tradisyon ang ating kultura. 🌿\nIkaw, nagsasabi ka rin ba nito? I-comment sa ibaba!\nFollow System Shapers para sa alamat, kasaysayan, at kaalamang Pinoy! 🇵🇭",
+    "fbDescription": "",
+    "fbHashtags": [
+      "#SystemShapers",
+      "#explorelearninnovate",
+      "#Kaalaman",
+      "#KulturaNgPilipinas",
+      "#fyp"
+    ],
+    "qaOverall": 6.8,
+    "qaHook": 6.5,
+    "notes": "Drive backup verified",
+    "isSeeded": true,
+    "createdAtMs": 1797911168000,
+    "updatedAtMs": 1797915653000
+  },
+  {
     "id": "walang-pasok-noong-bata-ka",
     "title": "Walang Pasok Noong Bata Ka?",
     "series": "Kultura ng Pilipinas",

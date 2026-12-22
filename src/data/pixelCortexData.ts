@@ -650,6 +650,105 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
       ],
       "altHook": "Your lungs aren't what makes the hiccup sound."
     }
+  },
+  {
+    "episodeId": "ep007_pins_and_needles",
+    "title": "Why Do You Get Pins and Needles?",
+    "status": "APPROVED",
+    "durationSec": 35,
+    "renderMode": "pure_pixel_only",
+    "voiceoverAllowed": false,
+    "audioSummary": "Retro score + DSP SFX · Zero Voiceover",
+    "outputPath": "Pixel Productions/EP007 - Why Do You Get Pins and Needles/final.mp4",
+    "gdriveBackedUp": true,
+    "gdriveUrl": "https://drive.google.com/drive/folders/1v1naRjCd5oK2jwHypDaEr8vltx8AAb7Z",
+    "sourceBackupZip": "ep007_pins_and_needles-source-backup.zip",
+    "backupNotes": "Drive archived (Video + ZIP)",
+    "beats": [
+      {
+        "id": "scene_01",
+        "timeRange": "00:00–00:06",
+        "sceneTitle": "Scene 1",
+        "subtitle": "WHY DOES YOUR LEG FEEL LIKE THOUSANDS OF NEEDLES?",
+        "keywords": [
+          "THOUSANDS",
+          "NEEDLES"
+        ],
+        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
+        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
+      },
+      {
+        "id": "scene_02",
+        "timeRange": "00:06–00:12",
+        "sceneTitle": "Scene 2",
+        "subtitle": "Sitting too long can COMPRESS your nerves.",
+        "keywords": [
+          "Sitting",
+          "COMPRESS"
+        ],
+        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
+        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
+      },
+      {
+        "id": "scene_03",
+        "timeRange": "00:12–00:18",
+        "sceneTitle": "Scene 3",
+        "subtitle": "This disrupts their normal ELECTRICAL SIGNALS.",
+        "keywords": [
+          "disrupts",
+          "normal"
+        ],
+        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
+        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
+      },
+      {
+        "id": "scene_04",
+        "timeRange": "00:18–00:23",
+        "sceneTitle": "Scene 4",
+        "subtitle": "When pressure disappears, nerve signals start RECOVERING.",
+        "keywords": [
+          "pressure",
+          "disappears"
+        ],
+        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
+        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
+      },
+      {
+        "id": "scene_05",
+        "timeRange": "00:23–00:29",
+        "sceneTitle": "Scene 5",
+        "subtitle": "That's why you feel strange TINGLING sensations.",
+        "keywords": [
+          "That's",
+          "strange"
+        ],
+        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
+        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
+      },
+      {
+        "id": "scene_06",
+        "timeRange": "00:29–00:35",
+        "sceneTitle": "Scene 6",
+        "subtitle": "It's called PARESTHESIA. Your nerves are signaling again!",
+        "keywords": [
+          "called",
+          "PARESTHESIA"
+        ],
+        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
+        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
+      }
+    ],
+    "fbCopy": {
+      "hookCaption": "Ever stood up and felt strange tingling needles in your leg? ⚡\nIt's not your blood stopping—something surprising is happening along your sensory nerves.\nHow long does yours usually last? Comment below!\nFollow Pixel Cortex for retro pixel-art science inside your body.",
+      "hashtags": [
+        "#PixelCortex",
+        "#ScienceInPixels",
+        "#NervousSystem",
+        "#Paresthesia",
+        "#ReelsScience"
+      ],
+      "altHook": "Your leg didn't actually fall asleep—your nerves did this."
+    }
   }
 ];
 

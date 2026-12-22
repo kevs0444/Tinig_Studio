@@ -89,59 +89,115 @@ const GEMINI_TTS_MODELS = [
   "gemini-2.5-flash-preview-tts",
 ] as const;
 
+const ROUTE_BUDGET_MS = 52_000;
+
+class SynthesisTimeoutError extends Error {
+  status = 504;
+  constructor(message: string) {
+    super(message);
+    this.name = "SynthesisTimeoutError";
+  }
+}
+
+function withTimeout<T>(promise: Promise<T>, timeoutMs: number, label: string): Promise<T> {
+  if (timeoutMs <= 0) {
+    return Promise.reject(
+      new SynthesisTimeoutError(`Voice synthesis timed out during ${label}.`)
+    );
+  }
+  return new Promise<T>((resolve, reject) => {
+    const timer = setTimeout(() => {
+      reject(new SynthesisTimeoutError(`Voice synthesis timed out during ${label}.`));
+    }, timeoutMs);
+    promise.then(
+      (value) => {
+        clearTimeout(timer);
+        resolve(value);
+      },
+      (err) => {
+        clearTimeout(timer);
+        reject(err);
+      }
+    );
+  });
+}
+
 async function synthesizeWithRetry(params: {
   ai: GoogleGenAI;
   text: string;
   voiceName: ServerVoiceMapping["prebuiltVoice"];
   style: string;
+  deadlineMs: number;
 }) {
   let lastError: unknown;
-  for (const model of GEMINI_TTS_MODELS) {
+  for (let mIdx = 0; mIdx < GEMINI_TTS_MODELS.length; mIdx += 1) {
+    const model = GEMINI_TTS_MODELS[mIdx];
+    const hasNextModel = mIdx < GEMINI_TTS_MODELS.length - 1;
     for (let attempt = 0; attempt < 2; attempt++) {
+      const remainingMs = params.deadlineMs - Date.now();
+      if (remainingMs < 4_000) {
+        throw lastError ?? new SynthesisTimeoutError(
+          "Voice synthesis timed out before completing. Try a shorter script or Beat Breakdown."
+        );
+      }
+      const attemptTimeoutMs = hasNextModel
+        ? Math.min(26_000, Math.max(4_000, remainingMs - 6_000))
+        : Math.max(4_000, remainingMs - 2_000);
       try {
         const useSpeechMetadata = model === "gemini-3.8-flash-lite-tts";
-        const response = await params.ai.models.generateContent({
-          model,
-          contents: [
-            {
-              role: "user",
-              parts: [
-                useSpeechMetadata
-                  ? {
-                      text: params.text,
-                      speechMetadata: {
-                        style: params.style,
+        const response = await withTimeout(
+          params.ai.models.generateContent({
+            model,
+            contents: [
+              {
+                role: "user",
+                parts: [
+                  useSpeechMetadata
+                    ? {
+                        text: params.text,
+                        speechMetadata: {
+                          style: params.style,
+                        },
+                      }
+                    : {
+                        text: `${params.style}\n\n${params.text}`,
                       },
-                    }
-                  : {
-                      text: `${params.style}\n\n${params.text}`,
-                    },
-              ],
-            },
-          ],
-          config: {
-            responseModalities: ["AUDIO"],
-            speechConfig: {
-              languageCode: "fil-PH",
-              voiceConfig: {
-                prebuiltVoiceConfig: {
-                  voiceName: params.voiceName,
+                ],
+              },
+            ],
+            config: {
+              responseModalities: ["AUDIO"],
+              speechConfig: {
+                languageCode: "fil-PH",
+                voiceConfig: {
+                  prebuiltVoiceConfig: {
+                    voiceName: params.voiceName,
+                  },
                 },
               },
             },
-          },
-        });
+          }),
+          attemptTimeoutMs,
+          model
+        );
         return response;
       } catch (err: unknown) {
         lastError = err;
+        if (err instanceof SynthesisTimeoutError) {
+          // Move on to fallback model immediately if one remains and budget allows
+          if (hasNextModel && params.deadlineMs - Date.now() >= 8_000) {
+            break;
+          }
+          throw err;
+        }
         const status = (err as { status?: number })?.status;
         const msg = (err as { message?: string })?.message || "";
         // Move to next Gemini TTS model on rate limit / not found / unsupported field
         if (status === 429 || status === 404 || status === 400 || msg.includes("RESOURCE_EXHAUSTED")) {
           break;
         }
-        // Retry once on transient 5xx / network errors
-        if (attempt === 0 && (!status || status >= 500)) {
+        // Retry once on transient 5xx / network errors if enough budget remains
+        if (attempt === 0 && (!status || status >= 500) && params.deadlineMs - Date.now() >= 10_000) {
           await new Promise((resolve) => setTimeout(resolve, 600));
           continue;
         }
@@ -419,11 +475,13 @@ export async function POST(request: Request) {
       lexiconNotes = [...customOnly.notes];
     }
 
-    if (autoPronunciationCoach && geminiApiKey) {
+    const routeDeadlineMs = Date.now() + ROUTE_BUDGET_MS;
+
+    if (autoPronunciationCoach && geminiApiKey && routeDeadlineMs - Date.now() > 15_000) {
       const coachResult = await analyzeScriptPronunciation({
         apiKey: geminiApiKey,
         scriptText: rawText,
-        timeoutMs: 6500,
+        timeoutMs: 4500,
       });
       coachStyleGuidance = coachResult.geminiStyleGuidance;
 
@@ -528,6 +586,7 @@ export async function POST(request: Request) {
         text: ttsText,
         voiceName: voiceProfile.prebuiltVoice,
         style: styleParts.join(" "),
+        deadlineMs: routeDeadlineMs,
       });
     } catch (geminiErr: unknown) {
       const gErr = geminiErr as { status?: number; message?: string };
@@ -536,6 +595,7 @@ export async function POST(request: Request) {
       const canFallbackToElevenLabs =
         isRateLimited &&
         body.allowFallback !== false &&
+        routeDeadlineMs - Date.now() >= 8_000 &&
         Boolean(process.env.ELEVENLABS_API_KEY?.trim());
 
       if (canFallbackToElevenLabs) {
@@ -642,6 +702,16 @@ export async function POST(request: Request) {
             "Rate limit reached for speech synthesis. Please wait a moment before trying again.",
         },
         { status: 429 }
+      );
+    }
+
+    if (err instanceof SynthesisTimeoutError || status === 504) {
+      return NextResponse.json(
+        {
+          error:
+            "Voice synthesis timed out before finishing. Try a shorter script, switch to Beat Breakdown, or retry.",
+        },
+        { status: 504 }
       );
     }
 
