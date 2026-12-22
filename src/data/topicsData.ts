@@ -66,10 +66,33 @@ export interface StudioTopicItem {
 
 export const SEEDED_TOPICS: StudioTopicItem[] = [
   {
-    "id": "ep044_bakit_sinasabi_ang_tabi_tabi_po",
-    "title": "Bakit Sinasabi ng mga Pilipino ang Tabi-Tabi Po?",
+    "id": "voice-may-napansin-ka-ba-kapag-dumadaan-ang-mga-pilipi-fil-ph-studio-juan",
+    "title": "may-napansin-ka-ba-kapag-dumadaan-ang-mga-pilipi-fil-ph-studio-juan",
     "series": "Kultura ng Pilipinas",
-    "durationLabel": "63s",
+    "durationLabel": "",
+    "voiceFile": "may-napansin-ka-ba-kapag-dumadaan-ang-mga-pilipi-fil-ph-studio-juan.mp3",
+    "status": "voiced",
+    "gdriveBackedUp": false,
+    "gdriveUrl": "",
+    "fbStatus": "",
+    "fbVideoId": "",
+    "fbScheduledAtMs": 0,
+    "fbScheduledLabel": "",
+    "fbCaption": "",
+    "fbDescription": "",
+    "fbHashtags": [],
+    "qaOverall": null,
+    "qaHook": null,
+    "notes": "Unproduced voiceover in Voice/ — ready for scene build",
+    "isSeeded": true,
+    "createdAtMs": 1797945356319,
+    "updatedAtMs": 1797945356319
+  },
+  {
+    "id": "ep044_bakit_sinasabi_ang_tabi_tabi_po",
+    "title": "Bakit Sinasabi ng mga Pilipino ang \"Tabi-Tabi Po\"?",
+    "series": "Kultura ng Pilipinas",
+    "durationLabel": "62s",
     "voiceFile": "ep044_bakit_sinasabi_ang_tabi_tabi_po.mp3",
     "status": "rendered",
     "gdriveBackedUp": true,
@@ -78,7 +101,7 @@ export const SEEDED_TOPICS: StudioTopicItem[] = [
     "fbVideoId": "",
     "fbScheduledAtMs": 0,
     "fbScheduledLabel": "",
-    "fbCaption": "Bakit laging sinasabi ng mga Pinoy ang 'Tabi-tabi po'?\nKapag dumadaan sa malaking puno o masukal na lugar, may kakaibang tradisyon ang ating kultura. 🌿\nIkaw, nagsasabi ka rin ba nito? I-comment sa ibaba!\nFollow System Shapers para sa alamat, kasaysayan, at kaalamang Pinoy! 🇵🇭",
+    "fbCaption": "Alam mo ba ang totoong kwento sa likod ng Bakit Sinasabi ng mga Pilipino ang \"Tabi-Tabi Po\"??\nMay kakaibang detalye rito na hindi alam ng karamihan — panoorin hanggang dulo!\nIkaw, anong masasabi mo rito? I-comment sa ibaba!\nFollow System Shapers para sa alamat, kasaysayan, at kaalamang Pinoy! 🇵🇭",
     "fbDescription": "",
     "fbHashtags": [
       "#SystemShapers",
@@ -87,12 +110,12 @@ export const SEEDED_TOPICS: StudioTopicItem[] = [
       "#KulturaNgPilipinas",
       "#fyp"
     ],
-    "qaOverall": 6.8,
-    "qaHook": 6.5,
+    "qaOverall": 8.6,
+    "qaHook": 8.5,
     "notes": "Drive backup verified",
     "isSeeded": true,
     "createdAtMs": 1797911168000,
-    "updatedAtMs": 1797915653000
+    "updatedAtMs": 1797948942000
   },
   {
     "id": "walang-pasok-noong-bata-ka",
