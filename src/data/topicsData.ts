@@ -92,7 +92,7 @@ export const SEEDED_TOPICS: StudioTopicItem[] = [
     "id": "ep044_bakit_sinasabi_ang_tabi_tabi_po",
     "title": "Bakit Sinasabi ng mga Pilipino ang \"Tabi-Tabi Po\"?",
     "series": "Kultura ng Pilipinas",
-    "durationLabel": "62s",
+    "durationLabel": "64s",
     "voiceFile": "ep044_bakit_sinasabi_ang_tabi_tabi_po.mp3",
     "status": "rendered",
     "gdriveBackedUp": true,
@@ -101,7 +101,7 @@ export const SEEDED_TOPICS: StudioTopicItem[] = [
     "fbVideoId": "",
     "fbScheduledAtMs": 0,
     "fbScheduledLabel": "",
-    "fbCaption": "Bakit laging sinasabi ng mga Pinoy ang \"Tabi-tabi po\"?\nKapag dumadaan sa malaking puno o masukal na lugar, may nakatagong kultura sa likod ng tatlong salitang ito. 🌿\nIkaw, nagsasabi ka rin ba nito? I-comment sa ibaba!\nFollow System Shapers para sa alamat, kasaysayan, at kaalamang Pinoy! 🇵🇭",
+    "fbCaption": "Bakit laging sinasabi ng mga Pinoy ang \"Tabi-tabi po\"?\nKapag dumadaan sa malaking puno o punso, may mahalagang kulturang nakatago sa likod ng tatlong salitang ito. 🌿\nIkaw, nagsasabi ka rin ba nito? I-comment sa ibaba!\nFollow System Shapers para sa alamat, kasaysayan, at kaalamang Pinoy! 🇵🇭",
     "fbDescription": "",
     "fbHashtags": [
       "#SystemShapers",
@@ -110,12 +110,12 @@ export const SEEDED_TOPICS: StudioTopicItem[] = [
       "#Kaalaman",
       "#ReelsPH"
     ],
-    "qaOverall": 8.6,
-    "qaHook": 8.5,
+    "qaOverall": null,
+    "qaHook": null,
     "notes": "Drive backup verified",
     "isSeeded": true,
     "createdAtMs": 1797911168000,
-    "updatedAtMs": 1797949080000
+    "updatedAtMs": 1797953421000
   },
   {
     "id": "walang-pasok-noong-bata-ka",
