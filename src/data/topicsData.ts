@@ -101,21 +101,21 @@ export const SEEDED_TOPICS: StudioTopicItem[] = [
     "fbVideoId": "",
     "fbScheduledAtMs": 0,
     "fbScheduledLabel": "",
-    "fbCaption": "Alam mo ba ang totoong kwento sa likod ng Bakit Sinasabi ng mga Pilipino ang \"Tabi-Tabi Po\"??\nMay kakaibang detalye rito na hindi alam ng karamihan — panoorin hanggang dulo!\nIkaw, anong masasabi mo rito? I-comment sa ibaba!\nFollow System Shapers para sa alamat, kasaysayan, at kaalamang Pinoy! 🇵🇭",
+    "fbCaption": "Bakit laging sinasabi ng mga Pinoy ang \"Tabi-tabi po\"?\nKapag dumadaan sa malaking puno o masukal na lugar, may nakatagong kultura sa likod ng tatlong salitang ito. 🌿\nIkaw, nagsasabi ka rin ba nito? I-comment sa ibaba!\nFollow System Shapers para sa alamat, kasaysayan, at kaalamang Pinoy! 🇵🇭",
     "fbDescription": "",
     "fbHashtags": [
       "#SystemShapers",
       "#explorelearninnovate",
-      "#Kaalaman",
       "#KulturaNgPilipinas",
-      "#fyp"
+      "#Kaalaman",
+      "#ReelsPH"
     ],
     "qaOverall": 8.6,
     "qaHook": 8.5,
     "notes": "Drive backup verified",
     "isSeeded": true,
     "createdAtMs": 1797911168000,
-    "updatedAtMs": 1797948942000
+    "updatedAtMs": 1797949080000
   },
   {
     "id": "walang-pasok-noong-bata-ka",
