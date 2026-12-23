@@ -22,6 +22,8 @@ import {
   Trash2,
   X,
 } from "lucide-react";
+import { PixelCortexWorkspace } from "@/components/PixelCortexWorkspace";
+import { PIXEL_CORTEX_EPISODES } from "@/data/pixelCortexData";
 import {
   GDRIVE_ROOT_FOLDER_URL,
   SEEDED_TOPICS,
@@ -32,6 +34,7 @@ import {
   type TopicSeriesCategory,
 } from "@/data/topicsData";
 import { parseApiJson } from "@/lib/safeJson";
+import type { PixelCortexTab, StudioBrand } from "@/types";
 import {
   TOPICS_STORAGE_KEY,
   computeTopicStats,
@@ -100,6 +103,8 @@ export function TopicsTableView({ onOpenInStudio }: TopicsTableViewProps) {
   const hasHydratedRef = useRef(false);
   const formPanelRef = useRef<HTMLDivElement | null>(null);
 
+  const [topicGroup, setTopicGroup] = useState<StudioBrand>("system_shapers");
+  const [pixelSubTab, setPixelSubTab] = useState<PixelCortexTab>("pc_episodes");
   const [envelope, setEnvelope] = useState<StoredTopicsEnvelope>(
     SSR_DEFAULT_ENVELOPE
   );
@@ -435,6 +440,68 @@ export function TopicsTableView({ onOpenInStudio }: TopicsTableViewProps) {
 
   return (
     <div className="space-y-6">
+      {/* Separate Brand Groups Switcher (System Shapers vs. Pixel Cortex) */}
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#E5E3DC] bg-white px-4 py-3 dark:border-[#2E2E2A] dark:bg-[#1A1A18]">
+        <div className="flex items-center gap-2">
+          <span className="font-mono text-[11px] font-semibold tracking-wider text-[#5F5E5A] uppercase dark:text-[#A3A199]">
+            Topic Group
+          </span>
+          <div
+            role="tablist"
+            aria-label="Topics brand groups"
+            className="inline-flex rounded-xl border border-[#E5E3DC] bg-[#F7F6F2] p-1 dark:border-[#2E2E2A] dark:bg-[#111110]"
+          >
+            <button
+              type="button"
+              role="tab"
+              aria-selected={topicGroup === "system_shapers"}
+              onClick={() => setTopicGroup("system_shapers")}
+              className={`inline-flex items-center gap-2 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
+                topicGroup === "system_shapers"
+                  ? "bg-white text-[#171715] shadow-xs dark:bg-[#222220] dark:text-[#F5F4EF]"
+                  : "text-[#5F5E5A] hover:text-[#171715] dark:text-[#A3A199] dark:hover:text-[#F5F4EF]"
+              }`}
+            >
+              <span>System Shapers</span>
+              <span className="rounded-full bg-[#FDF3F0] px-1.5 py-0.5 font-mono text-[10px] font-bold text-[#D94826] dark:bg-[#2F1D18] dark:text-[#F49A83]">
+                {envelope.topics.length}
+              </span>
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={topicGroup === "pixel_cortex"}
+              onClick={() => {
+                setTopicGroup("pixel_cortex");
+                setPixelSubTab("pc_episodes");
+              }}
+              className={`inline-flex items-center gap-2 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
+                topicGroup === "pixel_cortex"
+                  ? "bg-white text-[#171715] shadow-xs dark:bg-[#222220] dark:text-[#F5F4EF]"
+                  : "text-[#5F5E5A] hover:text-[#171715] dark:text-[#A3A199] dark:hover:text-[#F5F4EF]"
+              }`}
+            >
+              <span>Pixel Cortex</span>
+              <span className="rounded-full bg-indigo-50 px-1.5 py-0.5 font-mono text-[10px] font-bold text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300">
+                {PIXEL_CORTEX_EPISODES.length}
+              </span>
+            </button>
+          </div>
+        </div>
+        <span className="font-mono text-[11px] text-[#8E8C84] dark:text-[#73726B]">
+          {topicGroup === "system_shapers"
+            ? "3D Stickman · Tagalog VO · Isolated Group"
+            : "16-bit Pure Pixel · Zero VO · Isolated Group"}
+        </span>
+      </div>
+
+      {topicGroup === "pixel_cortex" ? (
+        <PixelCortexWorkspace
+          activeTab={pixelSubTab}
+          onSelectTab={setPixelSubTab}
+        />
+      ) : (
+        <>
       {/* Header */}
       <section className="flex flex-col gap-4 rounded-2xl border border-[#E5E3DC] bg-white p-5 sm:flex-row sm:items-center sm:justify-between dark:border-[#2E2E2A] dark:bg-[#1A1A18]">
         <div>
@@ -1202,6 +1269,8 @@ export function TopicsTableView({ onOpenInStudio }: TopicsTableViewProps) {
           </div>
         )}
       </section>
+        </>
+      )}
     </div>
   );
 }

@@ -749,6 +749,1773 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
       ],
       "altHook": "Your leg didn't actually fall asleep—your nerves did this."
     }
+  },
+  {
+    "episodeId": "ep008_seeing_stars",
+    "title": "Why Do You See Spots After Looking at a Bright Light?",
+    "status": "APPROVED",
+    "durationSec": 35,
+    "renderMode": "pure_pixel_only",
+    "voiceoverAllowed": false,
+    "audioSummary": "Retro score + DSP SFX · Zero Voiceover",
+    "outputPath": "Pixel Productions/EP008 - Why Do You See Spots After Looking at a Bright Light/final.mp4",
+    "gdriveBackedUp": true,
+    "gdriveUrl": "https://drive.google.com/drive/folders/1v1naRjCd5oK2jwHypDaEr8vltx8AAb7Z",
+    "sourceBackupZip": "ep008_seeing_stars-source-backup.zip",
+    "backupNotes": "Drive archived (Video + ZIP)",
+    "beats": [
+      {
+        "id": "scene_01",
+        "timeRange": "00:00–00:06",
+        "sceneTitle": "Scene 1",
+        "subtitle": "WHY DO YOU SEE SPOTS AFTER A BRIGHT LIGHT?",
+        "keywords": [
+          "BRIGHT"
+        ],
+        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
+        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
+      },
+      {
+        "id": "scene_02",
+        "timeRange": "00:06–00:12",
+        "sceneTitle": "Scene 2",
+        "subtitle": "Your RETINA contains light-sensitive cells.",
+        "keywords": [
+          "RETINA",
+          "contains"
+        ],
+        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
+        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
+      },
+      {
+        "id": "scene_03",
+        "timeRange": "00:12–00:18",
+        "sceneTitle": "Scene 3",
+        "subtitle": "Bright light temporarily changes their RESPONSE.",
+        "keywords": [
+          "Bright",
+          "temporarily"
+        ],
+        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
+        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
+      },
+      {
+        "id": "scene_04",
+        "timeRange": "00:18–00:23",
+        "sceneTitle": "Scene 4",
+        "subtitle": "When you look away, your vision may show an AFTERIMAGE.",
+        "keywords": [
+          "vision",
+          "AFTERIMAGE"
+        ],
+        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
+        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
+      },
+      {
+        "id": "scene_05",
+        "timeRange": "00:23–00:29",
+        "sceneTitle": "Scene 5",
+        "subtitle": "These spots aren't actually FLOATING in front of you.",
+        "keywords": [
+          "aren't",
+          "actually"
+        ],
+        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
+        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
+      },
+      {
+        "id": "scene_06",
+        "timeRange": "00:29–00:35",
+        "sceneTitle": "Scene 6",
+        "subtitle": "Your visual system is still ADJUSTING!",
+        "keywords": [
+          "visual",
+          "system"
+        ],
+        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
+        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
+      }
+    ],
+    "fbCopy": {
+      "hookCaption": "Ever look away from a bright lamp and see glowing spots? ✨\nNothing is floating in the air—something hidden inside your eye is still resetting.\nWhat colors do your afterimages usually turn? Comment below!\nFollow Pixel Cortex for retro pixel-art science inside your body.",
+      "hashtags": [
+        "#PixelCortex",
+        "#ScienceInPixels",
+        "#VisionScience",
+        "#Afterimage",
+        "#ReelsScience"
+      ],
+      "altHook": "Those glowing spots aren't floating in the room—your eye is adjusting."
+    }
+  },
+  {
+    "episodeId": "ep009_muscle_cramps",
+    "title": "Why Do Your Muscles Suddenly Cramp?",
+    "status": "APPROVED",
+    "durationSec": 35,
+    "renderMode": "pure_pixel_only",
+    "voiceoverAllowed": false,
+    "audioSummary": "Retro score + DSP SFX · Zero Voiceover",
+    "outputPath": "Pixel Productions/EP009 - Why Do Your Muscles Suddenly Cramp/final.mp4",
+    "gdriveBackedUp": true,
+    "gdriveUrl": "https://drive.google.com/drive/folders/1v1naRjCd5oK2jwHypDaEr8vltx8AAb7Z",
+    "sourceBackupZip": "ep009_muscle_cramps-source-backup.zip",
+    "backupNotes": "Drive archived (Video + ZIP)",
+    "beats": [
+      {
+        "id": "scene_01",
+        "timeRange": "00:00–00:06",
+        "sceneTitle": "Scene 1",
+        "subtitle": "WHY DOES YOUR MUSCLE SUDDENLY LOCK UP?",
+        "keywords": [
+          "MUSCLE",
+          "SUDDENLY"
+        ],
+        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
+        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
+      },
+      {
+        "id": "scene_02",
+        "timeRange": "00:06–00:12",
+        "sceneTitle": "Scene 2",
+        "subtitle": "Your muscles contract to CREATE MOVEMENT.",
+        "keywords": [
+          "muscles",
+          "contract"
+        ],
+        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
+        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
+      },
+      {
+        "id": "scene_03",
+        "timeRange": "00:12–00:18",
+        "sceneTitle": "Scene 3",
+        "subtitle": "Sometimes, they contract INVOLUNTARILY.",
+        "keywords": [
+          "Sometimes",
+          "contract"
+        ],
+        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
+        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
+      },
+      {
+        "id": "scene_04",
+        "timeRange": "00:18–00:23",
+        "sceneTitle": "Scene 4",
+        "subtitle": "FATIGUE and other factors can contribute to cramps.",
+        "keywords": [
+          "FATIGUE",
+          "factors"
+        ],
+        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
+        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
+      },
+      {
+        "id": "scene_05",
+        "timeRange": "00:23–00:29",
+        "sceneTitle": "Scene 5",
+        "subtitle": "The muscle suddenly becomes TIGHT and PAINFUL.",
+        "keywords": [
+          "muscle",
+          "suddenly"
+        ],
+        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
+        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
+      },
+      {
+        "id": "scene_06",
+        "timeRange": "00:29–00:35",
+        "sceneTitle": "Scene 6",
+        "subtitle": "That's a MUSCLE CRAMP! Your muscle needs to RELAX.",
+        "keywords": [
+          "That's",
+          "MUSCLE"
+        ],
+        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
+        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
+      }
+    ],
+    "fbCopy": {
+      "hookCaption": "Ever woken up at night with your calf suddenly locking tight? ⚡\nYour muscle isn't tearing—an unexpected involuntary contraction is holding the fibers clenched.\nHave you ever had a sudden calf cramp? Comment below!\nFollow Pixel Cortex for retro pixel-art science inside your body.",
+      "hashtags": [
+        "#PixelCortex",
+        "#ScienceInPixels",
+        "#MuscleCramp",
+        "#HumanBody",
+        "#ReelsScience"
+      ],
+      "altHook": "Your calf isn't tearing during a cramp—this is happening instead."
+    }
+  },
+  {
+    "episodeId": "ep010_sneeze_reflex",
+    "title": "Why Can't You Stop a Sneeze?",
+    "status": "APPROVED",
+    "durationSec": 35,
+    "renderMode": "pure_pixel_only",
+    "voiceoverAllowed": false,
+    "audioSummary": "Retro score + DSP SFX · Zero Voiceover",
+    "outputPath": "Pixel Productions/EP010 - Why Can't You Stop a Sneeze/final.mp4",
+    "gdriveBackedUp": true,
+    "gdriveUrl": "https://drive.google.com/drive/folders/1v1naRjCd5oK2jwHypDaEr8vltx8AAb7Z",
+    "sourceBackupZip": "ep010_sneeze_reflex-source-backup.zip",
+    "backupNotes": "Drive archived (Video + ZIP)",
+    "beats": [
+      {
+        "id": "scene_01",
+        "timeRange": "00:00–00:06",
+        "sceneTitle": "Scene 1",
+        "subtitle": "WHY CAN'T YOU STOP A SNEEZE?",
+        "keywords": [
+          "SNEEZE"
+        ],
+        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
+        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
+      },
+      {
+        "id": "scene_02",
+        "timeRange": "00:06–00:12",
+        "sceneTitle": "Scene 2",
+        "subtitle": "DUST AND POLLEN can irritate your nose.",
+        "keywords": [
+          "POLLEN",
+          "irritate"
+        ],
+        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
+        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
+      },
+      {
+        "id": "scene_03",
+        "timeRange": "00:12–00:18",
+        "sceneTitle": "Scene 3",
+        "subtitle": "SENSORY NERVES send signals to your brain.",
+        "keywords": [
+          "SENSORY",
+          "NERVES"
+        ],
+        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
+        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
+      },
+      {
+        "id": "scene_04",
+        "timeRange": "00:18–00:23",
+        "sceneTitle": "Scene 4",
+        "subtitle": "Your brain activates the SNEEZE REFLEX.",
+        "keywords": [
+          "activates",
+          "SNEEZE"
+        ],
+        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
+        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
+      },
+      {
+        "id": "scene_05",
+        "timeRange": "00:23–00:29",
+        "sceneTitle": "Scene 5",
+        "subtitle": "Your breathing muscles force AIR OUT!",
+        "keywords": [
+          "breathing",
+          "muscles"
+        ],
+        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
+        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
+      },
+      {
+        "id": "scene_06",
+        "timeRange": "00:29–00:35",
+        "sceneTitle": "Scene 6",
+        "subtitle": "ACHOO! Your body is clearing nasal IRRITANTS!",
+        "keywords": [
+          "clearing",
+          "IRRITANTS"
+        ],
+        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
+        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
+      }
+    ],
+    "fbCopy": {
+      "hookCaption": "Ever felt that unstoppable tickle right before a sneeze? 🌬️\nOnce tiny irritants trigger nerves inside your nose, your brain launches a fast reflex.\nDo you usually sneeze once or several times in a row? Comment below!\nFollow Pixel Cortex for retro pixel-art science inside your body.",
+      "hashtags": [
+        "#PixelCortex",
+        "#ScienceInPixels",
+        "#SneezeReflex",
+        "#NervousSystem",
+        "#ReelsScience"
+      ],
+      "altHook": "Once your nose sends this signal, you can't stop the sneeze."
+    }
+  },
+  {
+    "episodeId": "ep011_stomach_growling",
+    "title": "Why Does Your Stomach Make Strange Noises?",
+    "status": "APPROVED",
+    "durationSec": 35,
+    "renderMode": "pure_pixel_only",
+    "voiceoverAllowed": false,
+    "audioSummary": "Retro score + DSP SFX · Zero Voiceover",
+    "outputPath": "Pixel Productions/EP011 - Why Does Your Stomach Make Strange Noises/final.mp4",
+    "gdriveBackedUp": true,
+    "gdriveUrl": "https://drive.google.com/drive/folders/1v1naRjCd5oK2jwHypDaEr8vltx8AAb7Z",
+    "sourceBackupZip": "source-backup.zip",
+    "backupNotes": "Drive archived (Video + ZIP)",
+    "beats": [
+      {
+        "id": "scene_01",
+        "timeRange": "00:00–00:06",
+        "sceneTitle": "Scene 1",
+        "subtitle": "WHY DOES YOUR STOMACH MAKE STRANGE NOISES?",
+        "keywords": [
+          "STOMACH",
+          "STRANGE"
+        ],
+        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
+        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
+      },
+      {
+        "id": "scene_02",
+        "timeRange": "00:06–00:12",
+        "sceneTitle": "Scene 2",
+        "subtitle": "Your DIGESTIVE SYSTEM is always moving.",
+        "keywords": [
+          "DIGESTIVE",
+          "SYSTEM"
+        ],
+        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
+        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
+      },
+      {
+        "id": "scene_03",
+        "timeRange": "00:12–00:18",
+        "sceneTitle": "Scene 3",
+        "subtitle": "Muscles push FOOD, LIQUID, and GAS through your gut.",
+        "keywords": [
+          "Muscles",
+          "LIQUID"
+        ],
+        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
+        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
+      },
+      {
+        "id": "scene_04",
+        "timeRange": "00:18–00:23",
+        "sceneTitle": "Scene 4",
+        "subtitle": "These movements can create GROWLING SOUNDS.",
+        "keywords": [
+          "movements",
+          "create"
+        ],
+        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
+        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
+      },
+      {
+        "id": "scene_05",
+        "timeRange": "00:23–00:29",
+        "sceneTitle": "Scene 5",
+        "subtitle": "It can happen when you're HUNGRY or even after eating.",
+        "keywords": [
+          "happen",
+          "you're"
+        ],
+        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
+        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
+      },
+      {
+        "id": "scene_06",
+        "timeRange": "00:29–00:35",
+        "sceneTitle": "Scene 6",
+        "subtitle": "Your digestive system is STILL WORKING!",
+        "keywords": [
+          "digestive",
+          "system"
+        ],
+        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
+        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
+      }
+    ],
+    "fbCopy": {
+      "hookCaption": "Ever heard your stomach rumble in a totally quiet room? 🔊\nIt doesn't only happen when you're hungry—something inside your gut is always on the move.\nWhen does yours always choose the worst moment? Comment below!\nFollow Pixel Cortex for retro pixel-art science inside your body.",
+      "hashtags": [
+        "#PixelCortex",
+        "#ScienceInPixels",
+        "#DigestiveSystem",
+        "#HumanBody",
+        "#ReelsScience"
+      ],
+      "altHook": "Your stomach growling doesn't always mean you're hungry."
+    }
+  },
+  {
+    "episodeId": "ep012_onion_tears",
+    "title": "Why Do Onions Make You Cry?",
+    "status": "APPROVED",
+    "durationSec": 35,
+    "renderMode": "pure_pixel_only",
+    "voiceoverAllowed": false,
+    "audioSummary": "Retro score + DSP SFX · Zero Voiceover",
+    "outputPath": "Pixel Productions/EP012 - Why Do Onions Make You Cry/final.mp4",
+    "gdriveBackedUp": true,
+    "gdriveUrl": "https://drive.google.com/drive/folders/1v1naRjCd5oK2jwHypDaEr8vltx8AAb7Z",
+    "sourceBackupZip": "source-backup.zip",
+    "backupNotes": "Drive archived (Video + ZIP)",
+    "beats": [
+      {
+        "id": "scene_01",
+        "timeRange": "00:00–00:06",
+        "sceneTitle": "Scene 1",
+        "subtitle": "WHY DO ONIONS MAKE YOU CRY?",
+        "keywords": [
+          "ONIONS"
+        ],
+        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
+        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
+      },
+      {
+        "id": "scene_02",
+        "timeRange": "00:06–00:12",
+        "sceneTitle": "Scene 2",
+        "subtitle": "Cutting onions BREAKS their tiny cells.",
+        "keywords": [
+          "Cutting",
+          "onions"
+        ],
+        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
+        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
+      },
+      {
+        "id": "scene_03",
+        "timeRange": "00:12–00:18",
+        "sceneTitle": "Scene 3",
+        "subtitle": "Chemical reactions create an EYE IRRITANT.",
+        "keywords": [
+          "Chemical",
+          "reactions"
+        ],
+        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
+        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
+      },
+      {
+        "id": "scene_04",
+        "timeRange": "00:18–00:23",
+        "sceneTitle": "Scene 4",
+        "subtitle": "The irritant reaches your eyes and triggers SENSORY NERVES.",
+        "keywords": [
+          "irritant",
+          "reaches"
+        ],
+        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
+        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
+      },
+      {
+        "id": "scene_05",
+        "timeRange": "00:23–00:29",
+        "sceneTitle": "Scene 5",
+        "subtitle": "Your LACRIMAL GLANDS produce protective tears.",
+        "keywords": [
+          "LACRIMAL",
+          "GLANDS"
+        ],
+        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
+        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
+      },
+      {
+        "id": "scene_06",
+        "timeRange": "00:29–00:35",
+        "sceneTitle": "Scene 6",
+        "subtitle": "That's why your eyes START WATERING!",
+        "keywords": [
+          "That's",
+          "WATERING"
+        ],
+        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
+        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
+      }
+    ],
+    "fbCopy": {
+      "hookCaption": "Ever wondered why chopping one onion makes your eyes instantly water? 🧅\nIt isn't just the smell—breaking open tiny plant cells triggers a rapid hidden chemical reaction.\nWhat's your trick for cutting onions without crying? Comment below!\nFollow Pixel Cortex for retro pixel-art science inside your body.",
+      "hashtags": [
+        "#PixelCortex",
+        "#ScienceInPixels",
+        "#FoodScience",
+        "#HumanBody",
+        "#ReelsScience"
+      ],
+      "altHook": "It's not the smell of onions making you cry—this reaction is."
+    }
+  },
+  {
+    "episodeId": "ep013_standing_dizziness",
+    "title": "Why Do You Feel Dizzy When You Stand Up Too Fast?",
+    "status": "APPROVED",
+    "durationSec": 35,
+    "renderMode": "pure_pixel_only",
+    "voiceoverAllowed": false,
+    "audioSummary": "Retro score + DSP SFX · Zero Voiceover",
+    "outputPath": "Pixel Productions/EP013 - Why Do You Feel Dizzy When You Stand Up Too Fast/final.mp4",
+    "gdriveBackedUp": true,
+    "gdriveUrl": "https://drive.google.com/drive/folders/1v1naRjCd5oK2jwHypDaEr8vltx8AAb7Z",
+    "sourceBackupZip": "source-backup.zip",
+    "backupNotes": "Drive archived (Video + ZIP)",
+    "beats": [
+      {
+        "id": "scene_01",
+        "timeRange": "00:00–00:06",
+        "sceneTitle": "Scene 1",
+        "subtitle": "WHY DO YOU GET DIZZY WHEN YOU STAND UP?",
+        "keywords": [
+          "WHY"
+        ],
+        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
+        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
+      },
+      {
+        "id": "scene_02",
+        "timeRange": "00:06–00:12",
+        "sceneTitle": "Scene 2",
+        "subtitle": "Standing suddenly shifts BLOOD toward your legs.",
+        "keywords": [
+          "Standing",
+          "suddenly"
+        ],
+        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
+        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
+      },
+      {
+        "id": "scene_03",
+        "timeRange": "00:12–00:18",
+        "sceneTitle": "Scene 3",
+        "subtitle": "Your BLOOD PRESSURE may briefly DROP.",
+        "keywords": [
+          "PRESSURE",
+          "briefly"
+        ],
+        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
+        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
+      },
+      {
+        "id": "scene_04",
+        "timeRange": "00:18–00:23",
+        "sceneTitle": "Scene 4",
+        "subtitle": "Your nervous system quickly adjusts your HEART and BLOOD VESSELS.",
+        "keywords": [
+          "nervous",
+          "system"
+        ],
+        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
+        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
+      },
+      {
+        "id": "scene_05",
+        "timeRange": "00:23–00:29",
+        "sceneTitle": "Scene 5",
+        "subtitle": "Until then, you may feel LIGHTHEADED.",
+        "keywords": [
+          "LIGHTHEADED"
+        ],
+        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
+        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
+      },
+      {
+        "id": "scene_06",
+        "timeRange": "00:29–00:35",
+        "sceneTitle": "Scene 6",
+        "subtitle": "This is called ORTHOSTATIC HYPOTENSION!",
+        "keywords": [
+          "called",
+          "ORTHOSTATIC"
+        ],
+        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
+        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
+      }
+    ],
+    "fbCopy": {
+      "hookCaption": "Ever stood up too fast and felt the room spin for a second? 💫\nGravity briefly pulls blood downward while built-in pressure sensors race to rebalance your body.\nDoes this happen to you after sitting for hours? Comment below!\nFollow Pixel Cortex for retro pixel-art science inside your body.",
+      "hashtags": [
+        "#PixelCortex",
+        "#ScienceInPixels",
+        "#CirculatorySystem",
+        "#HumanBody",
+        "#ReelsScience"
+      ],
+      "altHook": "That dizzy head rush when you stand up has a real medical name."
+    }
+  },
+  {
+    "episodeId": "ep014_why_we_yawn",
+    "title": "Why Can't You Stop Yourself From Yawning?",
+    "status": "APPROVED",
+    "durationSec": 35,
+    "renderMode": "pure_pixel_only",
+    "voiceoverAllowed": false,
+    "audioSummary": "Retro score + DSP SFX · Zero Voiceover",
+    "outputPath": "Pixel Productions/EP014 - Why Can't You Stop Yourself From Yawning/final.mp4",
+    "gdriveBackedUp": true,
+    "gdriveUrl": "https://drive.google.com/drive/folders/1v1naRjCd5oK2jwHypDaEr8vltx8AAb7Z",
+    "sourceBackupZip": "source-backup.zip",
+    "backupNotes": "Drive archived (Video + ZIP)",
+    "beats": [
+      {
+        "id": "scene_01",
+        "timeRange": "00:00–00:06",
+        "sceneTitle": "Scene 1",
+        "subtitle": "WHY CAN'T YOU STOP YOURSELF FROM YAWNING?",
+        "keywords": [
+          "YOURSELF",
+          "YAWNING"
+        ],
+        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
+        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
+      },
+      {
+        "id": "scene_02",
+        "timeRange": "00:06–00:12",
+        "sceneTitle": "Scene 2",
+        "subtitle": "Yawning is an INVOLUNTARY BODY RESPONSE.",
+        "keywords": [
+          "Yawning",
+          "INVOLUNTARY"
+        ],
+        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
+        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
+      },
+      {
+        "id": "scene_03",
+        "timeRange": "00:12–00:18",
+        "sceneTitle": "Scene 3",
+        "subtitle": "Your brain coordinates your JAW and BREATHING MUSCLES.",
+        "keywords": [
+          "coordinates",
+          "BREATHING"
+        ],
+        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
+        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
+      },
+      {
+        "id": "scene_04",
+        "timeRange": "00:18–00:23",
+        "sceneTitle": "Scene 4",
+        "subtitle": "Your mouth opens as you take a DEEP BREATH.",
+        "keywords": [
+          "BREATH"
+        ],
+        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
+        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
+      },
+      {
+        "id": "scene_05",
+        "timeRange": "00:23–00:29",
+        "sceneTitle": "Scene 5",
+        "subtitle": "Even seeing someone YAWN can trigger one!",
+        "keywords": [
+          "seeing",
+          "someone"
+        ],
+        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
+        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
+      },
+      {
+        "id": "scene_06",
+        "timeRange": "00:29–00:35",
+        "sceneTitle": "Scene 6",
+        "subtitle": "Scientists are still studying WHY WE YAWN!",
+        "keywords": [
+          "Scientists",
+          "studying"
+        ],
+        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
+        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
+      }
+    ],
+    "fbCopy": {
+      "hookCaption": "Did just reading the word 'yawn' make you want to yawn? 😮‍💨\nYour brain orchestrates a surprisingly complex chain reaction across your jaw and chest—and scientists are still uncovering why.\nDid this video make you yawn? Be honest in the comments!\nFollow Pixel Cortex for retro pixel-art science inside your body.",
+      "hashtags": [
+        "#PixelCortex",
+        "#ScienceInPixels",
+        "#BrainScience",
+        "#HumanBehavior",
+        "#ReelsScience"
+      ],
+      "altHook": "Try watching this whole clip without yawning once."
+    }
+  },
+  {
+    "episodeId": "ep015_running_side_stitch",
+    "title": "Why Does Your Side Hurt When You Run?",
+    "status": "APPROVED",
+    "durationSec": 35,
+    "renderMode": "pure_pixel_only",
+    "voiceoverAllowed": false,
+    "audioSummary": "Retro score + DSP SFX · Zero Voiceover",
+    "outputPath": "Pixel Productions/EP015 - Why Does Your Side Hurt When You Run/final.mp4",
+    "gdriveBackedUp": true,
+    "gdriveUrl": "https://drive.google.com/drive/folders/1v1naRjCd5oK2jwHypDaEr8vltx8AAb7Z",
+    "sourceBackupZip": "source-backup.zip",
+    "backupNotes": "Drive archived (Video + ZIP)",
+    "beats": [
+      {
+        "id": "scene_01",
+        "timeRange": "00:00–00:06",
+        "sceneTitle": "Scene 1",
+        "subtitle": "WHY DOES YOUR SIDE HURT WHEN YOU RUN?",
+        "keywords": [
+          "WHY"
+        ],
+        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
+        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
+      },
+      {
+        "id": "scene_02",
+        "timeRange": "00:06–00:12",
+        "sceneTitle": "Scene 2",
+        "subtitle": "Suddenly, a SHARP PAIN appears near your abdomen.",
+        "keywords": [
+          "Suddenly",
+          "appears"
+        ],
+        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
+        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
+      },
+      {
+        "id": "scene_03",
+        "timeRange": "00:12–00:18",
+        "sceneTitle": "Scene 3",
+        "subtitle": "This is called EXERCISE-RELATED ABDOMINAL PAIN.",
+        "keywords": [
+          "called",
+          "EXERCISE-RELATED"
+        ],
+        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
+        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
+      },
+      {
+        "id": "scene_04",
+        "timeRange": "00:18–00:23",
+        "sceneTitle": "Scene 4",
+        "subtitle": "Repeated movement may contribute to the irritation.",
+        "keywords": [
+          "Repeated",
+          "movement"
+        ],
+        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
+        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
+      },
+      {
+        "id": "scene_05",
+        "timeRange": "00:23–00:29",
+        "sceneTitle": "Scene 5",
+        "subtitle": "Scientists are still studying its EXACT CAUSE.",
+        "keywords": [
+          "Scientists",
+          "studying"
+        ],
+        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
+        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
+      },
+      {
+        "id": "scene_06",
+        "timeRange": "00:29–00:35",
+        "sceneTitle": "Scene 6",
+        "subtitle": "It's commonly called a SIDE STITCH!",
+        "keywords": [
+          "commonly",
+          "called"
+        ],
+        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
+        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
+      }
+    ],
+    "fbCopy": {
+      "hookCaption": "Ever felt a sudden sharp pain in your side mid-run? 🏃\nScientists call it ETAP—and surprisingly, the exact reason it happens is still being actively studied.\nWhich side do you usually feel a side stitch on? Comment below!\nFollow Pixel Cortex for retro pixel-art science inside your body.",
+      "hashtags": [
+        "#PixelCortex",
+        "#ScienceInPixels",
+        "#ExerciseScience",
+        "#SideStitch",
+        "#ReelsScience"
+      ],
+      "altHook": "That sharp pain in your side when running has a scientific name."
+    }
+  },
+  {
+    "episodeId": "ep016_heart_racing_fear",
+    "title": "Why Does Your Heart Race When You're Scared?",
+    "status": "APPROVED",
+    "durationSec": 35,
+    "renderMode": "pure_pixel_only",
+    "voiceoverAllowed": false,
+    "audioSummary": "Retro score + DSP SFX · Zero Voiceover",
+    "outputPath": "Pixel Productions/EP016 - Why Does Your Heart Race When You're Scared/final.mp4",
+    "gdriveBackedUp": true,
+    "gdriveUrl": "https://drive.google.com/drive/folders/1v1naRjCd5oK2jwHypDaEr8vltx8AAb7Z",
+    "sourceBackupZip": "source-backup.zip",
+    "backupNotes": "Drive archived (Video + ZIP)",
+    "beats": [
+      {
+        "id": "scene_01",
+        "timeRange": "00:00–00:06",
+        "sceneTitle": "Scene 1",
+        "subtitle": "WHY DOES YOUR HEART RACE WHEN YOU'RE SCARED?",
+        "keywords": [
+          "YOU'RE",
+          "SCARED"
+        ],
+        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
+        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
+      },
+      {
+        "id": "scene_02",
+        "timeRange": "00:06–00:12",
+        "sceneTitle": "Scene 2",
+        "subtitle": "Your brain detects a possible THREAT.",
+        "keywords": [
+          "detects",
+          "possible"
+        ],
+        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
+        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
+      },
+      {
+        "id": "scene_03",
+        "timeRange": "00:12–00:18",
+        "sceneTitle": "Scene 3",
+        "subtitle": "Your SYMPATHETIC NERVOUS SYSTEM activates.",
+        "keywords": [
+          "SYMPATHETIC",
+          "NERVOUS"
+        ],
+        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
+        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
+      },
+      {
+        "id": "scene_04",
+        "timeRange": "00:18–00:23",
+        "sceneTitle": "Scene 4",
+        "subtitle": "Adrenaline tells your HEART to beat faster.",
+        "keywords": [
+          "Adrenaline",
+          "faster"
+        ],
+        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
+        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
+      },
+      {
+        "id": "scene_05",
+        "timeRange": "00:23–00:29",
+        "sceneTitle": "Scene 5",
+        "subtitle": "Your body prepares to FIGHT OR FLEE.",
+        "keywords": [
+          "prepares"
+        ],
+        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
+        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
+      },
+      {
+        "id": "scene_06",
+        "timeRange": "00:29–00:35",
+        "sceneTitle": "Scene 6",
+        "subtitle": "That's your body's SURVIVAL RESPONSE!",
+        "keywords": [
+          "That's",
+          "body's"
+        ],
+        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
+        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
+      }
+    ],
+    "fbCopy": {
+      "hookCaption": "Ever felt your heart suddenly pound out of nowhere when something startles you? 💓\nIn less than a second, your nerves signal tiny glands above your kidneys to supercharge your pulse.\nWhat last made your heart race? Tell us below!\nFollow Pixel Cortex for retro pixel-art science inside your body.",
+      "hashtags": [
+        "#PixelCortex",
+        "#ScienceInPixels",
+        "#HeartScience",
+        "#FightOrFlight",
+        "#ReelsScience"
+      ],
+      "altHook": "Your brain doesn't release adrenaline—here's where it actually comes from."
+    }
+  },
+  {
+    "episodeId": "ep017_automatic_blinking",
+    "title": "Why Do You Blink Without Thinking?",
+    "status": "APPROVED",
+    "durationSec": 35,
+    "renderMode": "pure_pixel_only",
+    "voiceoverAllowed": false,
+    "audioSummary": "Retro score + DSP SFX · Zero Voiceover",
+    "outputPath": "Pixel Productions/EP017 - Why Do You Blink Without Thinking/final.mp4",
+    "gdriveBackedUp": true,
+    "gdriveUrl": "https://drive.google.com/drive/folders/1v1naRjCd5oK2jwHypDaEr8vltx8AAb7Z",
+    "sourceBackupZip": "source-backup.zip",
+    "backupNotes": "Drive archived (Video + ZIP)",
+    "beats": [
+      {
+        "id": "scene_01",
+        "timeRange": "00:00–00:06",
+        "sceneTitle": "Scene 1",
+        "subtitle": "WHY DO YOU BLINK WITHOUT THINKING?",
+        "keywords": [
+          "WITHOUT",
+          "THINKING"
+        ],
+        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
+        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
+      },
+      {
+        "id": "scene_02",
+        "timeRange": "00:06–00:12",
+        "sceneTitle": "Scene 2",
+        "subtitle": "Your eyelids close AUTOMATICALLY.",
+        "keywords": [
+          "eyelids",
+          "AUTOMATICALLY"
+        ],
+        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
+        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
+      },
+      {
+        "id": "scene_03",
+        "timeRange": "00:12–00:18",
+        "sceneTitle": "Scene 3",
+        "subtitle": "Each blink spreads a protective TEAR FILM.",
+        "keywords": [
+          "spreads",
+          "protective"
+        ],
+        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
+        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
+      },
+      {
+        "id": "scene_04",
+        "timeRange": "00:18–00:23",
+        "sceneTitle": "Scene 4",
+        "subtitle": "It keeps your CORNEA moist and protected.",
+        "keywords": [
+          "CORNEA",
+          "protected"
+        ],
+        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
+        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
+      },
+      {
+        "id": "scene_05",
+        "timeRange": "00:23–00:29",
+        "sceneTitle": "Scene 5",
+        "subtitle": "Your facial muscles help CLOSE your eyelids.",
+        "keywords": [
+          "facial",
+          "muscles"
+        ],
+        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
+        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
+      },
+      {
+        "id": "scene_06",
+        "timeRange": "00:29–00:35",
+        "sceneTitle": "Scene 6",
+        "subtitle": "Blinking keeps your EYES HEALTHY!",
+        "keywords": [
+          "Blinking",
+          "HEALTHY"
+        ],
+        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
+        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
+      }
+    ],
+    "fbCopy": {
+      "hookCaption": "You just blinked without even noticing—and your eyes depend on it! 👀\nEvery quick sweep coats your cornea in a crystal-thin tear film that clears dust and keeps vision sharp.\nBet this made you notice your next blink—did it? Comment below!\nFollow Pixel Cortex for retro pixel-art science inside your body.",
+      "hashtags": [
+        "#PixelCortex",
+        "#ScienceInPixels",
+        "#VisionScience",
+        "#EyeAnatomy",
+        "#ReelsScience"
+      ],
+      "altHook": "Every time you blink, your eyelids spread a microscopic shield across your cornea."
+    }
+  },
+  {
+    "episodeId": "ep018_ears_popping",
+    "title": "Why Do Your Ears Pop on an Airplane?",
+    "status": "APPROVED",
+    "durationSec": 35,
+    "renderMode": "pure_pixel_only",
+    "voiceoverAllowed": false,
+    "audioSummary": "Retro score + DSP SFX · Zero Voiceover",
+    "outputPath": "Pixel Productions/EP018 - Why Do Your Ears Pop on an Airplane/final.mp4",
+    "gdriveBackedUp": true,
+    "gdriveUrl": "https://drive.google.com/drive/folders/1v1naRjCd5oK2jwHypDaEr8vltx8AAb7Z",
+    "sourceBackupZip": "source-backup.zip",
+    "backupNotes": "Drive archived (Video + ZIP)",
+    "beats": [
+      {
+        "id": "scene_01",
+        "timeRange": "00:00–00:06",
+        "sceneTitle": "Scene 1",
+        "subtitle": "WHY DO YOUR EARS POP ON AN AIRPLANE?",
+        "keywords": [
+          "AIRPLANE"
+        ],
+        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
+        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
+      },
+      {
+        "id": "scene_02",
+        "timeRange": "00:06–00:12",
+        "sceneTitle": "Scene 2",
+        "subtitle": "Cabin pressure changes during FLIGHT.",
+        "keywords": [
+          "pressure",
+          "changes"
+        ],
+        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
+        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
+      },
+      {
+        "id": "scene_03",
+        "timeRange": "00:12–00:18",
+        "sceneTitle": "Scene 3",
+        "subtitle": "This creates a pressure difference across your EARDRUM.",
+        "keywords": [
+          "creates",
+          "pressure"
+        ],
+        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
+        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
+      },
+      {
+        "id": "scene_04",
+        "timeRange": "00:18–00:23",
+        "sceneTitle": "Scene 4",
+        "subtitle": "Your EUSTACHIAN TUBE helps balance the pressure.",
+        "keywords": [
+          "EUSTACHIAN",
+          "balance"
+        ],
+        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
+        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
+      },
+      {
+        "id": "scene_05",
+        "timeRange": "00:23–00:29",
+        "sceneTitle": "Scene 5",
+        "subtitle": "Swallowing or yawning can help it OPEN.",
+        "keywords": [
+          "Swallowing",
+          "yawning"
+        ],
+        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
+        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
+      },
+      {
+        "id": "scene_06",
+        "timeRange": "00:29–00:35",
+        "sceneTitle": "Scene 6",
+        "subtitle": "That's the POPPING SOUND you feel!",
+        "keywords": [
+          "That's",
+          "POPPING"
+        ],
+        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
+        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
+      }
+    ],
+    "fbCopy": {
+      "hookCaption": "That sudden muffled pop in your ears during takeoff is pure physics inside your head! ✈️\nAs cabin pressure drops, a tiny normally-closed tube behind your eardrum opens just long enough to rebalance the air.\nDo you yawn or swallow to pop your ears? Comment below!\nFollow Pixel Cortex for retro pixel-art science inside your body.",
+      "hashtags": [
+        "#PixelCortex",
+        "#ScienceInPixels",
+        "#EarAnatomy",
+        "#TravelScience",
+        "#ReelsScience"
+      ],
+      "altHook": "Your eardrum isn't popping from sound—a hidden pressure tube just opened."
+    }
+  },
+  {
+    "episodeId": "ep019_cold_weather_runny_nose",
+    "title": "Why Does Your Nose Run When It's Cold?",
+    "status": "APPROVED",
+    "durationSec": 35,
+    "renderMode": "pure_pixel_only",
+    "voiceoverAllowed": false,
+    "audioSummary": "Retro score + DSP SFX · Zero Voiceover",
+    "outputPath": "Pixel Productions/EP019 - Why Does Your Nose Run When It's Cold/final.mp4",
+    "gdriveBackedUp": true,
+    "gdriveUrl": "https://drive.google.com/drive/folders/1v1naRjCd5oK2jwHypDaEr8vltx8AAb7Z",
+    "sourceBackupZip": "source-backup.zip",
+    "backupNotes": "Drive archived (Video + ZIP)",
+    "beats": [
+      {
+        "id": "scene_01",
+        "timeRange": "00:00–00:06",
+        "sceneTitle": "Scene 1",
+        "subtitle": "WHY DOES YOUR NOSE RUN WHEN IT'S COLD?",
+        "keywords": [
+          "WHY"
+        ],
+        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
+        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
+      },
+      {
+        "id": "scene_02",
+        "timeRange": "00:06–00:12",
+        "sceneTitle": "Scene 2",
+        "subtitle": "Cold air enters your NASAL CAVITY.",
+        "keywords": [
+          "enters",
+          "CAVITY"
+        ],
+        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
+        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
+      },
+      {
+        "id": "scene_03",
+        "timeRange": "00:12–00:18",
+        "sceneTitle": "Scene 3",
+        "subtitle": "Your nose works to WARM and HUMIDIFY the air.",
+        "keywords": [
+          "HUMIDIFY"
+        ],
+        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
+        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
+      },
+      {
+        "id": "scene_04",
+        "timeRange": "00:18–00:23",
+        "sceneTitle": "Scene 4",
+        "subtitle": "Cold air can stimulate mucus-producing TISSUES.",
+        "keywords": [
+          "stimulate",
+          "mucus-producing"
+        ],
+        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
+        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
+      },
+      {
+        "id": "scene_05",
+        "timeRange": "00:23–00:29",
+        "sceneTitle": "Scene 5",
+        "subtitle": "Extra watery mucus can flow OUT of your nose.",
+        "keywords": [
+          "watery"
+        ],
+        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
+        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
+      },
+      {
+        "id": "scene_06",
+        "timeRange": "00:29–00:35",
+        "sceneTitle": "Scene 6",
+        "subtitle": "That's COLD-INDUCED RHINITIS!",
+        "keywords": [
+          "That's",
+          "COLD-INDUCED"
+        ],
+        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
+        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
+      }
+    ],
+    "fbCopy": {
+      "hookCaption": "Step outside into freezing air and your nose instantly starts running—even when you aren't sick! ❄️\nInside your nasal cavity, blood vessels and glands kick into overdrive to warm and humidify icy air.\nDoes your nose run in cold weather too? Comment below!\nFollow Pixel Cortex for retro pixel-art science inside your body.",
+      "hashtags": [
+        "#PixelCortex",
+        "#ScienceInPixels",
+        "#RespiratoryScience",
+        "#ColdWeather",
+        "#ReelsScience"
+      ],
+      "altHook": "A cold-weather runny nose usually isn't a cold—it's your built-in air heater."
+    }
+  },
+  {
+    "episodeId": "ep020_joint_cracking",
+    "title": "Why Do Your Joints Make Popping Sounds?",
+    "status": "APPROVED",
+    "durationSec": 35,
+    "renderMode": "pure_pixel_only",
+    "voiceoverAllowed": false,
+    "audioSummary": "Retro score + DSP SFX · Zero Voiceover",
+    "outputPath": "Pixel Productions/EP020 - Why Do Your Joints Make Popping Sounds/final.mp4",
+    "gdriveBackedUp": true,
+    "gdriveUrl": "https://drive.google.com/drive/folders/1v1naRjCd5oK2jwHypDaEr8vltx8AAb7Z",
+    "sourceBackupZip": "source-backup.zip",
+    "backupNotes": "Drive archived (Video + ZIP)",
+    "beats": [
+      {
+        "id": "scene_01",
+        "timeRange": "00:00–00:06",
+        "sceneTitle": "Scene 1",
+        "subtitle": "WHY DO YOUR JOINTS MAKE POPPING SOUNDS?",
+        "keywords": [
+          "JOINTS",
+          "POPPING"
+        ],
+        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
+        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
+      },
+      {
+        "id": "scene_02",
+        "timeRange": "00:06–00:12",
+        "sceneTitle": "Scene 2",
+        "subtitle": "Your joints contain LUBRICATING FLUID.",
+        "keywords": [
+          "joints",
+          "contain"
+        ],
+        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
+        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
+      },
+      {
+        "id": "scene_03",
+        "timeRange": "00:12–00:18",
+        "sceneTitle": "Scene 3",
+        "subtitle": "Movement can change pressure inside the JOINT.",
+        "keywords": [
+          "Movement",
+          "change"
+        ],
+        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
+        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
+      },
+      {
+        "id": "scene_04",
+        "timeRange": "00:18–00:23",
+        "sceneTitle": "Scene 4",
+        "subtitle": "Some pops involve GAS CAVITY FORMATION.",
+        "keywords": [
+          "involve",
+          "CAVITY"
+        ],
+        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
+        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
+      },
+      {
+        "id": "scene_05",
+        "timeRange": "00:23–00:29",
+        "sceneTitle": "Scene 5",
+        "subtitle": "Other sounds come from TENDONS or LIGAMENTS.",
+        "keywords": [
+          "sounds",
+          "TENDONS"
+        ],
+        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
+        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
+      },
+      {
+        "id": "scene_06",
+        "timeRange": "00:29–00:35",
+        "sceneTitle": "Scene 6",
+        "subtitle": "Joint sounds DON'T ALWAYS mean DAMAGE!",
+        "keywords": [
+          "sounds",
+          "ALWAYS"
+        ],
+        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
+        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
+      }
+    ],
+    "fbCopy": {
+      "hookCaption": "Ever wondered what actually makes that popping sound when you move a joint? 🦴\nIt isn't bones grinding together—some pops involve tiny gas cavities in lubricating fluid, while others come from gliding tendons.\nWhich joint pops most often for you? Comment below!\nFollow Pixel Cortex for retro pixel-art science inside your body.",
+      "hashtags": [
+        "#PixelCortex",
+        "#ScienceInPixels",
+        "#JointScience",
+        "#HumanBody",
+        "#ReelsScience"
+      ],
+      "altHook": "That popping sound in your knuckles isn't your bones cracking."
+    }
+  },
+  {
+    "episodeId": "ep021_sunburn_skin",
+    "title": "Why Does Your Skin Turn Red After Sun Exposure?",
+    "status": "APPROVED",
+    "durationSec": 35,
+    "renderMode": "pure_pixel_only",
+    "voiceoverAllowed": false,
+    "audioSummary": "Retro score + DSP SFX · Zero Voiceover",
+    "outputPath": "Pixel Productions/EP021 - Why Does Your Skin Turn Red After Sun Exposure/final.mp4",
+    "gdriveBackedUp": true,
+    "gdriveUrl": "https://drive.google.com/drive/folders/1v1naRjCd5oK2jwHypDaEr8vltx8AAb7Z",
+    "sourceBackupZip": "source-backup.zip",
+    "backupNotes": "Drive archived (Video + ZIP)",
+    "beats": [
+      {
+        "id": "scene_01",
+        "timeRange": "00:00–00:06",
+        "sceneTitle": "Scene 1",
+        "subtitle": "Why does your skin turn red after sunlight?",
+        "keywords": [
+          "sunlight"
+        ],
+        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
+        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
+      },
+      {
+        "id": "scene_02",
+        "timeRange": "00:06–00:12",
+        "sceneTitle": "Scene 2",
+        "subtitle": "Ultraviolet rays can damage skin cells.",
+        "keywords": [
+          "Ultraviolet",
+          "damage"
+        ],
+        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
+        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
+      },
+      {
+        "id": "scene_03",
+        "timeRange": "00:12–00:18",
+        "sceneTitle": "Scene 3",
+        "subtitle": "Your body responds with inflammation.",
+        "keywords": [
+          "responds",
+          "inflammation"
+        ],
+        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
+        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
+      },
+      {
+        "id": "scene_04",
+        "timeRange": "00:18–00:23",
+        "sceneTitle": "Scene 4",
+        "subtitle": "More blood flows near the skin's surface.",
+        "keywords": [
+          "skin's",
+          "surface"
+        ],
+        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
+        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
+      },
+      {
+        "id": "scene_05",
+        "timeRange": "00:23–00:29",
+        "sceneTitle": "Scene 5",
+        "subtitle": "Your skin begins repairing the damage.",
+        "keywords": [
+          "begins",
+          "repairing"
+        ],
+        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
+        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
+      },
+      {
+        "id": "scene_06",
+        "timeRange": "00:29–00:35",
+        "sceneTitle": "Scene 6",
+        "subtitle": "But UV damage can still remain.",
+        "keywords": [
+          "damage",
+          "remain"
+        ],
+        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
+        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
+      }
+    ],
+    "fbCopy": {
+      "hookCaption": "Why does your skin turn red after time in the sun? ☀️\nInvisible UV rays stress your skin cells and trigger a hidden inflammatory surge beneath the surface.\nEver gotten a surprise sunburn? Comment below!\nFollow Pixel Cortex for retro pixel-art science inside your body.",
+      "hashtags": [
+        "#PixelCortex",
+        "#ScienceInPixels",
+        "#SunburnScience",
+        "#SkinBiology",
+        "#ReelsScience"
+      ],
+      "altHook": "That sunburn redness isn't heat—it's your immune system rushing blood to your skin."
+    }
+  },
+  {
+    "episodeId": "ep022_goosebumps_cold",
+    "title": "Why Do We Shiver When We're Cold?",
+    "status": "APPROVED",
+    "durationSec": 35,
+    "renderMode": "pure_pixel_only",
+    "voiceoverAllowed": false,
+    "audioSummary": "Retro score + DSP SFX · Zero Voiceover",
+    "outputPath": "Pixel Productions/EP022 - Why Do We Shiver When We're Cold/final.mp4",
+    "gdriveBackedUp": true,
+    "gdriveUrl": "https://drive.google.com/drive/folders/1v1naRjCd5oK2jwHypDaEr8vltx8AAb7Z",
+    "sourceBackupZip": "source-backup.zip",
+    "backupNotes": "Drive archived (Video + ZIP)",
+    "beats": [
+      {
+        "id": "scene_01",
+        "timeRange": "00:00–00:06",
+        "sceneTitle": "Scene 1",
+        "subtitle": "Why does your body shake when you're cold?",
+        "keywords": [
+          "you're"
+        ],
+        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
+        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
+      },
+      {
+        "id": "scene_02",
+        "timeRange": "00:06–00:12",
+        "sceneTitle": "Scene 2",
+        "subtitle": "Your body detects a drop in temperature.",
+        "keywords": [
+          "detects",
+          "temperature"
+        ],
+        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
+        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
+      },
+      {
+        "id": "scene_03",
+        "timeRange": "00:12–00:18",
+        "sceneTitle": "Scene 3",
+        "subtitle": "Your brain activates its temperature controls.",
+        "keywords": [
+          "activates",
+          "temperature"
+        ],
+        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
+        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
+      },
+      {
+        "id": "scene_04",
+        "timeRange": "00:18–00:23",
+        "sceneTitle": "Scene 4",
+        "subtitle": "Your muscles contract rapidly.",
+        "keywords": [
+          "muscles",
+          "contract"
+        ],
+        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
+        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
+      },
+      {
+        "id": "scene_05",
+        "timeRange": "00:23–00:29",
+        "sceneTitle": "Scene 5",
+        "subtitle": "These movements help generate heat.",
+        "keywords": [
+          "movements",
+          "generate"
+        ],
+        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
+        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
+      },
+      {
+        "id": "scene_06",
+        "timeRange": "00:29–00:35",
+        "sceneTitle": "Scene 6",
+        "subtitle": "It's your body's built-in heating response.",
+        "keywords": [
+          "body's",
+          "built-in"
+        ],
+        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
+        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
+      }
+    ],
+    "fbCopy": {
+      "hookCaption": "Why does your body shake the moment you feel freezing cold? ❄️\nYour brain's thermostat flips an involuntary switch that turns skeletal muscles into a heat engine.\nHow fast do you shiver in cold air? Comment below!\nFollow Pixel Cortex for retro pixel-art science inside your body.",
+      "hashtags": [
+        "#PixelCortex",
+        "#ScienceInPixels",
+        "#ShiveringScience",
+        "#HumanBody",
+        "#ReelsScience"
+      ],
+      "altHook": "Shivering is your brain turning your muscles into an instant heater."
+    }
+  },
+  {
+    "episodeId": "ep023_tongue_taste",
+    "title": "How Does Your Tongue Know What You're Eating?",
+    "status": "APPROVED",
+    "durationSec": 35,
+    "renderMode": "pure_pixel_only",
+    "voiceoverAllowed": false,
+    "audioSummary": "Retro score + DSP SFX · Zero Voiceover",
+    "outputPath": "Pixel Productions/EP023 - How Does Your Tongue Know What You're Eating/final.mp4",
+    "gdriveBackedUp": true,
+    "gdriveUrl": "https://drive.google.com/drive/folders/1v1naRjCd5oK2jwHypDaEr8vltx8AAb7Z",
+    "sourceBackupZip": "source-backup.zip",
+    "backupNotes": "Drive archived (Video + ZIP)",
+    "beats": [
+      {
+        "id": "scene_01",
+        "timeRange": "00:00–00:06",
+        "sceneTitle": "Scene 1",
+        "subtitle": "How does your tongue recognize different tastes?",
+        "keywords": [
+          "tongue",
+          "recognize"
+        ],
+        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
+        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
+      },
+      {
+        "id": "scene_02",
+        "timeRange": "00:06–00:12",
+        "sceneTitle": "Scene 2",
+        "subtitle": "Food chemicals dissolve in your saliva.",
+        "keywords": [
+          "chemicals",
+          "dissolve"
+        ],
+        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
+        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
+      },
+      {
+        "id": "scene_03",
+        "timeRange": "00:12–00:18",
+        "sceneTitle": "Scene 3",
+        "subtitle": "Taste buds contain specialized receptor cells.",
+        "keywords": [
+          "contain",
+          "specialized"
+        ],
+        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
+        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
+      },
+      {
+        "id": "scene_04",
+        "timeRange": "00:18–00:23",
+        "sceneTitle": "Scene 4",
+        "subtitle": "These cells send signals to your brain.",
+        "keywords": [
+          "signals"
+        ],
+        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
+        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
+      },
+      {
+        "id": "scene_05",
+        "timeRange": "00:23–00:29",
+        "sceneTitle": "Scene 5",
+        "subtitle": "Your brain interprets five basic tastes.",
+        "keywords": [
+          "interprets",
+          "tastes"
+        ],
+        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
+        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
+      },
+      {
+        "id": "scene_06",
+        "timeRange": "00:29–00:35",
+        "sceneTitle": "Scene 6",
+        "subtitle": "And that's how flavor begins!",
+        "keywords": [
+          "that's",
+          "flavor"
+        ],
+        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
+        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
+      }
+    ],
+    "fbCopy": {
+      "hookCaption": "How does your tongue tell sweet from sour in a single bite? 🍓\nDissolved food molecules unlock microscopic taste receptor cells that fire instant electrical signals to your brain.\nWhich of the five basic tastes is your favorite? Comment below!\nFollow Pixel Cortex for retro pixel-art science inside your body.",
+      "hashtags": [
+        "#PixelCortex",
+        "#ScienceInPixels",
+        "#TasteScience",
+        "#HumanBody",
+        "#ReelsScience"
+      ],
+      "altHook": "Your tongue isn't a taste map—microscopic receptors decode flavor together."
+    }
+  },
+  {
+    "episodeId": "ep024_sore_muscles",
+    "title": "Why Do Your Muscles Hurt After Exercise?",
+    "status": "APPROVED",
+    "durationSec": 35,
+    "renderMode": "pure_pixel_only",
+    "voiceoverAllowed": false,
+    "audioSummary": "Retro score + DSP SFX · Zero Voiceover",
+    "outputPath": "Pixel Productions/EP024 - Why Do Your Muscles Hurt After Exercise/final.mp4",
+    "gdriveBackedUp": true,
+    "gdriveUrl": "https://drive.google.com/drive/folders/1v1naRjCd5oK2jwHypDaEr8vltx8AAb7Z",
+    "sourceBackupZip": "source-backup.zip",
+    "backupNotes": "Drive archived (Video + ZIP)",
+    "beats": [
+      {
+        "id": "scene_01",
+        "timeRange": "00:00–00:06",
+        "sceneTitle": "Scene 1",
+        "subtitle": "Why do your muscles hurt after exercise?",
+        "keywords": [
+          "muscles",
+          "exercise"
+        ],
+        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
+        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
+      },
+      {
+        "id": "scene_02",
+        "timeRange": "00:06–00:12",
+        "sceneTitle": "Scene 2",
+        "subtitle": "Exercise places stress on your muscles.",
+        "keywords": [
+          "Exercise",
+          "places"
+        ],
+        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
+        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
+      },
+      {
+        "id": "scene_03",
+        "timeRange": "00:12–00:18",
+        "sceneTitle": "Scene 3",
+        "subtitle": "Some workouts create microscopic muscle damage.",
+        "keywords": [
+          "workouts",
+          "create"
+        ],
+        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
+        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
+      },
+      {
+        "id": "scene_04",
+        "timeRange": "00:18–00:23",
+        "sceneTitle": "Scene 4",
+        "subtitle": "Your body responds with inflammation.",
+        "keywords": [
+          "responds",
+          "inflammation"
+        ],
+        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
+        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
+      },
+      {
+        "id": "scene_05",
+        "timeRange": "00:23–00:29",
+        "sceneTitle": "Scene 5",
+        "subtitle": "The soreness may appear hours later.",
+        "keywords": [
+          "soreness",
+          "appear"
+        ],
+        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
+        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
+      },
+      {
+        "id": "scene_06",
+        "timeRange": "00:29–00:35",
+        "sceneTitle": "Scene 6",
+        "subtitle": "That's delayed-onset muscle soreness.",
+        "keywords": [
+          "That's",
+          "delayed-onset"
+        ],
+        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
+        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
+      }
+    ],
+    "fbCopy": {
+      "hookCaption": "Ever finish a tough workout and feel fine—until stairs hurt the next day? 🏋️\nIt isn't lactic acid; unfamiliar exercise creates tiny microscopic fiber stress and a delayed repair response.\nWhat exercise leaves you sorest the next morning? Comment below!\nFollow Pixel Cortex for retro pixel-art science inside your body.",
+      "hashtags": [
+        "#PixelCortex",
+        "#ScienceInPixels",
+        "#MuscleScience",
+        "#DOMS",
+        "#ReelsScience"
+      ],
+      "altHook": "That next-day muscle soreness isn't lactic acid—it's delayed tissue repair."
+    }
+  },
+  {
+    "episodeId": "ep025_why_we_get_sleepy",
+    "title": "Why Do You Get Sleepy at Night?",
+    "status": "APPROVED",
+    "durationSec": 35,
+    "renderMode": "pure_pixel_only",
+    "voiceoverAllowed": false,
+    "audioSummary": "Retro score + DSP SFX · Zero Voiceover",
+    "outputPath": "Pixel Productions/EP025 - Why Do You Get Sleepy at Night/final.mp4",
+    "gdriveBackedUp": true,
+    "gdriveUrl": "https://drive.google.com/drive/folders/1v1naRjCd5oK2jwHypDaEr8vltx8AAb7Z",
+    "sourceBackupZip": "source-backup.zip",
+    "backupNotes": "Drive archived (Video + ZIP)",
+    "beats": [
+      {
+        "id": "scene_01",
+        "timeRange": "00:00–00:06",
+        "sceneTitle": "Scene 1",
+        "subtitle": "Why do you get sleepy when night arrives?",
+        "keywords": [
+          "sleepy",
+          "arrives"
+        ],
+        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
+        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
+      },
+      {
+        "id": "scene_02",
+        "timeRange": "00:06–00:12",
+        "sceneTitle": "Scene 2",
+        "subtitle": "Your brain follows an internal body clock.",
+        "keywords": [
+          "follows",
+          "internal"
+        ],
+        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
+        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
+      },
+      {
+        "id": "scene_03",
+        "timeRange": "00:12–00:18",
+        "sceneTitle": "Scene 3",
+        "subtitle": "Darkness helps signal that nighttime has arrived.",
+        "keywords": [
+          "Darkness",
+          "signal"
+        ],
+        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
+        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
+      },
+      {
+        "id": "scene_04",
+        "timeRange": "00:18–00:23",
+        "sceneTitle": "Scene 4",
+        "subtitle": "Melatonin helps prepare your body for sleep.",
+        "keywords": [
+          "Melatonin",
+          "prepare"
+        ],
+        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
+        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
+      },
+      {
+        "id": "scene_05",
+        "timeRange": "00:23–00:29",
+        "sceneTitle": "Scene 5",
+        "subtitle": "Sleep pressure also builds while you're awake.",
+        "keywords": [
+          "pressure",
+          "builds"
+        ],
+        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
+        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
+      },
+      {
+        "id": "scene_06",
+        "timeRange": "00:29–00:35",
+        "sceneTitle": "Scene 6",
+        "subtitle": "Together, they help regulate your sleep.",
+        "keywords": [
+          "Together",
+          "regulate"
+        ],
+        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
+        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
+      }
+    ],
+    "fbCopy": {
+      "hookCaption": "Why do your eyelids suddenly feel heavy as soon as night arrives? 🌙\nYour brain's hidden body clock, rising melatonin in darkness, and daytime sleep pressure team up together.\nAre you an early bird or a night owl? Comment below!\nFollow Pixel Cortex for retro pixel-art science inside your body.",
+      "hashtags": [
+        "#PixelCortex",
+        "#ScienceInPixels",
+        "#SleepScience",
+        "#CircadianRhythm",
+        "#ReelsScience"
+      ],
+      "altHook": "Melatonin isn't a sleep switch—two hidden body systems guide your sleep."
+    }
   }
 ];
 

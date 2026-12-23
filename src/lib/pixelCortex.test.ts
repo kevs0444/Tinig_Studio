@@ -8,11 +8,11 @@ import {
 } from "../data/pixelCortexData";
 
 describe("Pixel Cortex brand & data invariants", () => {
-  it("enforces zero voiceover, pure_pixel_only, 5 hashtags, and Drive backups on all 7 approved episodes", () => {
+  it("enforces zero voiceover, pure_pixel_only, 5 hashtags, and Drive backups on all 25 approved episodes", () => {
     assert.equal(PIXEL_CORTEX_BRAND.name, "Pixel Cortex");
     assert.equal(PIXEL_CORTEX_BRAND.voiceoverAllowed, false);
     assert.match(PIXEL_CORTEX_DRIVE_ROOT_URL, /^https:\/\/drive\.google\.com\/drive\/folders\//);
-    assert.equal(PIXEL_CORTEX_EPISODES.length, 7);
+    assert.equal(PIXEL_CORTEX_EPISODES.length, 25);
 
     for (const ep of PIXEL_CORTEX_EPISODES) {
       assert.equal(ep.voiceoverAllowed, false);
@@ -68,6 +68,13 @@ describe("Pixel Cortex brand & data invariants", () => {
       "ep005_eyelid_twitch",
       "ep006_why_do_we_get_hiccups",
       "ep007_pins_and_needles",
+      "ep008_seeing_stars",
+      "ep009_muscle_cramps",
+      "ep010_sneeze_reflex",
+      "ep011_stomach_growling",
+      "ep015_running_side_stitch",
+      "ep020_joint_cracking",
+      "ep025_why_we_get_sleepy",
     ]) {
       assert.ok(PIXEL_CORTEX_EPISODES.some((e) => e.episodeId === requiredId), `Missing ${requiredId}`);
     }
