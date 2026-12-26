@@ -2516,6 +2516,440 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
       ],
       "altHook": "Melatonin isn't a sleep switch—two hidden body systems guide your sleep."
     }
+  },
+  {
+    "episodeId": "ep026_pushup_biomechanics",
+    "title": "What Happens Inside Your Body During a Push-Up?",
+    "status": "PENDING_REVIEW",
+    "durationSec": 22,
+    "renderMode": "pure_pixel_only",
+    "voiceoverAllowed": false,
+    "audioSummary": "Retro score + DSP SFX · Zero Voiceover",
+    "outputPath": "Pixel Productions/EP026 - What Happens Inside Your Body During a Push-Up/final.mp4",
+    "gdriveBackedUp": true,
+    "gdriveUrl": "https://drive.google.com/drive/folders/1v1naRjCd5oK2jwHypDaEr8vltx8AAb7Z",
+    "sourceBackupZip": "source-backup.zip",
+    "backupNotes": "Drive backup verified",
+    "beats": [
+      {
+        "id": "scene_01",
+        "timeRange": "00:00–00:04",
+        "sceneTitle": "Scene 1",
+        "subtitle": "Every push-up locks your entire body into a living lever.",
+        "keywords": [
+          "push-up",
+          "entire"
+        ],
+        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
+        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
+      },
+      {
+        "id": "scene_02",
+        "timeRange": "00:04–00:09",
+        "sceneTitle": "Scene 2",
+        "subtitle": "Planted hands, straight spine, and braced core align the load.",
+        "keywords": [
+          "Planted",
+          "straight"
+        ],
+        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
+        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
+      },
+      {
+        "id": "scene_03",
+        "timeRange": "00:09–00:13",
+        "sceneTitle": "Scene 3",
+        "subtitle": "Pectorals, deltoids, and triceps ignite as you lower down.",
+        "keywords": [
+          "Pectorals",
+          "deltoids"
+        ],
+        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
+        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
+      },
+      {
+        "id": "scene_04",
+        "timeRange": "00:13–00:18",
+        "sceneTitle": "Scene 4",
+        "subtitle": "Inside each fiber, sarcomeres shorten to drive explosive lift.",
+        "keywords": [
+          "Inside",
+          "sarcomeres"
+        ],
+        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
+        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
+      },
+      {
+        "id": "scene_05",
+        "timeRange": "00:18–00:22",
+        "sceneTitle": "Scene 5",
+        "subtitle": "One fluid rep trains chest, arms, and core together.",
+        "keywords": [
+          "trains",
+          "together"
+        ],
+        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
+        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
+      }
+    ],
+    "fbCopy": {
+      "hookCaption": "One push-up turns your entire body into a living machine. 💪\nDeep beneath your skin, hidden muscle groups and microscopic fibers fire in sequence.\nHow many clean push-ups can you do? Comment below!\nFollow Pixel Cortex for retro pixel-art science inside your body.",
+      "hashtags": [
+        "#PixelCortex",
+        "#ScienceInPixels",
+        "#PushUpScience",
+        "#MuscleAnatomy",
+        "#ReelsScience"
+      ],
+      "altHook": "What really happens inside your muscles during a single push-up?"
+    }
+  },
+  {
+    "episodeId": "ep027_how_heart_pumps_blood",
+    "title": "How Does Your Heart Pump Blood?",
+    "status": "PENDING_REVIEW",
+    "durationSec": 22,
+    "renderMode": "pure_pixel_only",
+    "voiceoverAllowed": false,
+    "audioSummary": "Retro score + DSP SFX · Zero Voiceover",
+    "outputPath": "Pixel Productions/EP027 - How Does Your Heart Pump Blood/final.mp4",
+    "gdriveBackedUp": true,
+    "gdriveUrl": "https://drive.google.com/drive/folders/1v1naRjCd5oK2jwHypDaEr8vltx8AAb7Z",
+    "sourceBackupZip": "source-backup.zip",
+    "backupNotes": "Drive backup verified",
+    "beats": [
+      {
+        "id": "scene_01",
+        "timeRange": "00:00–00:04",
+        "sceneTitle": "Scene 1",
+        "subtitle": "Your heart beats 100,000 times a day without resting.",
+        "keywords": [
+          "100000",
+          "without"
+        ],
+        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
+        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
+      },
+      {
+        "id": "scene_02",
+        "timeRange": "00:04–00:09",
+        "sceneTitle": "Scene 2",
+        "subtitle": "Vena cava, pulmonary trunk, and aorta move blood nonstop.",
+        "keywords": [
+          "pulmonary",
+          "nonstop"
+        ],
+        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
+        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
+      },
+      {
+        "id": "scene_03",
+        "timeRange": "00:09–00:13",
+        "sceneTitle": "Scene 3",
+        "subtitle": "Right side pumps to lungs; left side powers the whole body.",
+        "keywords": [
+          "powers"
+        ],
+        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
+        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
+      },
+      {
+        "id": "scene_04",
+        "timeRange": "00:13–00:18",
+        "sceneTitle": "Scene 4",
+        "subtitle": "Fibrous valves snap shut each beat to prevent backflow.",
+        "keywords": [
+          "Fibrous",
+          "valves"
+        ],
+        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
+        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
+      },
+      {
+        "id": "scene_05",
+        "timeRange": "00:18–00:22",
+        "sceneTitle": "Scene 5",
+        "subtitle": "Two pumps, one rhythm, fueling every living cell.",
+        "keywords": [
+          "rhythm",
+          "fueling"
+        ],
+        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
+        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
+      }
+    ],
+    "fbCopy": {
+      "hookCaption": "Your heart beats 100,000 times a day without ever resting. ❤️\nInside four synchronized chambers, tiny one-way valves keep blood moving in one direction.\nCan you feel your pulse right now? Comment below!\nFollow Pixel Cortex for retro pixel-art science inside your body.",
+      "hashtags": [
+        "#PixelCortex",
+        "#ScienceInPixels",
+        "#HeartAnatomy",
+        "#HumanBody",
+        "#ReelsScience"
+      ],
+      "altHook": "How does one fist-sized muscle power your entire body?"
+    }
+  },
+  {
+    "episodeId": "ep028_skin_injury_immune_response",
+    "title": "What Happens When Your Skin Gets Injured?",
+    "status": "PENDING_REVIEW",
+    "durationSec": 22,
+    "renderMode": "pure_pixel_only",
+    "voiceoverAllowed": false,
+    "audioSummary": "Retro score + DSP SFX · Zero Voiceover",
+    "outputPath": "Pixel Productions/EP028 - What Happens When Your Skin Gets Injured/final.mp4",
+    "gdriveBackedUp": true,
+    "gdriveUrl": "https://drive.google.com/drive/folders/1v1naRjCd5oK2jwHypDaEr8vltx8AAb7Z",
+    "sourceBackupZip": "source-backup.zip",
+    "backupNotes": "Drive backup verified",
+    "beats": [
+      {
+        "id": "scene_01",
+        "timeRange": "00:00–00:04",
+        "sceneTitle": "Scene 1",
+        "subtitle": "A tiny skin scrape triggers an instant defense cascade.",
+        "keywords": [
+          "scrape",
+          "triggers"
+        ],
+        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
+        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
+      },
+      {
+        "id": "scene_02",
+        "timeRange": "00:04–00:09",
+        "sceneTitle": "Scene 2",
+        "subtitle": "Beneath the epidermis, dermal capillaries rupture wide open.",
+        "keywords": [
+          "Beneath",
+          "epidermis"
+        ],
+        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
+        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
+      },
+      {
+        "id": "scene_03",
+        "timeRange": "00:09–00:13",
+        "sceneTitle": "Scene 3",
+        "subtitle": "Platelets and fibrin strands weave a rapid protective seal.",
+        "keywords": [
+          "Platelets",
+          "fibrin"
+        ],
+        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
+        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
+      },
+      {
+        "id": "scene_04",
+        "timeRange": "00:13–00:18",
+        "sceneTitle": "Scene 4",
+        "subtitle": "Macrophages and antibodies hunt down invading bacteria.",
+        "keywords": [
+          "Macrophages",
+          "antibodies"
+        ],
+        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
+        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
+      },
+      {
+        "id": "scene_05",
+        "timeRange": "00:18–00:22",
+        "sceneTitle": "Scene 5",
+        "subtitle": "Beneath the scab, fresh skin cells rebuild the barrier.",
+        "keywords": [
+          "Beneath",
+          "rebuild"
+        ],
+        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
+        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
+      }
+    ],
+    "fbCopy": {
+      "hookCaption": "One tiny skin scrape sparks an instant microscopic rescue mission. 🩹\nBefore you notice, hidden responders seal ruptured vessels while cellular hunters defend you.\nEver wondered how fast skin heals itself? Comment below!\nFollow Pixel Cortex for retro pixel-art science inside your body.",
+      "hashtags": [
+        "#PixelCortex",
+        "#ScienceInPixels",
+        "#ImmuneSystem",
+        "#SkinHealing",
+        "#ReelsScience"
+      ],
+      "altHook": "What wakes up beneath your skin seconds after injury?"
+    }
+  },
+  {
+    "episodeId": "ep029_how_brain_sends_signals",
+    "title": "How Does Your Brain Send Signals?",
+    "status": "PENDING_REVIEW",
+    "durationSec": 22,
+    "renderMode": "pure_pixel_only",
+    "voiceoverAllowed": false,
+    "audioSummary": "Retro score + DSP SFX · Zero Voiceover",
+    "outputPath": "Pixel Productions/EP029 - How Does Your Brain Send Signals/final.mp4",
+    "gdriveBackedUp": true,
+    "gdriveUrl": "https://drive.google.com/drive/folders/1v1naRjCd5oK2jwHypDaEr8vltx8AAb7Z",
+    "sourceBackupZip": "source-backup.zip",
+    "backupNotes": "Drive backup verified",
+    "beats": [
+      {
+        "id": "scene_01",
+        "timeRange": "00:00–00:04",
+        "sceneTitle": "Scene 1",
+        "subtitle": "Every thought begins as a rapid electrochemical wave.",
+        "keywords": [
+          "thought",
+          "begins"
+        ],
+        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
+        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
+      },
+      {
+        "id": "scene_02",
+        "timeRange": "00:04–00:09",
+        "sceneTitle": "Scene 2",
+        "subtitle": "Folded gyri pack 86 billion neurons into one dense network.",
+        "keywords": [
+          "Folded",
+          "billion"
+        ],
+        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
+        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
+      },
+      {
+        "id": "scene_03",
+        "timeRange": "00:09–00:13",
+        "sceneTitle": "Scene 3",
+        "subtitle": "Signals leap from node to node along insulated myelin.",
+        "keywords": [
+          "Signals",
+          "insulated"
+        ],
+        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
+        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
+      },
+      {
+        "id": "scene_04",
+        "timeRange": "00:13–00:18",
+        "sceneTitle": "Scene 4",
+        "subtitle": "Vesicles release neurotransmitters across the tiny cleft.",
+        "keywords": [
+          "Vesicles",
+          "release"
+        ],
+        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
+        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
+      },
+      {
+        "id": "scene_05",
+        "timeRange": "00:18–00:22",
+        "sceneTitle": "Scene 5",
+        "subtitle": "Trillions of synapses link chemistry into human thought.",
+        "keywords": [
+          "Trillions",
+          "synapses"
+        ],
+        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
+        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
+      }
+    ],
+    "fbCopy": {
+      "hookCaption": "How does a single thought race through your brain? 🧠\nBillions of insulated neurons pass rapid electrochemical waves across microscopic chemical gaps nonstop.\nWhat brain mystery fascinates you the most? Comment below!\nFollow Pixel Cortex for retro pixel-art science inside your body.",
+      "hashtags": [
+        "#PixelCortex",
+        "#ScienceInPixels",
+        "#BrainScience",
+        "#Neuroscience",
+        "#ReelsScience"
+      ],
+      "altHook": "Not lightning—here is how brain signals really travel."
+    }
+  },
+  {
+    "episodeId": "ep030_how_lungs_breathe",
+    "title": "What Happens Inside Your Lungs When You Breathe?",
+    "status": "PENDING_REVIEW",
+    "durationSec": 22,
+    "renderMode": "pure_pixel_only",
+    "voiceoverAllowed": false,
+    "audioSummary": "Retro score + DSP SFX · Zero Voiceover",
+    "outputPath": "Pixel Productions/EP030 - What Happens Inside Your Lungs When You Breathe/final.mp4",
+    "gdriveBackedUp": true,
+    "gdriveUrl": "https://drive.google.com/drive/folders/1v1naRjCd5oK2jwHypDaEr8vltx8AAb7Z",
+    "sourceBackupZip": "source-backup.zip",
+    "backupNotes": "Drive backup verified",
+    "beats": [
+      {
+        "id": "scene_01",
+        "timeRange": "00:00–00:04",
+        "sceneTitle": "Scene 1",
+        "subtitle": "Every quiet breath pulls fresh oxygen deep into your chest.",
+        "keywords": [
+          "breath",
+          "oxygen"
+        ],
+        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
+        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
+      },
+      {
+        "id": "scene_02",
+        "timeRange": "00:04–00:09",
+        "sceneTitle": "Scene 2",
+        "subtitle": "Your diaphragm flattens down so spongy lungs can expand.",
+        "keywords": [
+          "diaphragm",
+          "flattens"
+        ],
+        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
+        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
+      },
+      {
+        "id": "scene_03",
+        "timeRange": "00:09–00:13",
+        "sceneTitle": "Scene 3",
+        "subtitle": "Air divides from trachea to bronchi to tiny bronchioles.",
+        "keywords": [
+          "divides",
+          "trachea"
+        ],
+        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
+        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
+      },
+      {
+        "id": "scene_04",
+        "timeRange": "00:13–00:18",
+        "sceneTitle": "Scene 4",
+        "subtitle": "O2 enters blood cells while CO2 leaves with every breath.",
+        "keywords": [
+          "enters",
+          "leaves"
+        ],
+        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
+        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
+      },
+      {
+        "id": "scene_05",
+        "timeRange": "00:18–00:22",
+        "sceneTitle": "Scene 5",
+        "subtitle": "Millions of alveoli keep your blood bright and alive.",
+        "keywords": [
+          "Millions",
+          "alveoli"
+        ],
+        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
+        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
+      }
+    ],
+    "fbCopy": {
+      "hookCaption": "Every quiet breath sends air deep through a hidden tree. 🫁\nDown at microscopic air sacs, fresh oxygen swaps places with waste gas seamlessly.\nTake a slow deep breath—feeling calmer? Comment below!\nFollow Pixel Cortex for retro pixel-art science inside your body.",
+      "hashtags": [
+        "#PixelCortex",
+        "#ScienceInPixels",
+        "#LungAnatomy",
+        "#RespiratorySystem",
+        "#ReelsScience"
+      ],
+      "altHook": "What happens inside your lungs with every single breath?"
+    }
   }
 ];
 

@@ -25,6 +25,7 @@ const SS_NAV_ITEMS: { id: ActiveTab; label: string }[] = [
   { id: "takes", label: "Takes" },
   { id: "srt", label: "SRT Export" },
   { id: "topics", label: "Topics" },
+  { id: "insights", label: "Insights" },
   { id: "admin", label: "Admin" },
 ];
 
@@ -33,6 +34,7 @@ const PC_NAV_ITEMS: { id: PixelCortexTab; label: string }[] = [
   { id: "pc_storyboards", label: "Subtitles" },
   { id: "pc_assets", label: "Anatomy Assets" },
   { id: "pc_fb_copy", label: "FB Reels Copy" },
+  { id: "pc_insights", label: "Insights" },
 ];
 
 export function TopBar({

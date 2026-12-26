@@ -1,8 +1,13 @@
 import type { PaceOption } from "./data/scriptData";
 
 export type StudioBrand = "system_shapers" | "pixel_cortex";
-export type PixelCortexTab = "pc_episodes" | "pc_storyboards" | "pc_assets" | "pc_fb_copy";
-export type ActiveTab = "studio" | "beats" | "takes" | "srt" | "topics" | "admin";
+export type PixelCortexTab =
+  | "pc_episodes"
+  | "pc_storyboards"
+  | "pc_assets"
+  | "pc_fb_copy"
+  | "pc_insights";
+export type ActiveTab = "studio" | "beats" | "takes" | "srt" | "topics" | "insights" | "admin";
 export type EditorMode = "beats" | "full";
 export type AudioExportFormat = "mp3" | "wav";
 export type TtsProvider = "gemini" | "elevenlabs";
@@ -113,4 +118,29 @@ export interface TtsApiResponse {
   pronunciationCoachGuidance?: string;
   fallbackNotice?: string;
   error?: string;
+}
+
+export type InsightRangePreset = "7d" | "14d" | "30d" | "all";
+export type InsightChartMode = "area" | "bar";
+
+export interface PageInsightRow {
+  id: string;
+  date: string;
+  metric: string;
+  value: number;
+  sourceFile: string;
+  driveFileUrl?: string;
+  uploadedAtMs: number;
+  updatedAtMs: number;
+}
+
+export interface ParsedMetaCsvResult {
+  metric: string;
+  rows: PageInsightRow[];
+  cleanCsvUtf8: string;
+  dateStart: string;
+  dateEnd: string;
+  totalValue: number;
+  peakRow: PageInsightRow | null;
+  warnings: string[];
 }

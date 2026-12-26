@@ -58,6 +58,7 @@ import { SrtExportView } from "@/components/SrtExportView";
 import { TopicsTableView } from "@/components/TopicsTableView";
 import { AdminGptTrackerView } from "@/components/AdminGptTrackerView";
 import { PixelCortexWorkspace } from "@/components/PixelCortexWorkspace";
+import { PageInsightsView } from "@/components/PageInsightsView";
 
 const ACTIVE_BRAND_STORAGE_KEY = "tinig_studio_active_brand_v1";
 const STORAGE_KEY = "tinig_studio_state_v4";
@@ -1118,7 +1119,18 @@ export function TinigStudioClient({ showLockButton }: TinigStudioClientProps) {
         )}
 
         {activeBrand === "pixel_cortex" && (
-          <PixelCortexWorkspace activeTab={pixelCortexTab} onSelectTab={setPixelCortexTab} />
+          <PixelCortexWorkspace
+            activeTab={pixelCortexTab}
+            onSelectTab={setPixelCortexTab}
+            onSwitchBrand={(targetBrand) => {
+              handleSelectBrand(targetBrand);
+              if (targetBrand === "system_shapers") {
+                setActiveTab("insights");
+              } else {
+                setPixelCortexTab("pc_insights");
+              }
+            }}
+          />
         )}
 
         {activeBrand === "system_shapers" && activeTab === "studio" && (
@@ -1307,6 +1319,20 @@ export function TinigStudioClient({ showLockButton }: TinigStudioClientProps) {
             onOpenInStudio={(title) => {
               setProjectTitle(title);
               setActiveTab("studio");
+            }}
+          />
+        )}
+
+        {activeBrand === "system_shapers" && activeTab === "insights" && (
+          <PageInsightsView
+            brand="system_shapers"
+            onSwitchBrand={(targetBrand) => {
+              handleSelectBrand(targetBrand);
+              if (targetBrand === "pixel_cortex") {
+                setPixelCortexTab("pc_insights");
+              } else {
+                setActiveTab("insights");
+              }
             }}
           />
         )}

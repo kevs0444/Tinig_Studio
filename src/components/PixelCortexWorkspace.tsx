@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { Check, Cloud, Copy, ExternalLink, Layers, Plus, Search, ShieldCheck, Sparkles, Subtitles, X } from "lucide-react";
+import { PageInsightsView } from "@/components/PageInsightsView";
 import {
   PIXEL_CORTEX_ASSETS,
   PIXEL_CORTEX_BRAND,
@@ -11,7 +12,7 @@ import {
   type PixelCortexEpisode,
   type PixelCortexEpisodeStatus,
 } from "@/data/pixelCortexData";
-import type { PixelCortexTab } from "@/types";
+import type { PixelCortexTab, StudioBrand } from "@/types";
 
 const PC_EPISODES_STORAGE_KEY = "tinig_studio_pixel_cortex_episodes_v1";
 
@@ -122,9 +123,14 @@ function getStatusLabel(status: PixelCortexEpisodeStatus): string {
 interface PixelCortexWorkspaceProps {
   activeTab: PixelCortexTab;
   onSelectTab: (tab: PixelCortexTab) => void;
+  onSwitchBrand?: (brand: StudioBrand) => void;
 }
 
-export function PixelCortexWorkspace({ activeTab, onSelectTab }: PixelCortexWorkspaceProps) {
+export function PixelCortexWorkspace({
+  activeTab,
+  onSelectTab,
+  onSwitchBrand,
+}: PixelCortexWorkspaceProps) {
   const [episodes, setEpisodes] = useState<PixelCortexEpisode[]>(() =>
     PIXEL_CORTEX_EPISODES.map((e) => ({ ...e }))
   );
@@ -756,6 +762,10 @@ export function PixelCortexWorkspace({ activeTab, onSelectTab }: PixelCortexWork
             );
           })}
         </div>
+      )}
+
+      {activeTab === "pc_insights" && (
+        <PageInsightsView brand="pixel_cortex" onSwitchBrand={onSwitchBrand} />
       )}
     </div>
   );
