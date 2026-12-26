@@ -72,21 +72,27 @@ export const SEEDED_TOPICS: StudioTopicItem[] = [
     "durationLabel": "60s",
     "voiceFile": "bakit-bawal-sumipol-sa-gabi-fil-ph-pinoy-deep.mp3",
     "status": "rendered",
-    "gdriveBackedUp": false,
-    "gdriveUrl": "",
+    "gdriveBackedUp": true,
+    "gdriveUrl": "https://drive.google.com/drive/folders/1Ii3VZpMICdR4g6BuQdGikD9-y93rtLTo",
     "fbStatus": "PENDING_HUMAN_APPROVAL",
     "fbVideoId": "",
     "fbScheduledAtMs": 0,
     "fbScheduledLabel": "",
-    "fbCaption": "",
+    "fbCaption": "Bakit bawal daw sumipol sa gitna ng gabi?\nBaka raw may sumagot sa dilim—pero may nakakagulat na paliwanag sa likod nito. 🌙\nIkaw, susubukan mo bang sumipol sa gabi? I-comment sa ibaba!\nFollow System Shapers para sa alamat, kasaysayan, at kaalamang Pinoy! 🇵🇭",
     "fbDescription": "",
-    "fbHashtags": [],
+    "fbHashtags": [
+      "#SystemShapers",
+      "#explorelearninnovate",
+      "#KulturaNgPilipinas",
+      "#Kaalaman",
+      "#ReelsPH"
+    ],
     "qaOverall": null,
     "qaHook": null,
-    "notes": "Pending Drive backup",
+    "notes": "Drive backup verified",
     "isSeeded": true,
     "createdAtMs": 1798296960000,
-    "updatedAtMs": 1798296960000
+    "updatedAtMs": 1798300075000
   },
   {
     "id": "ep047-bakit-hindi-dapat-nakaharap-sa-pinto-ang-salamin",
