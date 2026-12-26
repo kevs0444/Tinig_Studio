@@ -107,7 +107,7 @@ export const SEEDED_TOPICS: StudioTopicItem[] = [
     "fbVideoId": "",
     "fbScheduledAtMs": 0,
     "fbScheduledLabel": "",
-    "fbCaption": "Bakit nga ba bawal itapat ang salamin sa pintuan ng bahay?\nNatutulak daw palabas ang swerte at nakakagulat pa sa gabi, pero totoo nga ba ito? 🪞\nMay salamin ba sa tapat ng pinto niyo? I-comment sa ibaba!\nFollow System Shapers para sa alamat, kasaysayan, at kaalamang Pinoy! 🇵🇭",
+    "fbCaption": "Alam mo ba ang totoong kwento sa likod ng Bakit Hindi Dapat Nakaharap sa Pinto ang Salamin??\nMay kakaibang detalye rito na hindi alam ng karamihan — panoorin hanggang dulo!\nIkaw, anong masasabi mo rito? I-comment sa ibaba!\nFollow System Shapers para sa alamat, kasaysayan, at kaalamang Pinoy! 🇵🇭",
     "fbDescription": "",
     "fbHashtags": [
       "#SystemShapers",
@@ -116,12 +116,12 @@ export const SEEDED_TOPICS: StudioTopicItem[] = [
       "#Kaalaman",
       "#fyp"
     ],
-    "qaOverall": 5.6,
-    "qaHook": 5.8,
+    "qaOverall": null,
+    "qaHook": null,
     "notes": "Pending Drive backup",
     "isSeeded": true,
     "createdAtMs": 1798296480000,
-    "updatedAtMs": 1798299448000
+    "updatedAtMs": 1798300421000
   },
   {
     "id": "ep046-bakit-parang-mas-mabilis-ang-oras-habang-tumatanda-tayo",
@@ -130,21 +130,27 @@ export const SEEDED_TOPICS: StudioTopicItem[] = [
     "durationLabel": "74s",
     "voiceFile": "noong-bata-ka-parang-ang-tagal-dumating-ng-pasko-fil-ph-pinoy-deep.mp3",
     "status": "rendered",
-    "gdriveBackedUp": false,
-    "gdriveUrl": "",
+    "gdriveBackedUp": true,
+    "gdriveUrl": "https://drive.google.com/drive/folders/1Ii3VZpMICdR4g6BuQdGikD9-y93rtLTo",
     "fbStatus": "PENDING_HUMAN_APPROVAL",
     "fbVideoId": "",
     "fbScheduledAtMs": 0,
     "fbScheduledLabel": "",
-    "fbCaption": "",
+    "fbCaption": "Bakit parang mas mabilis ang oras habang tumatanda tayo?\nNoong bata ka, ang tagal ng Pasko—ngayon, iglap lang ang taon. May sikolohikal na dahilan ito! ⏳\nIkaw, ramdam mo rin ba ito? I-comment sa ibaba!\nFollow System Shapers para sa alamat, kasaysayan, at kaalamang Pinoy! 🇵🇭",
     "fbDescription": "",
-    "fbHashtags": [],
+    "fbHashtags": [
+      "#SystemShapers",
+      "#explorelearninnovate",
+      "#KulturaNgPilipinas",
+      "#Kaalaman",
+      "#ReelsPH"
+    ],
     "qaOverall": null,
     "qaHook": null,
-    "notes": "Pending Drive backup",
+    "notes": "Drive backup verified",
     "isSeeded": true,
     "createdAtMs": 1798295565000,
-    "updatedAtMs": 1798295565000
+    "updatedAtMs": 1798300476000
   },
   {
     "id": "ep045-ang-nanay-na-laging-nagsasabing-busog-na-siya",
