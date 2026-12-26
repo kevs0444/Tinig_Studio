@@ -101,13 +101,13 @@ export const SEEDED_TOPICS: StudioTopicItem[] = [
     "durationLabel": "54s",
     "voiceFile": "alam-mo-ba-na-may-mga-taong-ayaw-maglagay-ng-sal-fil-ph-pinoy-deep.mp3",
     "status": "rendered",
-    "gdriveBackedUp": false,
-    "gdriveUrl": "",
+    "gdriveBackedUp": true,
+    "gdriveUrl": "https://drive.google.com/drive/folders/1Ii3VZpMICdR4g6BuQdGikD9-y93rtLTo",
     "fbStatus": "PENDING_HUMAN_APPROVAL",
     "fbVideoId": "",
     "fbScheduledAtMs": 0,
     "fbScheduledLabel": "",
-    "fbCaption": "Alam mo ba ang totoong kwento sa likod ng Bakit Hindi Dapat Nakaharap sa Pinto ang Salamin??\nMay kakaibang detalye rito na hindi alam ng karamihan — panoorin hanggang dulo!\nIkaw, anong masasabi mo rito? I-comment sa ibaba!\nFollow System Shapers para sa alamat, kasaysayan, at kaalamang Pinoy! 🇵🇭",
+    "fbCaption": "Bakit nga ba bawal itapat ang salamin sa pintuan ng bahay?\nNatutulak daw palabas ang swerte at nakakagulat pa sa gabi, pero totoo nga ba ito? 🪞\nMay salamin ba sa tapat ng pinto niyo? I-comment sa ibaba!\nFollow System Shapers para sa alamat, kasaysayan, at kaalamang Pinoy! 🇵🇭",
     "fbDescription": "",
     "fbHashtags": [
       "#SystemShapers",
@@ -118,10 +118,10 @@ export const SEEDED_TOPICS: StudioTopicItem[] = [
     ],
     "qaOverall": null,
     "qaHook": null,
-    "notes": "Pending Drive backup",
+    "notes": "Drive backup verified",
     "isSeeded": true,
     "createdAtMs": 1798296480000,
-    "updatedAtMs": 1798300421000
+    "updatedAtMs": 1798300500000
   },
   {
     "id": "ep046-bakit-parang-mas-mabilis-ang-oras-habang-tumatanda-tayo",
