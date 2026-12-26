@@ -120,8 +120,23 @@ export interface TtsApiResponse {
   error?: string;
 }
 
-export type InsightRangePreset = "7d" | "14d" | "30d" | "all";
+export type InsightRangePreset =
+  | "7d"
+  | "14d"
+  | "30d"
+  | "90d"
+  | "this_month"
+  | "last_month"
+  | "ytd"
+  | "all"
+  | "custom";
+export type InsightGranularity = "daily" | "weekly" | "monthly";
 export type InsightChartMode = "area" | "bar";
+
+export interface InsightCustomDateRange {
+  startDate: string;
+  endDate: string;
+}
 
 export interface PageInsightRow {
   id: string;
@@ -132,6 +147,20 @@ export interface PageInsightRow {
   driveFileUrl?: string;
   uploadedAtMs: number;
   updatedAtMs: number;
+}
+
+export interface AggregatedInsightPoint {
+  id: string;
+  periodKey: string;
+  label: string;
+  fullLabel: string;
+  dateStart: string;
+  dateEnd: string;
+  metric: string;
+  value: number;
+  dayCount: number;
+  sourceFile: string;
+  driveFileUrl?: string;
 }
 
 export interface ParsedMetaCsvResult {

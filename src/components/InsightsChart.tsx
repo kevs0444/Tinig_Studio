@@ -1,16 +1,19 @@
 "use client";
 
 import { useId, useMemo, useState } from "react";
-import {
-  formatCompactNumber,
-  formatShortDateLabel,
-} from "@/lib/metaInsightsCsv";
-import type { InsightChartMode, PageInsightRow, StudioBrand } from "@/types";
+import { formatCompactNumber } from "@/lib/metaInsightsCsv";
+import type {
+  AggregatedInsightPoint,
+  InsightChartMode,
+  InsightGranularity,
+  StudioBrand,
+} from "@/types";
 
 interface InsightsChartProps {
   brand: StudioBrand;
   metric: string;
-  rows: PageInsightRow[];
+  points: AggregatedInsightPoint[];
+  granularity: InsightGranularity;
   mode: InsightChartMode;
 }
 
@@ -30,51 +33,61 @@ function computeNiceMax(maxVal: number): number {
   return Math.ceil(normalized / 2) * 2 * magnitude;
 }
 
-export function InsightsChart({ brand, metric, rows, mode }: InsightsChartProps) {
+export function InsightsChart({
+  brand,
+  metric,
+  points: inputPoints,
+  granularity,
+  mode,
+}: InsightsChartProps) {
   const gradientId = useId().replace(/:/g, "");
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
 
   const isPixelCortex = brand === "pixel_cortex";
   const accentHex = isPixelCortex ? "#7C3AED" : "#D94826";
   const accentSoftHex = isPixelCortex ? "#A78BFA" : "#F0785A";
+  const unitSingular =
+    granularity === "monthly" ? "month" : granularity === "weekly" ? "week" : "day";
 
   const chartModel = useMemo(() => {
-    if (rows.length === 0) return null;
-    const rawMax = Math.max(...rows.map((r) => r.value), 0);
+    if (inputPoints.length === 0) return null;
+    const rawMax = Math.max(...inputPoints.map((r) => r.value), 0);
     const yMax = computeNiceMax(rawMax);
     const yTicks = [0, 0.25, 0.5, 0.75, 1].map((ratio) => ({
       value: Math.round(yMax * ratio),
       y: PAD.top + PLOT_H - ratio * PLOT_H,
     }));
 
-    const peakIdx = rows.reduce(
-      (best, row, idx) => (row.value >= rows[best].value ? idx : best),
+    const peakIdx = inputPoints.reduce(
+      (best, row, idx) => (row.value >= inputPoints[best].value ? idx : best),
       0
     );
 
-    const stepX = rows.length > 1 ? PLOT_W / (rows.length - 1) : 0;
-    const bandW = PLOT_W / Math.max(rows.length, 1);
+    const stepX = inputPoints.length > 1 ? PLOT_W / (inputPoints.length - 1) : 0;
+    const bandW = PLOT_W / Math.max(inputPoints.length, 1);
 
-    const points = rows.map((row, idx) => {
+    const points = inputPoints.map((point, idx) => {
       const x =
         mode === "bar"
           ? PAD.left + idx * bandW + bandW / 2
-          : rows.length === 1
+          : inputPoints.length === 1
             ? PAD.left + PLOT_W / 2
             : PAD.left + idx * stepX;
-      const ratio = yMax > 0 ? Math.max(0, row.value / yMax) : 0;
+      const ratio = yMax > 0 ? Math.max(0, point.value / yMax) : 0;
       const y = PAD.top + PLOT_H - ratio * PLOT_H;
-      const prevVal = idx > 0 ? rows[idx - 1].value : null;
-      const delta = prevVal !== null ? row.value - prevVal : null;
+      const prevVal = idx > 0 ? inputPoints[idx - 1].value : null;
+      const delta = prevVal !== null ? Math.round((point.value - prevVal) * 100) / 100 : null;
+      const maxBarW = Math.min(84, bandW * 0.64);
+      const barW = Math.max(6, maxBarW);
       return {
         idx,
-        row,
+        point,
         x,
         y,
         delta,
-        barX: PAD.left + idx * bandW + Math.max(1.5, bandW * 0.16),
-        barW: Math.max(4, bandW * 0.68),
-        barH: Math.max(row.value > 0 ? 2 : 0, PAD.top + PLOT_H - y),
+        barX: x - barW / 2,
+        barW,
+        barH: Math.max(point.value > 0 ? 2 : 0, PAD.top + PLOT_H - y),
       };
     });
 
@@ -84,16 +97,16 @@ export function InsightsChart({ brand, metric, rows, mode }: InsightsChartProps)
 
     const baselineY = PAD.top + PLOT_H;
     const areaPath =
-      points.length > 0
+      points.length > 1
         ? `${linePath} L${points[points.length - 1].x.toFixed(1)},${baselineY.toFixed(
             1
           )} L${points[0].x.toFixed(1)},${baselineY.toFixed(1)} Z`
         : "";
 
-    const maxLabels = 7;
-    const stride = Math.max(1, Math.ceil(rows.length / maxLabels));
-    const xLabelIndices = new Set<number>([0, rows.length - 1]);
-    for (let i = 0; i < rows.length; i += stride) {
+    const maxLabels = granularity === "weekly" ? 6 : 7;
+    const stride = Math.max(1, Math.ceil(inputPoints.length / maxLabels));
+    const xLabelIndices = new Set<number>([0, inputPoints.length - 1]);
+    for (let i = 0; i < inputPoints.length; i += stride) {
       xLabelIndices.add(i);
     }
 
@@ -108,16 +121,16 @@ export function InsightsChart({ brand, metric, rows, mode }: InsightsChartProps)
       bandW,
       xLabelIndices,
     };
-  }, [rows, mode]);
+  }, [inputPoints, mode, granularity]);
 
-  if (!chartModel || rows.length === 0) {
+  if (!chartModel || inputPoints.length === 0) {
     return (
       <div className="flex h-[280px] flex-col items-center justify-center rounded-xl border border-dashed border-[#D9D6CE] bg-[#FAF9F6] px-6 text-center dark:border-[#34342F] dark:bg-[#141412]">
         <p className="text-sm font-semibold text-[#171715] dark:text-[#F5F4EF]">
-          No {metric} data in this range yet
+          No {metric} data in this date filter
         </p>
         <p className="mt-1 text-xs text-[#5F5E5A] dark:text-[#A3A199]">
-          Drag and drop a Meta Business Suite CSV above to populate this chart.
+          Try switching to All dates or drag and drop a Meta Business Suite CSV above.
         </p>
       </div>
     );
@@ -132,7 +145,7 @@ export function InsightsChart({ brand, metric, rows, mode }: InsightsChartProps)
 
   return (
     <div className="flex flex-col gap-3">
-      {/* Live Readout Strip (never clips on narrow screens) */}
+      {/* Live Readout Strip */}
       <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#ECEAE4] bg-[#FAF9F6] px-3.5 py-2 text-xs dark:border-[#2B2B27] dark:bg-[#141412]">
         <div className="flex flex-wrap items-center gap-2">
           <span
@@ -141,12 +154,17 @@ export function InsightsChart({ brand, metric, rows, mode }: InsightsChartProps)
             aria-hidden="true"
           />
           <span className="font-mono font-semibold text-[#171715] dark:text-[#F5F4EF]">
-            {formatShortDateLabel(activePoint.row.date)} ({activePoint.row.date})
+            {activePoint.point.fullLabel}
           </span>
           <span className="text-[#5F5E5A] dark:text-[#A3A199]">·</span>
           <span className="font-mono text-sm font-bold tabular-nums text-[#171715] dark:text-[#F5F4EF]">
-            {activePoint.row.value.toLocaleString()} {metric}
+            {activePoint.point.value.toLocaleString()} {metric}
           </span>
+          {granularity !== "daily" && (
+            <span className="rounded bg-[#F3F2EE] px-1.5 py-0.5 font-mono text-[11px] text-[#5F5E5A] dark:bg-[#262622] dark:text-[#A3A199]">
+              {activePoint.point.dayCount}d
+            </span>
+          )}
           {activePoint.delta !== null && (
             <span
               className={`rounded px-1.5 py-0.5 font-mono text-[11px] font-semibold tabular-nums ${
@@ -158,12 +176,14 @@ export function InsightsChart({ brand, metric, rows, mode }: InsightsChartProps)
               }`}
             >
               {activePoint.delta > 0 ? "+" : ""}
-              {activePoint.delta.toLocaleString()} vs prev day
+              {activePoint.delta.toLocaleString()} vs prev {unitSingular}
             </span>
           )}
         </div>
         <span className="font-mono text-[11px] text-[#5F5E5A] dark:text-[#A3A199]">
-          {isShowingPeakDefault ? "Showing peak day · hover or tap any day" : activePoint.row.sourceFile || "Synced"}
+          {isShowingPeakDefault
+            ? `Showing peak ${unitSingular} · hover or tap any ${unitSingular}`
+            : activePoint.point.sourceFile || "Synced"}
         </span>
       </div>
 
@@ -172,7 +192,7 @@ export function InsightsChart({ brand, metric, rows, mode }: InsightsChartProps)
         <svg
           viewBox={`0 0 ${CHART_WIDTH} ${CHART_HEIGHT}`}
           role="img"
-          aria-label={`${isPixelCortex ? "Pixel Cortex" : "System Shapers"} ${metric} chart across ${rows.length} days`}
+          aria-label={`${isPixelCortex ? "Pixel Cortex" : "System Shapers"} ${granularity} ${metric} chart across ${inputPoints.length} ${unitSingular}s`}
           className="h-[270px] w-full min-w-[540px] select-none sm:h-[300px]"
           onMouseLeave={() => setHoveredIdx(null)}
         >
@@ -210,16 +230,19 @@ export function InsightsChart({ brand, metric, rows, mode }: InsightsChartProps)
           {/* Mode: Area / Line */}
           {mode === "area" && (
             <>
-              <path d={chartModel.areaPath} fill={`url(#fill-${gradientId})`} />
-              <path
-                d={chartModel.linePath}
-                fill="none"
-                stroke={accentHex}
-                strokeWidth="2.75"
-                strokeLinejoin="round"
-                strokeLinecap="round"
-              />
-              {/* Active crosshair */}
+              {chartModel.areaPath && (
+                <path d={chartModel.areaPath} fill={`url(#fill-${gradientId})`} />
+              )}
+              {chartModel.points.length > 1 && (
+                <path
+                  d={chartModel.linePath}
+                  fill="none"
+                  stroke={accentHex}
+                  strokeWidth="2.75"
+                  strokeLinejoin="round"
+                  strokeLinecap="round"
+                />
+              )}
               <line
                 x1={activePoint.x}
                 x2={activePoint.x}
@@ -229,17 +252,16 @@ export function InsightsChart({ brand, metric, rows, mode }: InsightsChartProps)
                 strokeWidth="1.25"
                 strokeDasharray="4 4"
               />
-              {/* Data point circles */}
               {chartModel.points.map((p) => {
                 const isActive = p.idx === activeIdx;
                 const isPeak = p.idx === chartModel.peakIdx;
-                if (!isActive && !isPeak && rows.length > 20) return null;
+                if (!isActive && !isPeak && inputPoints.length > 20) return null;
                 return (
                   <circle
-                    key={p.row.id}
+                    key={p.point.id}
                     cx={p.x}
                     cy={p.y}
-                    r={isActive ? 5.5 : isPeak ? 4 : 3}
+                    r={isActive ? 5.5 : isPeak ? 4.5 : 3.5}
                     fill={isActive ? accentHex : "#FFFFFF"}
                     stroke={accentHex}
                     strokeWidth={isActive ? 2.5 : 2}
@@ -255,51 +277,53 @@ export function InsightsChart({ brand, metric, rows, mode }: InsightsChartProps)
               const isActive = p.idx === activeIdx;
               return (
                 <rect
-                  key={p.row.id}
+                  key={p.point.id}
                   x={p.barX}
                   y={p.y}
                   width={p.barW}
                   height={p.barH}
-                  rx={Math.min(4, p.barW / 3)}
+                  rx={Math.min(5, p.barW / 3)}
                   fill={accentHex}
                   fillOpacity={isActive ? 1 : 0.72}
                 />
               );
             })}
 
-          {/* X-axis date ticks */}
+          {/* X-axis period labels */}
           {chartModel.points.map((p) => {
             if (!chartModel.xLabelIndices.has(p.idx)) return null;
             return (
               <text
-                key={`xl-${p.row.id}`}
+                key={`xl-${p.point.id}`}
                 x={p.x}
                 y={CHART_HEIGHT - 12}
                 textAnchor={
-                  p.idx === 0
-                    ? "start"
-                    : p.idx === rows.length - 1
-                      ? "end"
-                      : "middle"
+                  inputPoints.length === 1
+                    ? "middle"
+                    : p.idx === 0 && mode !== "bar"
+                      ? "start"
+                      : p.idx === inputPoints.length - 1 && mode !== "bar"
+                        ? "end"
+                        : "middle"
                 }
                 className="fill-[#5F5E5A] font-mono text-[11px] dark:fill-[#A3A199]"
               >
-                {formatShortDateLabel(p.row.date)}
+                {p.point.label}
               </text>
             );
           })}
 
-          {/* Invisible interactive hover/tap bands per day */}
+          {/* Invisible interactive hover/tap bands per period */}
           {chartModel.points.map((p) => {
             const halfBand =
-              mode === "bar"
+              mode === "bar" || inputPoints.length === 1
                 ? chartModel.bandW / 2
-                : Math.max(8, PLOT_W / Math.max(rows.length - 1, 1) / 2);
+                : Math.max(8, PLOT_W / Math.max(inputPoints.length - 1, 1) / 2);
             const rx = Math.max(PAD.left, p.x - halfBand);
             const rw = Math.min(CHART_WIDTH - PAD.right - rx, halfBand * 2);
             return (
               <rect
-                key={`hit-${p.row.id}`}
+                key={`hit-${p.point.id}`}
                 x={rx}
                 y={PAD.top}
                 width={Math.max(rw, 6)}

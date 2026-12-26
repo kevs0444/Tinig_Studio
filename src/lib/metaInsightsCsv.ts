@@ -1,4 +1,11 @@
-import type { InsightRangePreset, PageInsightRow, ParsedMetaCsvResult } from "@/types";
+import type {
+  AggregatedInsightPoint,
+  InsightCustomDateRange,
+  InsightGranularity,
+  InsightRangePreset,
+  PageInsightRow,
+  ParsedMetaCsvResult,
+} from "@/types";
 
 export interface InsightKpis {
   total: number;
@@ -7,6 +14,17 @@ export interface InsightKpis {
   trendPct: number | null;
   activeDays: number;
   dayCount: number;
+}
+
+export interface AggregatedInsightKpis {
+  total: number;
+  periodAvg: number;
+  peakPeriod: AggregatedInsightPoint | null;
+  trendPct: number | null;
+  trendLabel: string;
+  activeDays: number;
+  dayCount: number;
+  periodCount: number;
 }
 
 /**
@@ -319,7 +337,8 @@ export function listAvailableMetrics(rows: PageInsightRow[]): string[] {
 export function filterInsightsByRange(
   rows: PageInsightRow[],
   metric: string,
-  range: InsightRangePreset
+  range: InsightRangePreset,
+  customRange?: Partial<InsightCustomDateRange>
 ): PageInsightRow[] {
   const target = metric.trim().toLowerCase();
   const matching = rows
@@ -328,17 +347,288 @@ export function filterInsightsByRange(
 
   if (range === "all" || matching.length === 0) return matching;
 
-  const days = range === "7d" ? 7 : range === "14d" ? 14 : 30;
+  if (range === "custom") {
+    const rawStart = (customRange?.startDate || "").trim();
+    const rawEnd = (customRange?.endDate || "").trim();
+    const start = rawStart && rawEnd && rawStart > rawEnd ? rawEnd : rawStart;
+    const end = rawStart && rawEnd && rawStart > rawEnd ? rawStart : rawEnd;
+    return matching.filter((r) => {
+      if (start && r.date < start) return false;
+      if (end && r.date > end) return false;
+      return true;
+    });
+  }
+
   const latestDateStr = matching[matching.length - 1].date;
   const latestMs = Date.parse(`${latestDateStr}T00:00:00Z`);
   if (!Number.isFinite(latestMs)) {
-    return matching.slice(-days);
+    return matching;
   }
+
+  const latestDate = new Date(latestMs);
+  const latestYear = latestDate.getUTCFullYear();
+  const latestMonth = latestDate.getUTCMonth(); // 0-indexed
+
+  if (range === "this_month") {
+    const prefix = `${latestYear}-${String(latestMonth + 1).padStart(2, "0")}-`;
+    return matching.filter((r) => r.date.startsWith(prefix));
+  }
+
+  if (range === "last_month") {
+    const prevYear = latestMonth === 0 ? latestYear - 1 : latestYear;
+    const prevMonth = latestMonth === 0 ? 12 : latestMonth;
+    const prefix = `${prevYear}-${String(prevMonth).padStart(2, "0")}-`;
+    return matching.filter((r) => r.date.startsWith(prefix));
+  }
+
+  if (range === "ytd") {
+    const prefix = `${latestYear}-`;
+    return matching.filter((r) => r.date.startsWith(prefix));
+  }
+
+  const days = range === "7d" ? 7 : range === "14d" ? 14 : range === "90d" ? 90 : 30;
   const cutoffMs = latestMs - (days - 1) * 86_400_000;
   return matching.filter((r) => {
     const ms = Date.parse(`${r.date}T00:00:00Z`);
     return Number.isFinite(ms) ? ms >= cutoffMs : true;
   });
+}
+
+function toIsoDateUtc(date: Date): string {
+  const y = date.getUTCFullYear();
+  const m = String(date.getUTCMonth() + 1).padStart(2, "0");
+  const d = String(date.getUTCDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
+
+function getMondayStartIso(isoDate: string): { weekStart: string; weekEnd: string } {
+  const ms = Date.parse(`${isoDate}T00:00:00Z`);
+  if (!Number.isFinite(ms)) return { weekStart: isoDate, weekEnd: isoDate };
+  const dt = new Date(ms);
+  const dow = dt.getUTCDay(); // 0 = Sun, 1 = Mon, ...
+  const diffToMon = dow === 0 ? -6 : 1 - dow;
+  const mon = new Date(ms + diffToMon * 86_400_000);
+  const sun = new Date(mon.getTime() + 6 * 86_400_000);
+  return { weekStart: toIsoDateUtc(mon), weekEnd: toIsoDateUtc(sun) };
+}
+
+function formatWeekLabel(weekStart: string, weekEnd: string): string {
+  const sMs = Date.parse(`${weekStart}T00:00:00Z`);
+  const eMs = Date.parse(`${weekEnd}T00:00:00Z`);
+  if (!Number.isFinite(sMs) || !Number.isFinite(eMs)) return `${weekStart}–${weekEnd}`;
+  const sDt = new Date(sMs);
+  const eDt = new Date(eMs);
+  const fmtMonthDay = new Intl.DateTimeFormat("en-US", {
+    month: "short",
+    day: "numeric",
+    timeZone: "UTC",
+  });
+  if (sDt.getUTCMonth() === eDt.getUTCMonth()) {
+    return `${fmtMonthDay.format(sDt)}–${eDt.getUTCDate()}`;
+  }
+  return `${fmtMonthDay.format(sDt)}–${fmtMonthDay.format(eDt)}`;
+}
+
+function formatMonthLabel(yearMonth: string, longFormat = false): string {
+  const ms = Date.parse(`${yearMonth}-01T00:00:00Z`);
+  if (!Number.isFinite(ms)) return yearMonth;
+  return new Intl.DateTimeFormat("en-US", {
+    month: longFormat ? "long" : "short",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(new Date(ms));
+}
+
+/**
+ * Group filtered daily rows into Daily, Weekly (Monday–Sunday), or Monthly buckets.
+ */
+export function aggregateInsightRows(
+  rows: PageInsightRow[],
+  granularity: InsightGranularity
+): AggregatedInsightPoint[] {
+  if (rows.length === 0) return [];
+  const sorted = [...rows].sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
+
+  if (granularity === "daily") {
+    return sorted.map((r) => ({
+      id: r.id,
+      periodKey: r.date,
+      label: formatShortDateLabel(r.date),
+      fullLabel: `${formatShortDateLabel(r.date)} (${r.date})`,
+      dateStart: r.date,
+      dateEnd: r.date,
+      metric: r.metric,
+      value: r.value,
+      dayCount: 1,
+      sourceFile: r.sourceFile,
+      driveFileUrl: r.driveFileUrl,
+    }));
+  }
+
+  const buckets = new Map<
+    string,
+    {
+      periodKey: string;
+      label: string;
+      fullLabel: string;
+      dateStart: string;
+      dateEnd: string;
+      metric: string;
+      value: number;
+      dayCount: number;
+      sources: Set<string>;
+      driveFileUrl?: string;
+    }
+  >();
+
+  for (const row of sorted) {
+    let periodKey = row.date;
+    let label = row.date;
+    let fullLabel = row.date;
+    let bucketStart = row.date;
+    let bucketEnd = row.date;
+
+    if (granularity === "weekly") {
+      const { weekStart, weekEnd } = getMondayStartIso(row.date);
+      periodKey = weekStart;
+      label = formatWeekLabel(weekStart, weekEnd);
+      fullLabel = `Week of ${formatWeekLabel(weekStart, weekEnd)} (${weekStart} → ${weekEnd})`;
+      bucketStart = row.date;
+      bucketEnd = row.date;
+    } else {
+      const ym = row.date.slice(0, 7);
+      periodKey = ym;
+      label = formatMonthLabel(ym, false);
+      fullLabel = formatMonthLabel(ym, true);
+      bucketStart = row.date;
+      bucketEnd = row.date;
+    }
+
+    const existing = buckets.get(periodKey);
+    if (existing) {
+      existing.value = Math.round((existing.value + row.value) * 100) / 100;
+      existing.dayCount += 1;
+      if (row.date < existing.dateStart) existing.dateStart = row.date;
+      if (row.date > existing.dateEnd) existing.dateEnd = row.date;
+      if (row.sourceFile) existing.sources.add(row.sourceFile);
+      if (row.driveFileUrl) existing.driveFileUrl = row.driveFileUrl;
+    } else {
+      const sources = new Set<string>();
+      if (row.sourceFile) sources.add(row.sourceFile);
+      buckets.set(periodKey, {
+        periodKey,
+        label,
+        fullLabel,
+        dateStart: bucketStart,
+        dateEnd: bucketEnd,
+        metric: row.metric,
+        value: row.value,
+        dayCount: 1,
+        sources,
+        driveFileUrl: row.driveFileUrl,
+      });
+    }
+  }
+
+  return Array.from(buckets.values())
+    .sort((a, b) => (a.periodKey < b.periodKey ? -1 : a.periodKey > b.periodKey ? 1 : 0))
+    .map((b) => ({
+      id: `${granularity}::${b.periodKey}::${b.metric.toLowerCase()}`,
+      periodKey: b.periodKey,
+      label: b.label,
+      fullLabel: b.fullLabel,
+      dateStart: b.dateStart,
+      dateEnd: b.dateEnd,
+      metric: b.metric,
+      value: b.value,
+      dayCount: b.dayCount,
+      sourceFile: Array.from(b.sources).join(", "),
+      driveFileUrl: b.driveFileUrl,
+    }));
+}
+
+export function computeAggregatedKpis(
+  points: AggregatedInsightPoint[],
+  rawDailyRows: PageInsightRow[],
+  granularity: InsightGranularity
+): AggregatedInsightKpis {
+  const dailyKpis = computeInsightKpis(rawDailyRows);
+  if (points.length === 0) {
+    return {
+      total: 0,
+      periodAvg: 0,
+      peakPeriod: null,
+      trendPct: null,
+      trendLabel:
+        granularity === "monthly"
+          ? "latest month vs prior month"
+          : granularity === "weekly"
+            ? "latest week vs prior week"
+            : "last 7d vs prior 7d",
+      activeDays: 0,
+      dayCount: 0,
+      periodCount: 0,
+    };
+  }
+
+  const total = Math.round(points.reduce((acc, p) => acc + p.value, 0) * 100) / 100;
+  const periodAvg = Math.round((total / points.length) * 10) / 10;
+  const peakPeriod = points.reduce<AggregatedInsightPoint | null>(
+    (best, p) => (!best || p.value >= best.value ? p : best),
+    null
+  );
+
+  let trendPct: number | null = dailyKpis.trendPct;
+  let trendLabel = "last 7d vs prior 7d";
+
+  if (granularity === "weekly" || granularity === "monthly") {
+    trendLabel =
+      granularity === "monthly"
+        ? "latest month vs prior month"
+        : "latest week vs prior week";
+    trendPct = null;
+    if (points.length >= 2) {
+      const latest = points[points.length - 1].value;
+      const prior = points[points.length - 2].value;
+      if (prior > 0) {
+        trendPct = Math.round(((latest - prior) / prior) * 1000) / 10;
+      }
+    }
+  }
+
+  return {
+    total,
+    periodAvg,
+    peakPeriod,
+    trendPct,
+    trendLabel,
+    activeDays: dailyKpis.activeDays,
+    dayCount: dailyKpis.dayCount,
+    periodCount: points.length,
+  };
+}
+
+export function serializeAggregatedInsightsCsv(
+  points: AggregatedInsightPoint[],
+  rawDailyRows: PageInsightRow[],
+  granularity: InsightGranularity
+): string {
+  if (granularity === "daily") {
+    return serializeCleanInsightsCsv(rawDailyRows);
+  }
+  const header = "Period,Start Date,End Date,Metric,Value,Days,Source File";
+  const lines = points.map((p) =>
+    [
+      escapeCsvCell(p.label),
+      escapeCsvCell(p.dateStart),
+      escapeCsvCell(p.dateEnd),
+      escapeCsvCell(p.metric),
+      escapeCsvCell(p.value),
+      escapeCsvCell(p.dayCount),
+      escapeCsvCell(p.sourceFile || ""),
+    ].join(",")
+  );
+  return [header, ...lines].join("\n") + "\n";
 }
 
 export function computeInsightKpis(rows: PageInsightRow[]): InsightKpis {

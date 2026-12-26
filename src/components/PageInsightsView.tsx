@@ -7,6 +7,7 @@ import {
   ArrowUpDown,
   ArrowUpRight,
   BarChart3,
+  Calendar,
   CheckCircle2,
   Cloud,
   Database,
@@ -26,18 +27,20 @@ import {
   getSeededInsightsForBrand,
 } from "@/data/insightsData";
 import {
-  computeInsightKpis,
+  aggregateInsightRows,
+  computeAggregatedKpis,
   decodeCsvBuffer,
   filterInsightsByRange,
   formatShortDateLabel,
   listAvailableMetrics,
   mergeInsightRows,
   parseMetaInsightsCsv,
-  serializeCleanInsightsCsv,
+  serializeAggregatedInsightsCsv,
 } from "@/lib/metaInsightsCsv";
 import { parseApiJson } from "@/lib/safeJson";
 import type {
   InsightChartMode,
+  InsightGranularity,
   InsightRangePreset,
   PageInsightRow,
   ParsedMetaCsvResult,
@@ -94,7 +97,18 @@ const RANGE_OPTIONS: { id: InsightRangePreset; label: string }[] = [
   { id: "7d", label: "7D" },
   { id: "14d", label: "14D" },
   { id: "30d", label: "30D" },
+  { id: "90d", label: "90D" },
+  { id: "this_month", label: "This Month" },
+  { id: "last_month", label: "Last Month" },
+  { id: "ytd", label: "YTD" },
   { id: "all", label: "All" },
+  { id: "custom", label: "Custom" },
+];
+
+const GRANULARITY_OPTIONS: { id: InsightGranularity; label: string }[] = [
+  { id: "daily", label: "Daily" },
+  { id: "weekly", label: "Weekly" },
+  { id: "monthly", label: "Monthly" },
 ];
 
 function readStoredInsights(brand: StudioBrand): PageInsightRow[] {
@@ -139,6 +153,9 @@ export function PageInsightsView({ brand, onSwitchBrand }: PageInsightsViewProps
 
   const [selectedMetric, setSelectedMetric] = useState<string>("Views");
   const [range, setRange] = useState<InsightRangePreset>("30d");
+  const [granularity, setGranularity] = useState<InsightGranularity>("daily");
+  const [customStartDate, setCustomStartDate] = useState<string>("");
+  const [customEndDate, setCustomEndDate] = useState<string>("");
   const [chartMode, setChartMode] = useState<InsightChartMode>("area");
   const [tableSortDesc, setTableSortDesc] = useState(true);
 
@@ -205,20 +222,67 @@ export function PageInsightsView({ brand, onSwitchBrand }: PageInsightsViewProps
     }
   }, [availableMetrics, selectedMetric]);
 
+  const metricBounds = useMemo(() => {
+    const target = selectedMetric.trim().toLowerCase();
+    const matching = rows
+      .filter((r) => r.metric.trim().toLowerCase() === target)
+      .sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
+    return {
+      min: matching[0]?.date ?? "",
+      max: matching[matching.length - 1]?.date ?? "",
+    };
+  }, [rows, selectedMetric]);
+
+  const handleSelectRange = (nextRange: InsightRangePreset) => {
+    setRange(nextRange);
+    if (nextRange === "custom") {
+      if (!customStartDate && metricBounds.min) setCustomStartDate(metricBounds.min);
+      if (!customEndDate && metricBounds.max) setCustomEndDate(metricBounds.max);
+    }
+  };
+
   const filteredRows = useMemo(
-    () => filterInsightsByRange(rows, selectedMetric, range),
-    [rows, selectedMetric, range]
+    () =>
+      filterInsightsByRange(rows, selectedMetric, range, {
+        startDate: customStartDate,
+        endDate: customEndDate,
+      }),
+    [rows, selectedMetric, range, customStartDate, customEndDate]
   );
 
-  const kpis = useMemo(() => computeInsightKpis(filteredRows), [filteredRows]);
+  const aggregatedPoints = useMemo(
+    () => aggregateInsightRows(filteredRows, granularity),
+    [filteredRows, granularity]
+  );
+
+  const kpis = useMemo(
+    () => computeAggregatedKpis(aggregatedPoints, filteredRows, granularity),
+    [aggregatedPoints, filteredRows, granularity]
+  );
 
   const tableRows = useMemo(() => {
-    const withDelta = filteredRows.map((row, idx) => ({
-      row,
-      delta: idx > 0 ? row.value - filteredRows[idx - 1].value : null,
+    const withDelta = aggregatedPoints.map((point, idx) => ({
+      point,
+      delta:
+        idx > 0
+          ? Math.round((point.value - aggregatedPoints[idx - 1].value) * 100) / 100
+          : null,
     }));
     return tableSortDesc ? [...withDelta].reverse() : withDelta;
-  }, [filteredRows, tableSortDesc]);
+  }, [aggregatedPoints, tableSortDesc]);
+
+  const rangeBadgeText = useMemo(() => {
+    if (filteredRows.length === 0) return "No matching dates";
+    const first = formatShortDateLabel(filteredRows[0].date);
+    const last = formatShortDateLabel(filteredRows[filteredRows.length - 1].date);
+    const periodSummary =
+      granularity === "monthly"
+        ? `${aggregatedPoints.length} month${aggregatedPoints.length === 1 ? "" : "s"}`
+        : granularity === "weekly"
+          ? `${aggregatedPoints.length} week${aggregatedPoints.length === 1 ? "" : "s"}`
+          : `${filteredRows.length} day${filteredRows.length === 1 ? "" : "s"}`;
+    return `${first} – ${last} · ${periodSummary}`;
+  }, [filteredRows, aggregatedPoints.length, granularity]);
 
   const ingestFiles = useCallback(async (files: FileList | File[], targetBrand: StudioBrand) => {
     const fileArray = Array.from(files).filter((f) => f.size > 0);
@@ -352,8 +416,8 @@ export function PageInsightsView({ brand, onSwitchBrand }: PageInsightsViewProps
   };
 
   const handleExportCleanCsv = () => {
-    if (filteredRows.length === 0) return;
-    const csvText = serializeCleanInsightsCsv(filteredRows);
+    if (aggregatedPoints.length === 0) return;
+    const csvText = serializeAggregatedInsightsCsv(aggregatedPoints, filteredRows, granularity);
     const blob = new Blob([csvText], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
@@ -361,7 +425,7 @@ export function PageInsightsView({ brand, onSwitchBrand }: PageInsightsViewProps
     const slugMetric = selectedMetric.toLowerCase().replace(/[^a-z0-9]+/g, "-");
     const today = new Date().toISOString().slice(0, 10);
     a.href = url;
-    a.download = `${slugBrand}-${slugMetric}-${range}-${today}.csv`;
+    a.download = `${slugBrand}-${slugMetric}-${granularity}-${range}-${today}.csv`;
     document.body.appendChild(a);
     a.click();
     a.remove();
@@ -708,7 +772,7 @@ export function PageInsightsView({ brand, onSwitchBrand }: PageInsightsViewProps
       <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <div className="rounded-xl border border-[#E5E3DC] bg-white p-4 dark:border-[#2E2E2A] dark:bg-[#1A1A18]">
           <p className="text-[11px] font-semibold uppercase tracking-wider text-[#5F5E5A] dark:text-[#A3A199]">
-            Total {selectedMetric} ({range.toUpperCase()})
+            Total {selectedMetric}
           </p>
           <p className="mt-1.5 font-mono text-2xl font-bold tabular-nums text-[#171715] dark:text-[#F5F4EF]">
             {kpis.total.toLocaleString()}
@@ -720,31 +784,54 @@ export function PageInsightsView({ brand, onSwitchBrand }: PageInsightsViewProps
 
         <div className="rounded-xl border border-[#E5E3DC] bg-white p-4 dark:border-[#2E2E2A] dark:bg-[#1A1A18]">
           <p className="text-[11px] font-semibold uppercase tracking-wider text-[#5F5E5A] dark:text-[#A3A199]">
-            Daily Average
+            {granularity === "monthly"
+              ? "Monthly Average"
+              : granularity === "weekly"
+                ? "Weekly Average"
+                : "Daily Average"}
           </p>
           <p className="mt-1.5 font-mono text-2xl font-bold tabular-nums text-[#171715] dark:text-[#F5F4EF]">
-            {kpis.dailyAvg.toLocaleString()}
+            {kpis.periodAvg.toLocaleString()}
           </p>
           <p className="mt-1 text-[11px] text-[#5F5E5A] dark:text-[#A3A199]">
-            per day in selected range
+            across {kpis.periodCount}{" "}
+            {granularity === "monthly"
+              ? kpis.periodCount === 1
+                ? "month"
+                : "months"
+              : granularity === "weekly"
+                ? kpis.periodCount === 1
+                  ? "week"
+                  : "weeks"
+                : kpis.periodCount === 1
+                  ? "day"
+                  : "days"}
           </p>
         </div>
 
         <div className="rounded-xl border border-[#E5E3DC] bg-white p-4 dark:border-[#2E2E2A] dark:bg-[#1A1A18]">
           <p className="text-[11px] font-semibold uppercase tracking-wider text-[#5F5E5A] dark:text-[#A3A199]">
-            Peak Day
+            {granularity === "monthly"
+              ? "Peak Month"
+              : granularity === "weekly"
+                ? "Peak Week"
+                : "Peak Day"}
           </p>
           <p className="mt-1.5 font-mono text-2xl font-bold tabular-nums text-[#171715] dark:text-[#F5F4EF]">
-            {kpis.peakDay ? kpis.peakDay.value.toLocaleString() : "—"}
+            {kpis.peakPeriod ? kpis.peakPeriod.value.toLocaleString() : "—"}
           </p>
           <p className="mt-1 font-mono text-[11px] text-[#5F5E5A] dark:text-[#A3A199]">
-            {kpis.peakDay ? formatShortDateLabel(kpis.peakDay.date) : "No data"}
+            {kpis.peakPeriod ? kpis.peakPeriod.label : "No data"}
           </p>
         </div>
 
         <div className="rounded-xl border border-[#E5E3DC] bg-white p-4 dark:border-[#2E2E2A] dark:bg-[#1A1A18]">
           <p className="text-[11px] font-semibold uppercase tracking-wider text-[#5F5E5A] dark:text-[#A3A199]">
-            7-Day Trend
+            {granularity === "monthly"
+              ? "Month-over-Month"
+              : granularity === "weekly"
+                ? "Week-over-Week"
+                : "7-Day Trend"}
           </p>
           <div className="mt-1.5 flex items-center gap-1.5">
             {kpis.trendPct !== null ? (
@@ -772,15 +859,15 @@ export function PageInsightsView({ brand, onSwitchBrand }: PageInsightsViewProps
             )}
           </div>
           <p className="mt-1 text-[11px] text-[#5F5E5A] dark:text-[#A3A199]">
-            last 7d vs prior 7d
+            {kpis.trendLabel}
           </p>
         </div>
       </section>
 
       {/* Main Chart Card */}
       <section className="rounded-xl border border-[#E5E3DC] bg-white p-5 dark:border-[#2E2E2A] dark:bg-[#1A1A18]">
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-          {/* Metric Pills */}
+        {/* Row 1: Metric pills + Granularity (Daily / Weekly / Monthly) + Chart Mode */}
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-1.5">
             <TrendingUp className="mr-1 h-4 w-4 text-[#5F5E5A] dark:text-[#A3A199]" aria-hidden="true" />
             {(availableMetrics.length > 0 ? availableMetrics : ["Views"]).map((m) => {
@@ -802,18 +889,22 @@ export function PageInsightsView({ brand, onSwitchBrand }: PageInsightsViewProps
             })}
           </div>
 
-          {/* Range + Chart Mode Switchers */}
           <div className="flex flex-wrap items-center gap-2">
-            <div className="inline-flex rounded-lg border border-[#E5E3DC] bg-[#F7F6F2] p-0.5 text-xs dark:border-[#2E2E2A] dark:bg-[#111110]">
-              {RANGE_OPTIONS.map((opt) => (
+            {/* Granularity Switcher */}
+            <div
+              role="group"
+              aria-label="Chart time grouping"
+              className="inline-flex rounded-lg border border-[#E5E3DC] bg-[#F7F6F2] p-0.5 text-xs dark:border-[#2E2E2A] dark:bg-[#111110]"
+            >
+              {GRANULARITY_OPTIONS.map((opt) => (
                 <button
                   key={opt.id}
                   type="button"
-                  onClick={() => setRange(opt.id)}
-                  className={`rounded-md px-2.5 py-1 font-mono font-semibold transition-colors ${
-                    range === opt.id
-                      ? "bg-white text-[#171715] shadow-xs dark:bg-[#222220] dark:text-[#F5F4EF]"
-                      : "text-[#5F5E5A] hover:text-[#171715] dark:text-[#A3A199]"
+                  onClick={() => setGranularity(opt.id)}
+                  className={`rounded-md px-2.5 py-1 font-semibold transition-colors ${
+                    granularity === opt.id
+                      ? activePillClass
+                      : "text-[#5F5E5A] hover:text-[#171715] dark:text-[#A3A199] dark:hover:text-[#F5F4EF]"
                   }`}
                 >
                   {opt.label}
@@ -821,7 +912,12 @@ export function PageInsightsView({ brand, onSwitchBrand }: PageInsightsViewProps
               ))}
             </div>
 
-            <div className="inline-flex rounded-lg border border-[#E5E3DC] bg-[#F7F6F2] p-0.5 text-xs dark:border-[#2E2E2A] dark:bg-[#111110]">
+            {/* Area / Bar Switcher */}
+            <div
+              role="group"
+              aria-label="Chart visual style"
+              className="inline-flex rounded-lg border border-[#E5E3DC] bg-[#F7F6F2] p-0.5 text-xs dark:border-[#2E2E2A] dark:bg-[#111110]"
+            >
               <button
                 type="button"
                 onClick={() => setChartMode("area")}
@@ -848,19 +944,85 @@ export function PageInsightsView({ brand, onSwitchBrand }: PageInsightsViewProps
           </div>
         </div>
 
+        {/* Row 2: Date Range Filter Strip + Custom Date Pickers */}
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#ECEAE4] bg-[#FAF9F6] px-3 py-2 dark:border-[#2B2B27] dark:bg-[#141412]">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <Calendar className="mr-0.5 h-3.5 w-3.5 text-[#5F5E5A] dark:text-[#A3A199]" aria-hidden="true" />
+            {RANGE_OPTIONS.map((opt) => (
+              <button
+                key={opt.id}
+                type="button"
+                onClick={() => handleSelectRange(opt.id)}
+                className={`rounded-md px-2.5 py-1 font-mono text-[11px] font-semibold transition-colors ${
+                  range === opt.id
+                    ? "bg-[#171715] text-white dark:bg-[#F5F4EF] dark:text-[#171715]"
+                    : "text-[#5F5E5A] hover:bg-white hover:text-[#171715] dark:text-[#A3A199] dark:hover:bg-[#222220] dark:hover:text-[#F5F4EF]"
+                }`}
+              >
+                {opt.label}
+              </button>
+            ))}
+          </div>
+          <span className="font-mono text-[11px] text-[#5F5E5A] dark:text-[#A3A199]">
+            {rangeBadgeText}
+          </span>
+        </div>
+
+        {range === "custom" && (
+          <div className="mb-4 flex flex-wrap items-center gap-3 rounded-lg border border-[#E5E3DC] bg-white px-3.5 py-2.5 text-xs dark:border-[#2E2E2A] dark:bg-[#141412]">
+            <label className="flex items-center gap-2 font-medium text-[#5F5E5A] dark:text-[#A3A199]">
+              <span>From</span>
+              <input
+                type="date"
+                value={customStartDate}
+                min={metricBounds.min || undefined}
+                max={customEndDate || metricBounds.max || undefined}
+                onChange={(e) => setCustomStartDate(e.target.value)}
+                className="rounded-md border border-[#E5E3DC] bg-[#FAF9F6] px-2.5 py-1 font-mono text-xs text-[#171715] dark:border-[#2E2E2A] dark:bg-[#222220] dark:text-[#F5F4EF]"
+              />
+            </label>
+            <label className="flex items-center gap-2 font-medium text-[#5F5E5A] dark:text-[#A3A199]">
+              <span>To</span>
+              <input
+                type="date"
+                value={customEndDate}
+                min={customStartDate || metricBounds.min || undefined}
+                max={metricBounds.max || undefined}
+                onChange={(e) => setCustomEndDate(e.target.value)}
+                className="rounded-md border border-[#E5E3DC] bg-[#FAF9F6] px-2.5 py-1 font-mono text-xs text-[#171715] dark:border-[#2E2E2A] dark:bg-[#222220] dark:text-[#F5F4EF]"
+              />
+            </label>
+            <button
+              type="button"
+              onClick={() => {
+                setCustomStartDate(metricBounds.min);
+                setCustomEndDate(metricBounds.max);
+              }}
+              className="rounded-md border border-[#E5E3DC] px-2.5 py-1 text-[11px] font-semibold text-[#5F5E5A] hover:text-[#171715] dark:border-[#2E2E2A] dark:text-[#A3A199] dark:hover:text-[#F5F4EF]"
+            >
+              Reset Dates
+            </button>
+          </div>
+        )}
+
         <InsightsChart
           brand={brand}
           metric={selectedMetric}
-          rows={filteredRows}
+          points={aggregatedPoints}
+          granularity={granularity}
           mode={chartMode}
         />
       </section>
 
-      {/* Daily Breakdown Table */}
+      {/* Period Breakdown Table */}
       <section className="rounded-xl border border-[#E5E3DC] bg-white p-5 dark:border-[#2E2E2A] dark:bg-[#1A1A18]">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-sm font-semibold text-[#171715] dark:text-[#F5F4EF]">
-            Daily Log ({tableRows.length} rows)
+            {granularity === "monthly"
+              ? `Monthly Summary (${tableRows.length} months)`
+              : granularity === "weekly"
+                ? `Weekly Breakdown (${tableRows.length} weeks)`
+                : `Daily Log (${tableRows.length} days)`}
           </h2>
           <button
             type="button"
@@ -873,26 +1035,36 @@ export function PageInsightsView({ brand, onSwitchBrand }: PageInsightsViewProps
         </div>
 
         <div className="max-h-[360px] overflow-auto">
-          <table className="w-full min-w-[540px] border-collapse text-left text-xs">
+          <table className="w-full min-w-[560px] border-collapse text-left text-xs">
             <thead className="sticky top-0 bg-white dark:bg-[#1A1A18]">
               <tr className="border-b border-[#E5E3DC] font-mono text-[11px] uppercase tracking-wider text-[#5F5E5A] dark:border-[#2E2E2A] dark:text-[#A3A199]">
-                <th className="py-2 pr-3">Date</th>
+                <th className="py-2 pr-3">
+                  {granularity === "daily" ? "Date" : "Period"}
+                </th>
+                {granularity !== "daily" && <th className="py-2 pr-3">Date Span</th>}
                 <th className="py-2 pr-3">Metric</th>
                 <th className="py-2 pr-3 text-right">Value</th>
-                <th className="py-2 pr-3 text-right">Daily Change</th>
-                <th className="py-2 pr-3">Source CSV</th>
+                <th className="py-2 pr-3 text-right">Change</th>
+                <th className="py-2 pr-3">
+                  {granularity === "daily" ? "Source CSV" : "Days"}
+                </th>
                 <th className="py-2 text-right">Backup</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#ECEAE4] dark:divide-[#2A2A26]">
-              {tableRows.map(({ row, delta }) => (
-                <tr key={row.id} className="hover:bg-[#FAF9F6] dark:hover:bg-[#222220]/50">
+              {tableRows.map(({ point, delta }) => (
+                <tr key={point.id} className="hover:bg-[#FAF9F6] dark:hover:bg-[#222220]/50">
                   <td className="py-2 pr-3 font-mono font-medium text-[#171715] dark:text-[#F5F4EF]">
-                    {row.date}
+                    {granularity === "daily" ? point.dateStart : point.label}
                   </td>
-                  <td className="py-2 pr-3 text-[#5F5E5A] dark:text-[#A3A199]">{row.metric}</td>
+                  {granularity !== "daily" && (
+                    <td className="py-2 pr-3 font-mono text-[11px] text-[#5F5E5A] dark:text-[#A3A199]">
+                      {point.dateStart} → {point.dateEnd}
+                    </td>
+                  )}
+                  <td className="py-2 pr-3 text-[#5F5E5A] dark:text-[#A3A199]">{point.metric}</td>
                   <td className="py-2 pr-3 text-right font-mono font-semibold tabular-nums text-[#171715] dark:text-[#F5F4EF]">
-                    {row.value.toLocaleString()}
+                    {point.value.toLocaleString()}
                   </td>
                   <td className="py-2 pr-3 text-right font-mono tabular-nums">
                     {delta === null ? (
@@ -910,12 +1082,12 @@ export function PageInsightsView({ brand, onSwitchBrand }: PageInsightsViewProps
                     )}
                   </td>
                   <td className="py-2 pr-3 font-mono text-[11px] text-[#5F5E5A] dark:text-[#A3A199]">
-                    {row.sourceFile || "—"}
+                    {granularity === "daily" ? point.sourceFile || "—" : `${point.dayCount}d`}
                   </td>
                   <td className="py-2 text-right">
-                    {row.driveFileUrl ? (
+                    {point.driveFileUrl ? (
                       <a
-                        href={row.driveFileUrl}
+                        href={point.driveFileUrl}
                         target="_blank"
                         rel="noreferrer"
                         className="inline-flex items-center gap-1 font-mono text-[11px] font-semibold underline text-[#171715] dark:text-[#F5F4EF]"

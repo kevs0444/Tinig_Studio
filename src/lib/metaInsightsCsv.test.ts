@@ -9,12 +9,15 @@ import {
   SYSTEM_SHAPERS_SEEDED_INSIGHTS,
 } from "../data/insightsData";
 import {
+  aggregateInsightRows,
+  computeAggregatedKpis,
   computeInsightKpis,
   decodeCsvBuffer,
   filterInsightsByRange,
   listAvailableMetrics,
   mergeInsightRows,
   parseMetaInsightsCsv,
+  serializeAggregatedInsightsCsv,
   serializeCleanInsightsCsv,
 } from "./metaInsightsCsv";
 
@@ -143,5 +146,65 @@ describe("Meta Business Suite Page Insights CSV parser & analytics", () => {
       PIXEL_CORTEX_SEEDED_INSIGHTS.reduce((s, r) => s + r.value, 0),
       3674
     );
+  });
+
+  it("groups rows cleanly into Weekly and Monthly buckets while preserving exact totals", () => {
+    const weekly = aggregateInsightRows(SYSTEM_SHAPERS_SEEDED_INSIGHTS, "weekly");
+    assert.ok(weekly.length >= 4 && weekly.length <= 6);
+    assert.equal(
+      weekly.reduce((s, p) => s + p.value, 0),
+      32756
+    );
+    assert.equal(
+      weekly.reduce((s, p) => s + p.dayCount, 0),
+      30
+    );
+
+    const monthly = aggregateInsightRows(SYSTEM_SHAPERS_SEEDED_INSIGHTS, "monthly");
+    assert.equal(monthly.length, 2);
+    assert.equal(monthly[0].periodKey, "2026-11");
+    assert.equal(monthly[0].value, 0);
+    assert.equal(monthly[1].periodKey, "2026-12");
+    assert.equal(monthly[1].value, 32756);
+
+    const weekKpis = computeAggregatedKpis(weekly, SYSTEM_SHAPERS_SEEDED_INSIGHTS, "weekly");
+    assert.equal(weekKpis.total, 32756);
+    assert.equal(weekKpis.trendLabel, "latest week vs prior week");
+    assert.equal(typeof weekKpis.trendPct, "number");
+
+    const weeklyCsv = serializeAggregatedInsightsCsv(weekly, SYSTEM_SHAPERS_SEEDED_INSIGHTS, "weekly");
+    assert.match(weeklyCsv, /^Period,Start Date,End Date,Metric,Value,Days,Source File/);
+  });
+
+  it("supports This Month, Last Month, YTD, 90D, and Custom From/To date filters", () => {
+    const thisMonth = filterInsightsByRange(SYSTEM_SHAPERS_SEEDED_INSIGHTS, "Views", "this_month");
+    assert.equal(thisMonth.length, 25);
+    assert.equal(thisMonth[0].date, "2026-12-01");
+    assert.equal(thisMonth[thisMonth.length - 1].date, "2026-12-25");
+
+    const lastMonth = filterInsightsByRange(SYSTEM_SHAPERS_SEEDED_INSIGHTS, "Views", "last_month");
+    assert.equal(lastMonth.length, 5);
+    assert.equal(lastMonth[0].date, "2026-11-26");
+    assert.equal(lastMonth[lastMonth.length - 1].date, "2026-11-30");
+
+    const ytd = filterInsightsByRange(SYSTEM_SHAPERS_SEEDED_INSIGHTS, "Views", "ytd");
+    assert.equal(ytd.length, 30);
+
+    const custom = filterInsightsByRange(SYSTEM_SHAPERS_SEEDED_INSIGHTS, "Views", "custom", {
+      startDate: "2026-12-17",
+      endDate: "2026-12-19",
+    });
+    assert.equal(custom.length, 3);
+    assert.equal(
+      custom.reduce((s, r) => s + r.value, 0),
+      11448 + 5799 + 838
+    );
+
+    // Swapped start/end dates auto-normalize gracefully
+    const swapped = filterInsightsByRange(SYSTEM_SHAPERS_SEEDED_INSIGHTS, "Views", "custom", {
+      startDate: "2026-12-19",
+      endDate: "2026-12-17",
+    });
+    assert.equal(swapped.length, 3);
   });
 });
