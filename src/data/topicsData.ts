@@ -72,21 +72,27 @@ export const SEEDED_TOPICS: StudioTopicItem[] = [
     "durationLabel": "51s",
     "voiceFile": "habang-ang-lahat-ay-naghahanda-para-sa-bagong-ta-fil-ph-pinoy-deep.mp3",
     "status": "rendered",
-    "gdriveBackedUp": false,
-    "gdriveUrl": "",
+    "gdriveBackedUp": true,
+    "gdriveUrl": "https://drive.google.com/drive/folders/1Ii3VZpMICdR4g6BuQdGikD9-y93rtLTo",
     "fbStatus": "PENDING_HUMAN_APPROVAL",
     "fbVideoId": "",
     "fbScheduledAtMs": 0,
     "fbScheduledLabel": "",
-    "fbCaption": "",
+    "fbCaption": "Alam mo ba ang totoong kwento sa likod ng Ang Pinakamagandang Handa sa Bagong Taon: Ang Kumpletong Pamilya?",
     "fbDescription": "",
-    "fbHashtags": [],
+    "fbHashtags": [
+      "#SystemShapers",
+      "#explorelearninnovate",
+      "#PinoyFood",
+      "#KulturaNgPilipinas",
+      "#fyp"
+    ],
     "qaOverall": null,
     "qaHook": null,
-    "notes": "Pending Drive backup",
+    "notes": "Drive backup verified",
     "isSeeded": true,
     "createdAtMs": 1798351500000,
-    "updatedAtMs": 1798351500000
+    "updatedAtMs": 1798353688000
   },
   {
     "id": "ep057-bakit-sabay-sabay-tayong-nagbibilang-bago-maghatinggabi",
