@@ -78,12 +78,12 @@ export const SEEDED_TOPICS: StudioTopicItem[] = [
     "fbVideoId": "",
     "fbScheduledAtMs": 0,
     "fbScheduledLabel": "",
-    "fbCaption": "Alam mo ba ang totoong kwento sa likod ng Ang Pinakamagandang Handa sa Bagong Taon: Ang Kumpletong Pamilya?",
+    "fbCaption": "May isang handa tuwing Bagong Taon na hindi kayang bilhin o palitan ng kahit anong pagkain sa mesa. ❤️",
     "fbDescription": "",
     "fbHashtags": [
       "#SystemShapers",
       "#explorelearninnovate",
-      "#PinoyFood",
+      "#BagongTaon",
       "#KulturaNgPilipinas",
       "#fyp"
     ],
@@ -92,7 +92,7 @@ export const SEEDED_TOPICS: StudioTopicItem[] = [
     "notes": "Drive backup verified",
     "isSeeded": true,
     "createdAtMs": 1798351500000,
-    "updatedAtMs": 1798353688000
+    "updatedAtMs": 1798353760000
   },
   {
     "id": "ep057-bakit-sabay-sabay-tayong-nagbibilang-bago-maghatinggabi",
