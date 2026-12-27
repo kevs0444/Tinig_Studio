@@ -4,7 +4,6 @@ import { useMemo, useState } from "react";
 import {
   ArrowUpDown,
   Clock,
-  Download,
   ExternalLink,
   Flame,
   Heart,
@@ -16,6 +15,26 @@ import {
   UserPlus,
   Users,
 } from "lucide-react";
+import { ChartActionBar } from "@/components/ChartActionBar";
+import {
+  contentPostsToSheet,
+  formatContentPostsForAi,
+  formatDistributionAndFormatsForAi,
+  formatFunnelAndEngagementForAi,
+  formatLeaderboardForAi,
+  formatLifetimeKpisForAi,
+  formatPublishHoursForAi,
+  funnelToCsv,
+  funnelToSheet,
+  leaderboardToCsv,
+  leaderboardToSheet,
+  lifetimeKpisToCsv,
+  lifetimeKpisToSheet,
+  publishHoursToCsv,
+  publishHoursToSheet,
+  tiersAndFormatsToCsv,
+  tiersAndFormatsToSheets,
+} from "@/lib/insightsAiExport";
 import {
   computeContentSummaryKpis,
   computeDistributionBuckets,
@@ -154,20 +173,8 @@ export function AdvancedInsightsCharts({ brand, posts }: AdvancedInsightsChartsP
     }
   };
 
-  const handleExportPostsCsv = () => {
-    if (filteredPosts.length === 0) return;
-    const csv = serializeContentPostsCsv(filteredPosts);
-    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    const slug = isPixelCortex ? "pixel-cortex" : "system-shapers";
-    a.href = url;
-    a.download = `${slug}-content-posts-${new Date().toISOString().slice(0, 10)}.csv`;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    URL.revokeObjectURL(url);
-  };
+  const slugBrand = isPixelCortex ? "pixel-cortex" : "system-shapers";
+  const todayIso = new Date().toISOString().slice(0, 10);
 
   if (posts.length === 0) {
     return (
@@ -238,12 +245,22 @@ export function AdvancedInsightsCharts({ brand, posts }: AdvancedInsightsChartsP
               Extracted directly from Meta Business Suite Content Publish-Time Summary
             </p>
           </div>
-          {kpis.viralPostCount > 0 && (
-            <span className="inline-flex items-center gap-1 rounded-full bg-[#DCFCE7] px-2.5 py-0.5 font-mono text-[11px] font-semibold text-[#166534] dark:bg-[#14532D]/40 dark:text-[#86EFAC]">
-              <Flame className="h-3 w-3" aria-hidden="true" />
-              {kpis.viralPostCount} Breakout Posts (≥ +3×)
-            </span>
-          )}
+          <div className="flex flex-wrap items-center gap-2">
+            {kpis.viralPostCount > 0 && (
+              <span className="inline-flex items-center gap-1 rounded-full bg-[#DCFCE7] px-2.5 py-0.5 font-mono text-[11px] font-semibold text-[#166534] dark:bg-[#14532D]/40 dark:text-[#86EFAC]">
+                <Flame className="h-3 w-3" aria-hidden="true" />
+                {kpis.viralPostCount} Breakout Posts (≥ +3×)
+              </span>
+            )}
+            <ChartActionBar
+              compact
+              label="Lifetime Performance KPIs"
+              fileSlug={`${slugBrand}-lifetime-kpis-${todayIso}`}
+              getAiText={() => formatLifetimeKpisForAi(brand, kpis)}
+              getCsv={() => lifetimeKpisToCsv(kpis)}
+              getXlsxSheets={() => [lifetimeKpisToSheet(kpis)]}
+            />
+          </div>
         </div>
 
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
@@ -309,7 +326,7 @@ export function AdvancedInsightsCharts({ brand, posts }: AdvancedInsightsChartsP
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         {/* Funnel + Engagement Mix */}
         <section className="rounded-xl border border-[#E5E3DC] bg-white p-5 dark:border-[#2E2E2A] dark:bg-[#1A1A18]">
-          <div className="mb-4 flex items-center justify-between gap-2">
+          <div className="mb-4 flex flex-wrap items-start justify-between gap-2">
             <div>
               <h3 className="flex items-center gap-1.5 text-sm font-semibold text-[#171715] dark:text-[#F5F4EF]">
                 <TrendingUp className="h-4 w-4 text-[#5F5E5A] dark:text-[#A3A199]" aria-hidden="true" />
@@ -319,6 +336,14 @@ export function AdvancedInsightsCharts({ brand, posts }: AdvancedInsightsChartsP
                 Avg {kpis.avgViewsPerPost.toLocaleString()} views / post across all {kpis.postCount} posts
               </p>
             </div>
+            <ChartActionBar
+              compact
+              label="Reach Funnel & Engagement Mix"
+              fileSlug={`${slugBrand}-funnel-engagement-${todayIso}`}
+              getAiText={() => formatFunnelAndEngagementForAi(brand, kpis)}
+              getCsv={() => funnelToCsv(kpis)}
+              getXlsxSheets={() => [funnelToSheet(kpis)]}
+            />
           </div>
 
           <div className="space-y-3">
@@ -415,25 +440,35 @@ export function AdvancedInsightsCharts({ brand, posts }: AdvancedInsightsChartsP
                   : "Publish hour distribution from Meta CSV"}
               </p>
             </div>
-            <div className="inline-flex rounded-lg border border-[#E5E3DC] bg-[#F7F6F2] p-0.5 text-[11px] dark:border-[#2E2E2A] dark:bg-[#111110]">
-              <button
-                type="button"
-                onClick={() => setHourMetric("avgViews")}
-                className={`rounded-md px-2 py-1 font-semibold ${
-                  hourMetric === "avgViews" ? activePillClass : "text-[#5F5E5A] dark:text-[#A3A199]"
-                }`}
-              >
-                Avg Views
-              </button>
-              <button
-                type="button"
-                onClick={() => setHourMetric("totalViews")}
-                className={`rounded-md px-2 py-1 font-semibold ${
-                  hourMetric === "totalViews" ? activePillClass : "text-[#5F5E5A] dark:text-[#A3A199]"
-                }`}
-              >
-                Total Views
-              </button>
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="inline-flex rounded-lg border border-[#E5E3DC] bg-[#F7F6F2] p-0.5 text-[11px] dark:border-[#2E2E2A] dark:bg-[#111110]">
+                <button
+                  type="button"
+                  onClick={() => setHourMetric("avgViews")}
+                  className={`rounded-md px-2 py-1 font-semibold ${
+                    hourMetric === "avgViews" ? activePillClass : "text-[#5F5E5A] dark:text-[#A3A199]"
+                  }`}
+                >
+                  Avg Views
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setHourMetric("totalViews")}
+                  className={`rounded-md px-2 py-1 font-semibold ${
+                    hourMetric === "totalViews" ? activePillClass : "text-[#5F5E5A] dark:text-[#A3A199]"
+                  }`}
+                >
+                  Total Views
+                </button>
+              </div>
+              <ChartActionBar
+                compact
+                label="Best Time to Post (Publish Hour)"
+                fileSlug={`${slugBrand}-publish-hours-${todayIso}`}
+                getAiText={() => formatPublishHoursForAi(brand, hourStats, hourMetric)}
+                getCsv={() => publishHoursToCsv(hourStats)}
+                getXlsxSheets={() => [publishHoursToSheet(hourStats)]}
+              />
             </div>
           </div>
 
@@ -481,26 +516,36 @@ export function AdvancedInsightsCharts({ brand, posts }: AdvancedInsightsChartsP
               <Trophy className="h-4 w-4 text-[#D97706]" aria-hidden="true" />
               Top 10 Posts Leaderboard
             </h3>
-            <div className="flex flex-wrap items-center gap-1 rounded-lg border border-[#E5E3DC] bg-[#F7F6F2] p-0.5 text-[11px] dark:border-[#2E2E2A] dark:bg-[#111110]">
-              {(
-                [
-                  ["views", "Views"],
-                  ["netFollows", "Follows"],
-                  ["interactions", "Interactions"],
-                  ["avgSecondsViewed", "Avg Watch"],
-                ] as const
-              ).map(([id, label]) => (
-                <button
-                  key={id}
-                  type="button"
-                  onClick={() => setLeaderMetric(id)}
-                  className={`rounded-md px-2 py-1 font-semibold ${
-                    leaderMetric === id ? activePillClass : "text-[#5F5E5A] dark:text-[#A3A199]"
-                  }`}
-                >
-                  {label}
-                </button>
-              ))}
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="flex flex-wrap items-center gap-1 rounded-lg border border-[#E5E3DC] bg-[#F7F6F2] p-0.5 text-[11px] dark:border-[#2E2E2A] dark:bg-[#111110]">
+                {(
+                  [
+                    ["views", "Views"],
+                    ["netFollows", "Follows"],
+                    ["interactions", "Interactions"],
+                    ["avgSecondsViewed", "Avg Watch"],
+                  ] as const
+                ).map(([id, label]) => (
+                  <button
+                    key={id}
+                    type="button"
+                    onClick={() => setLeaderMetric(id)}
+                    className={`rounded-md px-2 py-1 font-semibold ${
+                      leaderMetric === id ? activePillClass : "text-[#5F5E5A] dark:text-[#A3A199]"
+                    }`}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+              <ChartActionBar
+                compact
+                label="Top 10 Posts Leaderboard"
+                fileSlug={`${slugBrand}-top10-${leaderMetric}-${todayIso}`}
+                getAiText={() => formatLeaderboardForAi(brand, leaderboardPosts, leaderMetric)}
+                getCsv={() => leaderboardToCsv(leaderboardPosts)}
+                getXlsxSheets={() => [leaderboardToSheet(leaderboardPosts)]}
+              />
             </div>
           </div>
 
@@ -555,13 +600,25 @@ export function AdvancedInsightsCharts({ brand, posts }: AdvancedInsightsChartsP
         {/* Distribution Buckets + Post Type Split */}
         <section className="flex flex-col gap-5 rounded-xl border border-[#E5E3DC] bg-white p-5 dark:border-[#2E2E2A] dark:bg-[#1A1A18]">
           <div>
-            <h3 className="flex items-center gap-1.5 text-sm font-semibold text-[#171715] dark:text-[#F5F4EF]">
-              <Layers className="h-4 w-4 text-[#5F5E5A] dark:text-[#A3A199]" aria-hidden="true" />
-              Distribution Multiplier Tiers
-            </h3>
-            <p className="mt-0.5 text-xs text-[#5F5E5A] dark:text-[#A3A199]">
-              Meta performance score vs page baseline
-            </p>
+            <div className="flex flex-wrap items-start justify-between gap-2">
+              <div>
+                <h3 className="flex items-center gap-1.5 text-sm font-semibold text-[#171715] dark:text-[#F5F4EF]">
+                  <Layers className="h-4 w-4 text-[#5F5E5A] dark:text-[#A3A199]" aria-hidden="true" />
+                  Distribution Multiplier Tiers
+                </h3>
+                <p className="mt-0.5 text-xs text-[#5F5E5A] dark:text-[#A3A199]">
+                  Meta performance score vs page baseline
+                </p>
+              </div>
+              <ChartActionBar
+                compact
+                label="Distribution Tiers & Formats"
+                fileSlug={`${slugBrand}-distribution-formats-${todayIso}`}
+                getAiText={() => formatDistributionAndFormatsForAi(brand, distBuckets, typeBreakdown)}
+                getCsv={() => tiersAndFormatsToCsv(distBuckets, typeBreakdown)}
+                getXlsxSheets={() => tiersAndFormatsToSheets(distBuckets, typeBreakdown)}
+              />
+            </div>
             <div className="mt-3 space-y-2.5">
               {distBuckets.map((b) => (
                 <div key={b.id}>
@@ -670,14 +727,22 @@ export function AdvancedInsightsCharts({ brand, posts }: AdvancedInsightsChartsP
                 className="w-44 rounded-lg border border-[#E5E3DC] bg-[#FAF9F6] py-1 pl-8 pr-2.5 text-xs text-[#171715] dark:border-[#2E2E2A] dark:bg-[#141412] dark:text-[#F5F4EF]"
               />
             </label>
-            <button
-              type="button"
-              onClick={handleExportPostsCsv}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[#E5E3DC] bg-white px-2.5 py-1 text-xs font-semibold text-[#171715] hover:border-[#171715] dark:border-[#2E2E2A] dark:bg-[#222220] dark:text-[#F5F4EF]"
-            >
-              <Download className="h-3.5 w-3.5" aria-hidden="true" />
-              Export Posts CSV
-            </button>
+            <ChartActionBar
+              compact
+              label={`Content Performance Table (${filteredPosts.length} posts)`}
+              fileSlug={`${slugBrand}-content-posts-${typeFilter.toLowerCase()}-${todayIso}`}
+              getAiText={() =>
+                formatContentPostsForAi(
+                  brand,
+                  filteredPosts,
+                  searchQuery.trim()
+                    ? `${typeFilter}, search: "${searchQuery.trim()}"`
+                    : `${typeFilter} posts`
+                )
+              }
+              getCsv={() => serializeContentPostsCsv(filteredPosts)}
+              getXlsxSheets={() => [contentPostsToSheet(filteredPosts)]}
+            />
           </div>
         </div>
 

@@ -22,6 +22,7 @@ import {
   Trash2,
   X,
 } from "lucide-react";
+import { ChartActionBar } from "@/components/ChartActionBar";
 import { PixelCortexWorkspace } from "@/components/PixelCortexWorkspace";
 import { PIXEL_CORTEX_EPISODES } from "@/data/pixelCortexData";
 import {
@@ -37,16 +38,21 @@ import { parseApiJson } from "@/lib/safeJson";
 import type { PixelCortexTab, StudioBrand } from "@/types";
 import {
   TOPICS_STORAGE_KEY,
+  buildEpisodeNumberMap,
   computeTopicStats,
   createDefaultTopicsEnvelope,
   filterTopics,
+  formatEpisodeCode,
   formatFbPostText,
   formatTopicDate,
+  formatTopicsCsv,
   formatTopicsForPrompt,
   getUpcomingFbSchedule,
   normalizeDriveUrl,
   normalizeStoredTopicsEnvelope,
   slugifyTopicId,
+  sortTopics,
+  topicsToXlsxRows,
   type StoredTopicsEnvelope,
   type TopicBackupFilter,
   type TopicSortOrder,
@@ -122,7 +128,6 @@ export function TopicsTableView({ onOpenInStudio }: TopicsTableViewProps) {
   const [dataSource, setDataSource] = useState<"gsheet" | "seed">("seed");
   const [isSyncing, setIsSyncing] = useState(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
-  const [copiedAllTopics, setCopiedAllTopics] = useState(false);
 
   const syncFromApi = useCallback(async () => {
     setIsSyncing(true);
@@ -375,17 +380,15 @@ export function TopicsTableView({ onOpenInStudio }: TopicsTableViewProps) {
     }
   };
 
-  const handleCopyAllTopics = async () => {
-    try {
-      await navigator.clipboard.writeText(formatTopicsForPrompt(envelope.topics));
-      setCopiedAllTopics(true);
-      window.setTimeout(() => {
-        setCopiedAllTopics(false);
-      }, 2000);
-    } catch {
-      // Ignore clipboard permission failures
-    }
-  };
+  const orderedAllTopics = useMemo(
+    () => sortTopics(envelope.topics, sortOrder),
+    [envelope.topics, sortOrder]
+  );
+
+  const episodeNumberMap = useMemo(
+    () => buildEpisodeNumberMap(envelope.topics),
+    [envelope.topics]
+  );
 
   const handleCopyFbPost = async (item: StudioTopicItem) => {
     try {
@@ -529,24 +532,18 @@ export function TopicsTableView({ onOpenInStudio }: TopicsTableViewProps) {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={() => void handleCopyAllTopics()}
-            title="Copy all topics formatted for ChatGPT / AI memory"
-            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#E5E3DC] bg-white px-3 text-xs font-semibold text-[#171715] transition-colors hover:border-[#D94826] hover:text-[#D94826] dark:border-[#2E2E2A] dark:bg-[#222220] dark:text-[#F5F4EF] dark:hover:border-[#E85D3B] dark:hover:text-[#E85D3B]"
-          >
-            {copiedAllTopics ? (
-              <>
-                <Check className="h-3.5 w-3.5 text-emerald-600" aria-hidden="true" />
-                <span>Copied ({envelope.topics.length})</span>
-              </>
-            ) : (
-              <>
-                <Copy className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Copy Topics</span>
-              </>
-            )}
-          </button>
+          <ChartActionBar
+            label={`All System Shapers Episodes (${orderedAllTopics.length})`}
+            fileSlug={`system-shapers-episodes-${new Date().toISOString().slice(0, 10)}`}
+            getAiText={() => formatTopicsForPrompt(orderedAllTopics)}
+            getCsv={() => formatTopicsCsv(orderedAllTopics)}
+            getXlsxSheets={() => [
+              {
+                name: "System Shapers Episodes",
+                ...topicsToXlsxRows(orderedAllTopics),
+              },
+            ]}
+          />
 
           <button
             type="button"
@@ -1071,7 +1068,7 @@ export function TopicsTableView({ onOpenInStudio }: TopicsTableViewProps) {
             <table className="w-full border-collapse text-left text-sm">
               <thead>
                 <tr className="border-b border-[#E5E3DC] bg-[#F9F8F5] text-xs font-semibold uppercase tracking-wider text-[#5F5E5A] dark:border-[#2E2E2A] dark:bg-[#222220] dark:text-[#A3A199]">
-                  <th className="w-12 px-4 py-3 text-center">#</th>
+                  <th className="w-20 px-4 py-3 text-center">Reel #</th>
                   <th className="min-w-[260px] px-4 py-3">Topic / Episode</th>
                   <th className="min-w-[175px] px-4 py-3">Series</th>
                   <th className="w-24 px-4 py-3">Duration</th>
@@ -1082,15 +1079,16 @@ export function TopicsTableView({ onOpenInStudio }: TopicsTableViewProps) {
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#ECEAE4] dark:divide-[#2E2E2A]">
-                {filteredTopics.map((item, idx) => {
+                {filteredTopics.map((item) => {
                   const validDriveUrl = normalizeDriveUrl(item.gdriveUrl);
+                  const epCode = formatEpisodeCode(episodeNumberMap.get(item.id));
                   return (
                     <tr
                       key={item.id}
                       className="transition-colors hover:bg-[#FAF9F6] dark:hover:bg-[#20201D]"
                     >
-                      <td className="px-4 py-3.5 text-center font-mono text-xs tabular-nums text-[#5F5E5A] dark:text-[#A3A199]">
-                        {idx + 1}
+                      <td className="px-4 py-3.5 text-center font-mono text-xs font-semibold tabular-nums whitespace-nowrap text-[#D94826] dark:text-[#F49A83]">
+                        {epCode}
                       </td>
 
                       <td className="px-4 py-3.5">

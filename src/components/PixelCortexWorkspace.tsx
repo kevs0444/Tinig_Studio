@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { Check, Cloud, Copy, ExternalLink, Layers, Plus, Search, ShieldCheck, Sparkles, Subtitles, X } from "lucide-react";
+import { ChartActionBar } from "@/components/ChartActionBar";
 import { PageInsightsView } from "@/components/PageInsightsView";
 import {
   PIXEL_CORTEX_ASSETS,
@@ -227,16 +228,56 @@ export function PixelCortexWorkspace({
     );
   };
 
-  const handleCopyTopicsList = () => {
-    const lines = [
-      `Pixel Cortex Episodes (${episodes.length} total — pure_pixel_only, Zero Voiceover):`,
+  const buildPcEpisodesAiText = () =>
+    [
+      `# Pixel Cortex — Episodes List (${episodes.length} total · pure_pixel_only, Zero Voiceover)`,
+      "Use this list to avoid duplicates when planning new science/anatomy pixel-art episodes:",
+      "",
+      "| # | Episode ID | Title | Duration | Status | Drive Backup |",
+      "| ---: | --- | --- | ---: | --- | --- |",
       ...episodes.map(
         (ep, idx) =>
-          `${idx + 1}. [${ep.episodeId}] ${ep.title} (${ep.durationSec}s) — ${getStatusLabel(ep.status)}`
+          `| ${idx + 1} | ${ep.episodeId} | ${ep.title.replace(/\|/g, "\\|")} | ${ep.durationSec}s | ${getStatusLabel(ep.status)} | ${ep.gdriveBackedUp ? "Yes" : "No"} |`
       ),
-    ];
-    void handleCopy("pc_topics_list", lines.join("\n"));
+    ].join("\n");
+
+  const buildPcEpisodesCsv = () => {
+    const esc = (v: string | number) => {
+      const s = String(v ?? "");
+      return s.includes(",") || s.includes('"') || s.includes("\n")
+        ? `"${s.replace(/"/g, '""')}"`
+        : s;
+    };
+    const headers = ["#", "Episode ID", "Title", "Duration (sec)", "Status", "Drive Backed Up", "Drive URL", "Backup Notes"];
+    const rows = episodes.map((ep, idx) => [
+      idx + 1,
+      ep.episodeId,
+      ep.title,
+      ep.durationSec,
+      getStatusLabel(ep.status),
+      ep.gdriveBackedUp ? "Yes" : "No",
+      ep.gdriveUrl || "",
+      ep.backupNotes || "",
+    ]);
+    return [headers.map(esc).join(","), ...rows.map((r) => r.map(esc).join(","))].join("\n") + "\n";
   };
+
+  const buildPcEpisodesXlsxSheets = () => [
+    {
+      name: "Pixel Cortex Episodes",
+      headers: ["#", "Episode ID", "Title", "Duration (sec)", "Status", "Drive Backed Up", "Drive URL", "Backup Notes"],
+      rows: episodes.map((ep, idx) => [
+        idx + 1,
+        ep.episodeId,
+        ep.title,
+        ep.durationSec,
+        getStatusLabel(ep.status),
+        ep.gdriveBackedUp ? "Yes" : "No",
+        ep.gdriveUrl || "",
+        ep.backupNotes || "",
+      ]),
+    },
+  ];
 
   const handleAddIdea = (e: React.FormEvent) => {
     e.preventDefault();
@@ -376,23 +417,13 @@ export function PixelCortexWorkspace({
                 />
               </div>
               <div className="flex flex-wrap items-center gap-2">
-                <button
-                  type="button"
-                  onClick={handleCopyTopicsList}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-[#E5E3DC] bg-white px-3 py-1.5 text-xs font-semibold text-[#171715] hover:border-[#7C3AED] hover:text-[#6D28D9] dark:border-[#2E2E2A] dark:bg-[#222220] dark:text-[#F5F4EF] dark:hover:border-[#A78BFA]"
-                >
-                  {copiedId === "pc_topics_list" ? (
-                    <>
-                      <Check className="h-3.5 w-3.5 text-[#16A34A]" aria-hidden="true" />
-                      Copied Topics
-                    </>
-                  ) : (
-                    <>
-                      <Copy className="h-3.5 w-3.5" aria-hidden="true" />
-                      Copy Topics
-                    </>
-                  )}
-                </button>
+                <ChartActionBar
+                  label={`All Pixel Cortex Episodes (${episodes.length})`}
+                  fileSlug={`pixel-cortex-episodes-${new Date().toISOString().slice(0, 10)}`}
+                  getAiText={buildPcEpisodesAiText}
+                  getCsv={buildPcEpisodesCsv}
+                  getXlsxSheets={buildPcEpisodesXlsxSheets}
+                />
                 <button
                   type="button"
                   onClick={() => setShowAddForm((prev) => !prev)}

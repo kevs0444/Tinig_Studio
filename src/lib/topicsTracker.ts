@@ -300,18 +300,50 @@ export function normalizeStoredTopicsEnvelope(
   };
 }
 
+function getCanonicalSortTuple(item: StudioTopicItem): [number, number, string] {
+  const m = item.id.match(/^ep(\d+)[-_]/i);
+  // Explicit epNNN slugs always sort in true numeric order after pre-ep044 legacy slugs
+  if (m) {
+    return [1, Number.parseInt(m[1], 10), item.title];
+  }
+  return [0, item.createdAtMs || 0, item.title];
+}
+
+export function compareTopicsOldestFirst(a: StudioTopicItem, b: StudioTopicItem): number {
+  const [groupA, valA, titleA] = getCanonicalSortTuple(a);
+  const [groupB, valB, titleB] = getCanonicalSortTuple(b);
+  if (groupA !== groupB) return groupA - groupB;
+  if (valA !== valB) return valA - valB;
+  return titleA.localeCompare(titleB);
+}
+
+/**
+ * Assigns continuous, gap-free reel numbers (`1..N`, formatted `EP001..EP059`)
+ * in true chronological order, preserving original backend IDs & Drive folder links.
+ */
+export function buildEpisodeNumberMap(topics: StudioTopicItem[]): Map<string, number> {
+  const ordered = [...topics].sort(compareTopicsOldestFirst);
+  const map = new Map<string, number>();
+  ordered.forEach((item, idx) => {
+    map.set(item.id, idx + 1);
+  });
+  return map;
+}
+
+export function formatEpisodeCode(num: number | undefined): string {
+  if (!num || !Number.isFinite(num) || num <= 0) return "—";
+  return `EP${String(Math.round(num)).padStart(3, "0")}`;
+}
+
 export function sortTopics(
   topics: StudioTopicItem[],
   sortOrder: TopicSortOrder
 ): StudioTopicItem[] {
-  return [...topics].sort((a, b) => {
-    const diff =
-      sortOrder === "oldest"
-        ? a.createdAtMs - b.createdAtMs
-        : b.createdAtMs - a.createdAtMs;
-    if (diff !== 0) return diff;
-    return a.title.localeCompare(b.title);
-  });
+  return [...topics].sort((a, b) =>
+    sortOrder === "oldest"
+      ? compareTopicsOldestFirst(a, b)
+      : compareTopicsOldestFirst(b, a)
+  );
 }
 
 export function filterTopics(
@@ -423,27 +455,114 @@ const STATUS_LABEL_MAP = new Map<TopicProductionStatus, string>(
 );
 
 export function formatTopicsForPrompt(topics: StudioTopicItem[]): string {
+  const epMap = buildEpisodeNumberMap(topics);
   const lines: string[] = [
-    `SYSTEM SHAPERS — Existing Topics List (${topics.length} total)`,
-    "Use this list to remember all topics we already have and avoid duplicates when suggesting new scripts or ideas:",
+    `SYSTEM SHAPERS — Existing Reels & Topics List (${topics.length} total: EP001–${formatEpisodeCode(topics.length)})`,
+    "Use this list to remember all episodes we already have and avoid duplicates when suggesting new scripts or ideas:",
     "",
   ];
 
-  let idx = 1;
   for (const series of TOPIC_SERIES_LIST) {
-    const items = topics.filter((t) => t.series === series);
+    const items = topics
+      .filter((t) => t.series === series)
+      .sort((a, b) => (epMap.get(a.id) ?? 0) - (epMap.get(b.id) ?? 0));
     if (items.length === 0) continue;
     lines.push(`## ${series} (${items.length})`);
     for (const item of items) {
+      const epCode = formatEpisodeCode(epMap.get(item.id));
       const statusLabel = STATUS_LABEL_MAP.get(item.status) ?? item.status;
       const meta = [item.durationLabel, statusLabel].filter(Boolean).join(" · ");
-      lines.push(`${idx}. ${item.title}${meta ? ` [${meta}]` : ""}`);
-      idx++;
+      lines.push(`- ${epCode} · ${item.title}${meta ? ` [${meta}]` : ""}`);
     }
     lines.push("");
   }
 
   return lines.join("\n").trim();
+}
+
+function escapeTopicCsvCell(value: string | number | null | undefined): string {
+  const s = value === null || value === undefined ? "" : String(value);
+  if (s.includes(",") || s.includes('"') || s.includes("\n")) {
+    return `"${s.replace(/"/g, '""')}"`;
+  }
+  return s;
+}
+
+export function formatTopicsCsv(topics: StudioTopicItem[]): string {
+  const epMap = buildEpisodeNumberMap(topics);
+  const headers = [
+    "Reel #",
+    "ID",
+    "Title",
+    "Series",
+    "Duration",
+    "Status",
+    "Date",
+    "Drive Backed Up",
+    "Drive URL",
+    "QA Overall",
+    "QA Hook",
+    "Voice File",
+    "Notes",
+  ];
+  const rows = topics.map((item) => [
+    formatEpisodeCode(epMap.get(item.id)),
+    item.id,
+    item.title,
+    item.series,
+    item.durationLabel,
+    STATUS_LABEL_MAP.get(item.status) ?? item.status,
+    formatTopicDate(item.createdAtMs),
+    item.gdriveBackedUp ? "Yes" : "No",
+    item.gdriveUrl,
+    item.qaOverall ?? "",
+    item.qaHook ?? "",
+    item.voiceFile,
+    item.notes,
+  ]);
+  return (
+    [headers.map(escapeTopicCsvCell).join(","), ...rows.map((r) => r.map(escapeTopicCsvCell).join(","))].join("\n") +
+    "\n"
+  );
+}
+
+export function topicsToXlsxRows(topics: StudioTopicItem[]): {
+  headers: string[];
+  rows: (string | number)[][];
+} {
+  const epMap = buildEpisodeNumberMap(topics);
+  return {
+    headers: [
+      "Reel #",
+      "ID",
+      "Title",
+      "Series",
+      "Duration",
+      "Status",
+      "Date",
+      "Drive Backed Up",
+      "Drive URL",
+      "QA Overall",
+      "QA Hook",
+      "Voice File",
+      "Notes",
+    ],
+    rows: topics.map((item) => [
+      formatEpisodeCode(epMap.get(item.id)),
+      item.id,
+      item.title,
+      item.series,
+      item.durationLabel,
+      STATUS_LABEL_MAP.get(item.status) ?? item.status,
+      formatTopicDate(item.createdAtMs),
+      item.gdriveBackedUp ? "Yes" : "No",
+      item.gdriveUrl,
+      item.qaOverall ?? "",
+      item.qaHook ?? "",
+      item.voiceFile,
+      item.notes,
+    ]),
+  };
 }
 
 export function formatTopicDate(createdAtMs: number): string {

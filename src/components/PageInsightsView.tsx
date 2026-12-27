@@ -8,18 +8,24 @@ import {
   ArrowUpRight,
   BarChart3,
   Calendar,
+  Check,
   CheckCircle2,
+  ChevronDown,
   Cloud,
+  Copy,
   Database,
   Download,
   ExternalLink,
+  FileCode2,
   FileSpreadsheet,
+  FileText,
   RefreshCw,
   TrendingUp,
   Upload,
   X,
 } from "lucide-react";
 import { AdvancedInsightsCharts } from "@/components/AdvancedInsightsCharts";
+import { ChartActionBar, copyTextWithFallback } from "@/components/ChartActionBar";
 import { InsightsChart } from "@/components/InsightsChart";
 import {
   CONTENT_POSTS_STORAGE_KEYS,
@@ -30,6 +36,13 @@ import {
   getSeededContentPostsForBrand,
   getSeededInsightsForBrand,
 } from "@/data/insightsData";
+import {
+  buildFullAiInsightsReport,
+  buildFullInsightsJson,
+  buildFullWorkbookSheets,
+  formatTimeSeriesForAi,
+  timeSeriesToSheet,
+} from "@/lib/insightsAiExport";
 import {
   aggregateInsightRows,
   computeAggregatedKpis,
@@ -42,6 +55,7 @@ import {
   parseMetaInsightsCsv,
   serializeAggregatedInsightsCsv,
 } from "@/lib/metaInsightsCsv";
+import { downloadTextFile, downloadXlsxFile } from "@/lib/xlsxExport";
 import { parseApiJson } from "@/lib/safeJson";
 import type {
   ContentPostInsight,
@@ -199,6 +213,9 @@ export function PageInsightsView({ brand, onSwitchBrand }: PageInsightsViewProps
   const [showMovingAvg, setShowMovingAvg] = useState(true);
   const [showAverageLine, setShowAverageLine] = useState(true);
   const [tableSortDesc, setTableSortDesc] = useState(true);
+  const [fullCopied, setFullCopied] = useState(false);
+  const [exportMenuOpen, setExportMenuOpen] = useState(false);
+  const exportMenuRef = useRef<HTMLDivElement | null>(null);
 
   const [dragHoverTarget, setDragHoverTarget] = useState<StudioBrand | null>(null);
   const [stagedUploads, setStagedUploads] = useState<StagedCsvUpload[]>([]);
@@ -266,8 +283,20 @@ export function PageInsightsView({ brand, onSwitchBrand }: PageInsightsViewProps
     setContentPosts(readStoredContentPosts(brand));
     setSaveBanner(null);
     setParseError(null);
+    setExportMenuOpen(false);
     void fetchFromSheet();
   }, [brand, fetchFromSheet]);
+
+  useEffect(() => {
+    if (!exportMenuOpen) return;
+    const onDocClick = (e: MouseEvent) => {
+      if (exportMenuRef.current && !exportMenuRef.current.contains(e.target as Node)) {
+        setExportMenuOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", onDocClick);
+    return () => document.removeEventListener("mousedown", onDocClick);
+  }, [exportMenuOpen]);
 
   const availableMetrics = useMemo(() => listAvailableMetrics(rows), [rows]);
 
@@ -490,21 +519,68 @@ export function PageInsightsView({ brand, onSwitchBrand }: PageInsightsViewProps
     }
   };
 
+  const slugBrand = isPixelCortex ? "pixel-cortex" : "system-shapers";
+  const slugMetric = selectedMetric.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+  const todayIso = new Date().toISOString().slice(0, 10);
+
+  const exportContext = useMemo(
+    () => ({
+      brand,
+      metric: selectedMetric,
+      granularity,
+      rangeLabel: rangeBadgeText,
+      reportLabel: INSIGHTS_REPORT_LABELS[brand],
+      points: aggregatedPoints,
+      kpis,
+      contentPosts,
+    }),
+    [brand, selectedMetric, granularity, rangeBadgeText, aggregatedPoints, kpis, contentPosts]
+  );
+
+  const handleCopyFullAiReport = async () => {
+    const md = buildFullAiInsightsReport(exportContext);
+    const ok = await copyTextWithFallback(md);
+    if (ok) {
+      setFullCopied(true);
+      window.setTimeout(() => setFullCopied(false), 1800);
+    }
+  };
+
   const handleExportCleanCsv = () => {
     if (aggregatedPoints.length === 0) return;
     const csvText = serializeAggregatedInsightsCsv(aggregatedPoints, filteredRows, granularity);
-    const blob = new Blob([csvText], { type: "text/csv;charset=utf-8;" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    const slugBrand = isPixelCortex ? "pixel-cortex" : "system-shapers";
-    const slugMetric = selectedMetric.toLowerCase().replace(/[^a-z0-9]+/g, "-");
-    const today = new Date().toISOString().slice(0, 10);
-    a.href = url;
-    a.download = `${slugBrand}-${slugMetric}-${granularity}-${range}-${today}.csv`;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    URL.revokeObjectURL(url);
+    downloadTextFile(
+      `${slugBrand}-${slugMetric}-${granularity}-${range}-${todayIso}.csv`,
+      csvText,
+      "text/csv;charset=utf-8;"
+    );
+    setExportMenuOpen(false);
+  };
+
+  const handleExportFullXlsx = () => {
+    downloadXlsxFile(
+      `${slugBrand}-insights-report-${todayIso}.xlsx`,
+      buildFullWorkbookSheets(exportContext)
+    );
+    setExportMenuOpen(false);
+  };
+
+  const handleExportFullMarkdown = () => {
+    downloadTextFile(
+      `${slugBrand}-insights-ai-report-${todayIso}.md`,
+      buildFullAiInsightsReport(exportContext),
+      "text/markdown;charset=utf-8;"
+    );
+    setExportMenuOpen(false);
+  };
+
+  const handleExportFullJson = () => {
+    downloadTextFile(
+      `${slugBrand}-insights-data-${todayIso}.json`,
+      buildFullInsightsJson(exportContext),
+      "application/json;charset=utf-8;"
+    );
+    setExportMenuOpen(false);
   };
 
   const primaryBtnClass = isPixelCortex
@@ -573,13 +649,100 @@ export function PageInsightsView({ brand, onSwitchBrand }: PageInsightsViewProps
             </a>
             <button
               type="button"
-              onClick={handleExportCleanCsv}
-              disabled={filteredRows.length === 0}
-              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold disabled:opacity-50 ${primaryBtnClass}`}
+              onClick={() => void handleCopyFullAiReport()}
+              disabled={filteredRows.length === 0 && contentPosts.length === 0}
+              className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors disabled:opacity-50 ${
+                fullCopied
+                  ? "border-[#16A34A] bg-[#F0FDF4] text-[#166534] dark:border-[#22C55E] dark:bg-[#14532D]/40 dark:text-[#86EFAC]"
+                  : "border-[#E5E3DC] bg-white text-[#171715] hover:border-[#171715] dark:border-[#2E2E2A] dark:bg-[#222220] dark:text-[#F5F4EF]"
+              }`}
             >
-              <Download className="h-3.5 w-3.5" aria-hidden="true" />
-              Export Clean CSV
+              {fullCopied ? (
+                <Check className="h-3.5 w-3.5" aria-hidden="true" />
+              ) : (
+                <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+              )}
+              {fullCopied ? "Copied Full Report!" : "Copy Full AI Report"}
             </button>
+
+            <div className="relative" ref={exportMenuRef}>
+              <button
+                type="button"
+                onClick={() => setExportMenuOpen((prev) => !prev)}
+                disabled={filteredRows.length === 0 && contentPosts.length === 0}
+                aria-expanded={exportMenuOpen}
+                aria-haspopup="menu"
+                className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold disabled:opacity-50 ${primaryBtnClass}`}
+              >
+                <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                Export
+                <ChevronDown className="h-3.5 w-3.5 opacity-80" aria-hidden="true" />
+              </button>
+
+              {exportMenuOpen && (
+                <div
+                  role="menu"
+                  className="absolute right-0 z-30 mt-1.5 w-56 rounded-xl border border-[#E5E3DC] bg-white p-1.5 shadow-lg dark:border-[#2E2E2A] dark:bg-[#1A1A18]"
+                >
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={handleExportFullXlsx}
+                    className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-xs font-medium text-[#171715] hover:bg-[#F3F2EE] dark:text-[#F5F4EF] dark:hover:bg-[#262622]"
+                  >
+                    <FileSpreadsheet className="h-4 w-4 shrink-0 text-[#16A34A]" aria-hidden="true" />
+                    <div>
+                      <div className="font-semibold">Full Workbook (.xlsx)</div>
+                      <div className="text-[10px] text-[#5F5E5A] dark:text-[#A3A199]">
+                        All KPIs, charts &amp; posts sheets
+                      </div>
+                    </div>
+                  </button>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={handleExportCleanCsv}
+                    className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-xs font-medium text-[#171715] hover:bg-[#F3F2EE] dark:text-[#F5F4EF] dark:hover:bg-[#262622]"
+                  >
+                    <Download className="h-4 w-4 shrink-0 text-[#2563EB]" aria-hidden="true" />
+                    <div>
+                      <div className="font-semibold">Time Series (.csv)</div>
+                      <div className="text-[10px] text-[#5F5E5A] dark:text-[#A3A199]">
+                        Filtered {selectedMetric} ({granularity})
+                      </div>
+                    </div>
+                  </button>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={handleExportFullMarkdown}
+                    className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-xs font-medium text-[#171715] hover:bg-[#F3F2EE] dark:text-[#F5F4EF] dark:hover:bg-[#262622]"
+                  >
+                    <FileText className="h-4 w-4 shrink-0 text-[#7C3AED]" aria-hidden="true" />
+                    <div>
+                      <div className="font-semibold">AI Report (.md)</div>
+                      <div className="text-[10px] text-[#5F5E5A] dark:text-[#A3A199]">
+                        Clean Markdown for AI tools
+                      </div>
+                    </div>
+                  </button>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={handleExportFullJson}
+                    className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-xs font-medium text-[#171715] hover:bg-[#F3F2EE] dark:text-[#F5F4EF] dark:hover:bg-[#262622]"
+                  >
+                    <FileCode2 className="h-4 w-4 shrink-0 text-[#D97706]" aria-hidden="true" />
+                    <div>
+                      <div className="font-semibold">Structured Data (.json)</div>
+                      <div className="text-[10px] text-[#5F5E5A] dark:text-[#A3A199]">
+                        Typed JSON for scripts / AI
+                      </div>
+                    </div>
+                  </button>
+                </div>
+              )}
+            </div>
           </div>
         </div>
 
@@ -1069,6 +1232,14 @@ export function PageInsightsView({ brand, onSwitchBrand }: PageInsightsViewProps
           <span className="font-mono text-[11px] text-[#5F5E5A] dark:text-[#A3A199]">
             {rangeBadgeText}
           </span>
+          <ChartActionBar
+            compact
+            label={`${selectedMetric} (${granularity}) Chart`}
+            fileSlug={`${slugBrand}-${slugMetric}-${granularity}-${range}-${todayIso}`}
+            getAiText={() => formatTimeSeriesForAi(exportContext)}
+            getCsv={() => serializeAggregatedInsightsCsv(aggregatedPoints, filteredRows, granularity)}
+            getXlsxSheets={() => [timeSeriesToSheet(exportContext)]}
+          />
         </div>
 
         {range === "custom" && (
