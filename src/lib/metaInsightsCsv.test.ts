@@ -19,6 +19,7 @@ import {
   computeInsightKpis,
   computePostTypeBreakdown,
   computePublishHourStats,
+  convertMetaPtToPht,
   decodeCsvBuffer,
   filterInsightsByRange,
   listAvailableMetrics,
@@ -85,12 +86,25 @@ describe("Meta Business Suite Page Insights CSV parser & analytics", () => {
     assert.ok(kpis.viralPostCount >= 4);
     assert.ok(kpis.totalWatchHours > 219 && kpis.totalWatchHours < 220);
 
-    const hours = computePublishHourStats(SYSTEM_SHAPERS_SEEDED_POSTS);
-    assert.ok(hours.length >= 8);
+    const hoursPht = computePublishHourStats(SYSTEM_SHAPERS_SEEDED_POSTS, "pht");
+    assert.ok(hoursPht.length >= 8);
     assert.equal(
-      hours.reduce((s, h) => s + h.postCount, 0),
+      hoursPht.reduce((s, h) => s + h.postCount, 0),
       43
     );
+    const noonPht = hoursPht.find((h) => h.hour === 12);
+    const sixPmPht = hoursPht.find((h) => h.hour === 18);
+    assert.equal(noonPht?.label, "12:00 PM");
+    assert.equal(noonPht?.metaPtLabel, "20:00 PT");
+    assert.equal(noonPht?.postCount, 11);
+    assert.equal(noonPht?.medianViews, 371);
+    assert.equal(sixPmPht?.label, "6:00 PM");
+    assert.equal(sixPmPht?.metaPtLabel, "02:00 PT");
+    assert.equal(sixPmPht?.medianViews, 612);
+
+    // DST check: winter PST (UTC-8 -> +16h) vs summer PDT (UTC-7 -> +15h)
+    assert.equal(convertMetaPtToPht("2026-12-25 20:00")?.label12h, "12:00 PM");
+    assert.equal(convertMetaPtToPht("2026-07-01 20:00")?.label12h, "11:00 AM");
 
     const buckets = computeDistributionBuckets(SYSTEM_SHAPERS_SEEDED_POSTS);
     assert.equal(

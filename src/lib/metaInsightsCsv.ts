@@ -63,12 +63,16 @@ export interface ContentSummaryKpis {
   viralPostCount: number;
 }
 
+export type PublishHourTimezone = "pht" | "meta_pt";
+
 export interface PublishHourStat {
   hour: number;
   label: string;
+  metaPtLabel: string;
   postCount: number;
   totalViews: number;
   avgViews: number;
+  medianViews: number;
   netFollows: number;
   engagementRatePct: number;
 }
@@ -739,31 +743,134 @@ export function computeContentSummaryKpis(posts: ContentPostInsight[]): ContentS
   };
 }
 
-export function computePublishHourStats(posts: ContentPostInsight[]): PublishHourStat[] {
+export function formatHour12h(hour: number): string {
+  const h = ((Math.round(hour) % 24) + 24) % 24;
+  if (h === 0) return "12:00 AM";
+  if (h < 12) return `${h}:00 AM`;
+  if (h === 12) return "12:00 PM";
+  return `${h - 12}:00 PM`;
+}
+
+function getTimeZoneOffsetMinutes(utcMs: number, timeZone: string): number {
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hourCycle: "h23",
+  }).formatToParts(new Date(utcMs));
+  const get = (type: string) => Number(parts.find((p) => p.type === type)?.value ?? 0);
+  const asUtc = Date.UTC(get("year"), get("month") - 1, get("day"), get("hour"), get("minute"), get("second"));
+  return Math.round((asUtc - utcMs) / 60_000);
+}
+
+/**
+ * Convert a Meta Business Suite wall-clock publish timestamp (`YYYY-MM-DD HH:MM`,
+ * exported in America/Los_Angeles — PST UTC-8 in winter, PDT UTC-7 in summer)
+ * into exact Philippine Time (`Asia/Manila`, UTC+8, no DST).
+ */
+export function convertMetaPtToPht(publishTime: string): {
+  date: string;
+  time: string;
+  hour: number;
+  label12h: string;
+  ptHour: number;
+  ptOffsetLabel: string;
+} | null {
+  const m = publishTime.trim().match(/^(\d{4})-(\d{2})-(\d{2})[\sT]+(\d{1,2}):(\d{2})/);
+  if (!m) return null;
+  const [, yyyy, mm, dd, hh, mi] = m;
+  const ptHour = Number(hh);
+  const naiveUtcMs = Date.UTC(Number(yyyy), Number(mm) - 1, Number(dd), ptHour, Number(mi), 0);
+  const laOffsetMin = getTimeZoneOffsetMinutes(naiveUtcMs, "America/Los_Angeles");
+  const trueUtcMs = naiveUtcMs - laOffsetMin * 60_000;
+  // Refine once across DST transitions
+  const laOffsetRefined = getTimeZoneOffsetMinutes(trueUtcMs, "America/Los_Angeles");
+  const finalUtcMs = naiveUtcMs - laOffsetRefined * 60_000;
+  const phtParts = new Intl.DateTimeFormat("en-US", {
+    timeZone: "Asia/Manila",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  }).formatToParts(new Date(finalUtcMs));
+  const get = (type: string) => phtParts.find((p) => p.type === type)?.value ?? "00";
+  const phtDate = `${get("year")}-${get("month")}-${get("day")}`;
+  const phtHour = Number(get("hour"));
+  const phtTime = `${phtDate} ${get("hour")}:${get("minute")}`;
+  const ptOffsetLabel = laOffsetRefined === -420 ? "PDT (UTC-7)" : "PST (UTC-8)";
+  return {
+    date: phtDate,
+    time: phtTime,
+    hour: phtHour,
+    label12h: formatHour12h(phtHour),
+    ptHour,
+    ptOffsetLabel,
+  };
+}
+
+function computeMedian(values: number[]): number {
+  if (values.length === 0) return 0;
+  const sorted = [...values].sort((a, b) => a - b);
+  const mid = Math.floor(sorted.length / 2);
+  if (sorted.length % 2 === 1) return Math.round(sorted[mid]);
+  return Math.round((sorted[mid - 1] + sorted[mid]) / 2);
+}
+
+export function computePublishHourStats(
+  posts: ContentPostInsight[],
+  timezone: PublishHourTimezone = "pht"
+): PublishHourStat[] {
   const buckets = new Map<
     number,
-    { count: number; views: number; interactions: number; follows: number }
+    { viewsList: number[]; views: number; interactions: number; follows: number; ptHours: Set<string> }
   >();
   for (const p of posts) {
-    const m = p.publishTime.match(/\s(\d{1,2}):\d{2}/);
-    if (!m) continue;
-    const hour = Number(m[1]);
-    if (!Number.isInteger(hour) || hour < 0 || hour > 23) continue;
-    const b = buckets.get(hour) || { count: 0, views: 0, interactions: 0, follows: 0 };
-    b.count += 1;
+    let hour: number | null = null;
+    let ptLabel = "";
+
+    const converted = convertMetaPtToPht(p.publishTime);
+    if (converted) {
+      hour = timezone === "pht" ? converted.hour : converted.ptHour;
+      ptLabel = `${String(converted.ptHour).padStart(2, "0")}:00 PT`;
+    } else {
+      const m = p.publishTime.match(/\s(\d{1,2}):\d{2}/);
+      if (m) {
+        hour = Number(m[1]);
+        ptLabel = `${String(hour).padStart(2, "0")}:00 PT`;
+      }
+    }
+
+    if (hour === null || !Number.isInteger(hour) || hour < 0 || hour > 23) continue;
+    const b = buckets.get(hour) || {
+      viewsList: [],
+      views: 0,
+      interactions: 0,
+      follows: 0,
+      ptHours: new Set<string>(),
+    };
+    b.viewsList.push(p.views);
     b.views += p.views;
     b.interactions += p.interactions;
     b.follows += p.netFollows;
+    if (ptLabel) b.ptHours.add(ptLabel);
     buckets.set(hour, b);
   }
   return Array.from(buckets.entries())
     .sort((a, b) => a[0] - b[0])
     .map(([hour, b]) => ({
       hour,
-      label: `${String(hour).padStart(2, "0")}:00`,
-      postCount: b.count,
+      label: timezone === "pht" ? formatHour12h(hour) : `${String(hour).padStart(2, "0")}:00 PT`,
+      metaPtLabel: Array.from(b.ptHours).sort().join(" / "),
+      postCount: b.viewsList.length,
       totalViews: Math.round(b.views),
-      avgViews: Math.round(b.views / b.count),
+      avgViews: Math.round(b.views / b.viewsList.length),
+      medianViews: computeMedian(b.viewsList),
       netFollows: Math.round(b.follows),
       engagementRatePct:
         b.views > 0 ? Math.round((b.interactions / b.views) * 10000) / 100 : 0,

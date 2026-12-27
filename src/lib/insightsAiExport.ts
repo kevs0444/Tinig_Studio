@@ -10,6 +10,7 @@ import {
   type DistributionBucket,
   type PostTypeSummary,
   type PublishHourStat,
+  type PublishHourTimezone,
   computeContentSummaryKpis,
   computeDistributionBuckets,
   computePostTypeBreakdown,
@@ -214,36 +215,49 @@ export function funnelToSheet(kpis: ContentSummaryKpis): XlsxSheet {
 export function formatPublishHoursForAi(
   brand: StudioBrand,
   hourStats: PublishHourStat[],
-  sortMetric: "avgViews" | "totalViews"
+  sortMetric: "avgViews" | "totalViews" | "medianViews",
+  timezone: PublishHourTimezone = "pht"
 ): string {
   const best =
     hourStats.length > 0
       ? hourStats.reduce((b, c) => (c[sortMetric] > b[sortMetric] ? c : b))
       : null;
+  const tzLabel =
+    timezone === "pht"
+      ? "Philippine Time · PHT (UTC+8), converted from Meta Pacific Time"
+      : "Raw Meta Export Time (America/Los_Angeles · PT)";
+  const metricName =
+    sortMetric === "medianViews"
+      ? "Median Views"
+      : sortMetric === "totalViews"
+        ? "Total Views"
+        : "Avg Views";
 
   return [
-    `## ${brandDisplayName(brand)} — Best Time to Post (Publish Hour, CSV Export Timezone)`,
+    `## ${brandDisplayName(brand)} — Best Time to Post (${tzLabel})`,
     ...(best
-      ? [`- Top Slot (${sortMetric === "avgViews" ? "Avg Views" : "Total Views"}): **${best.label}** — ${best[sortMetric].toLocaleString()} views across ${best.postCount} post(s), +${best.netFollows} follows`]
+      ? [`- Top Slot (${metricName}): **${best.label}** (${best.metaPtLabel}) — ${best[sortMetric].toLocaleString()} views across ${best.postCount} post(s), +${best.netFollows} follows`]
       : []),
     "",
-    "| Hour | Posts | Total Views | Avg Views | Net Follows | Eng. Rate (%) |",
-    "| --- | ---: | ---: | ---: | ---: | ---: |",
+    "| Upload Hour | Meta PT | Posts | Total Views | Avg Views | Median Views | Net Follows | Eng. Rate (%) |",
+    "| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |",
     ...hourStats.map(
       (h) =>
-        `| ${h.label} | ${h.postCount} | ${h.totalViews.toLocaleString()} | ${h.avgViews.toLocaleString()} | +${h.netFollows} | ${h.engagementRatePct.toFixed(2)}% |`
+        `| ${h.label} | ${h.metaPtLabel} | ${h.postCount} | ${h.totalViews.toLocaleString()} | ${h.avgViews.toLocaleString()} | ${h.medianViews.toLocaleString()} | +${h.netFollows} | ${h.engagementRatePct.toFixed(2)}% |`
     ),
   ].join("\n");
 }
 
 export function publishHoursToCsv(hourStats: PublishHourStat[]): string {
   return toCsv(
-    ["Hour", "Posts", "Total Views", "Avg Views", "Net Follows", "Engagement Rate (%)"],
+    ["Upload Hour (Display)", "Meta PT Hour", "Posts", "Total Views", "Avg Views", "Median Views", "Net Follows", "Engagement Rate (%)"],
     hourStats.map((h) => [
       h.label,
+      h.metaPtLabel,
       h.postCount,
       h.totalViews,
       h.avgViews,
+      h.medianViews,
       h.netFollows,
       h.engagementRatePct,
     ])
@@ -252,13 +266,15 @@ export function publishHoursToCsv(hourStats: PublishHourStat[]): string {
 
 export function publishHoursToSheet(hourStats: PublishHourStat[]): XlsxSheet {
   return {
-    name: "Publish Hours",
-    headers: ["Hour", "Posts", "Total Views", "Avg Views", "Net Follows", "Engagement Rate (%)"],
+    name: "Publish Hours (PHT)",
+    headers: ["Upload Hour (Display)", "Meta PT Hour", "Posts", "Total Views", "Avg Views", "Median Views", "Net Follows", "Engagement Rate (%)"],
     rows: hourStats.map((h) => [
       h.label,
+      h.metaPtLabel,
       h.postCount,
       h.totalViews,
       h.avgViews,
+      h.medianViews,
       h.netFollows,
       h.engagementRatePct,
     ]),
@@ -487,7 +503,7 @@ export function buildFullAiInsightsReport(input: FullReportInput): string {
     sections.push(
       formatLifetimeKpisForAi(input.brand, kpis),
       formatFunnelAndEngagementForAi(input.brand, kpis),
-      formatPublishHoursForAi(input.brand, hours, "avgViews"),
+      formatPublishHoursForAi(input.brand, hours, "medianViews", "pht"),
       formatLeaderboardForAi(input.brand, top10, "views"),
       formatDistributionAndFormatsForAi(input.brand, buckets, formats),
       formatContentPostsForAi(input.brand, input.contentPosts, "All lifetime posts")

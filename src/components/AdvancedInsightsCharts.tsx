@@ -36,6 +36,7 @@ import {
   tiersAndFormatsToSheets,
 } from "@/lib/insightsAiExport";
 import {
+  type PublishHourTimezone,
   computeContentSummaryKpis,
   computeDistributionBuckets,
   computePostTypeBreakdown,
@@ -52,7 +53,7 @@ interface AdvancedInsightsChartsProps {
 }
 
 type LeaderboardMetric = "views" | "netFollows" | "interactions" | "avgSecondsViewed";
-type HourChartMetric = "avgViews" | "totalViews";
+type HourChartMetric = "medianViews" | "avgViews" | "totalViews";
 type PostSortKey =
   | "publishTime"
   | "views"
@@ -94,7 +95,8 @@ export function AdvancedInsightsCharts({ brand, posts }: AdvancedInsightsChartsP
     ? "bg-[#7C3AED] text-white"
     : "bg-[#D94826] text-white";
 
-  const [hourMetric, setHourMetric] = useState<HourChartMetric>("avgViews");
+  const [hourMetric, setHourMetric] = useState<HourChartMetric>("medianViews");
+  const [hourTimezone, setHourTimezone] = useState<PublishHourTimezone>("pht");
   const [leaderMetric, setLeaderMetric] = useState<LeaderboardMetric>("views");
   const [typeFilter, setTypeFilter] = useState<"All" | ContentPostType>("All");
   const [searchQuery, setSearchQuery] = useState("");
@@ -102,13 +104,20 @@ export function AdvancedInsightsCharts({ brand, posts }: AdvancedInsightsChartsP
   const [sortDesc, setSortDesc] = useState(true);
 
   const kpis = useMemo(() => computeContentSummaryKpis(posts), [posts]);
-  const hourStats = useMemo(() => computePublishHourStats(posts), [posts]);
+  const hourStats = useMemo(
+    () => computePublishHourStats(posts, hourTimezone),
+    [posts, hourTimezone]
+  );
   const distBuckets = useMemo(() => computeDistributionBuckets(posts), [posts]);
   const typeBreakdown = useMemo(() => computePostTypeBreakdown(posts), [posts]);
 
   const bestHour = useMemo(() => {
     if (hourStats.length === 0) return null;
-    return hourStats.reduce((best, curr) =>
+    // Prefer slots with >= 2 posts for Median/Avg so a single viral outlier (n=1) doesn't mislead
+    const multiPost = hourStats.filter((h) => h.postCount >= 2);
+    const pool =
+      hourMetric !== "totalViews" && multiPost.length > 0 ? multiPost : hourStats;
+    return pool.reduce((best, curr) =>
       curr[hourMetric] > best[hourMetric] ? curr : best
     );
   }, [hourStats, hourMetric]);
@@ -426,49 +435,76 @@ export function AdvancedInsightsCharts({ brand, posts }: AdvancedInsightsChartsP
 
         {/* Best Publish Hour Chart */}
         <section className="rounded-xl border border-[#E5E3DC] bg-white p-5 dark:border-[#2E2E2A] dark:bg-[#1A1A18]">
-          <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+          <div className="mb-3 flex flex-wrap items-start justify-between gap-2">
             <div>
               <h3 className="flex items-center gap-1.5 text-sm font-semibold text-[#171715] dark:text-[#F5F4EF]">
                 <Clock className="h-4 w-4 text-[#5F5E5A] dark:text-[#A3A199]" aria-hidden="true" />
-                Best Time to Post (Publish Hour)
+                Best Time to Post ({hourTimezone === "pht" ? "Philippine Time · PHT" : "Meta Export · PT"})
               </h3>
               <p className="text-xs text-[#5F5E5A] dark:text-[#A3A199]">
                 {bestHour
-                  ? `Top slot: ${bestHour.label} (${bestHour[hourMetric].toLocaleString()} ${
-                      hourMetric === "avgViews" ? "avg" : "total"
-                    } views across ${bestHour.postCount} post${bestHour.postCount === 1 ? "" : "s"})`
+                  ? `Top slot${hourMetric !== "totalViews" && bestHour.postCount >= 2 ? " (≥2 posts)" : ""}: ${bestHour.label}${
+                      hourTimezone === "pht" ? ` (${bestHour.metaPtLabel})` : ""
+                    } · ${bestHour[hourMetric].toLocaleString()} ${
+                      hourMetric === "medianViews"
+                        ? "median"
+                        : hourMetric === "avgViews"
+                          ? "avg"
+                          : "total"
+                    } views (${bestHour.postCount}p)`
                   : "Publish hour distribution from Meta CSV"}
               </p>
             </div>
-            <div className="flex flex-wrap items-center gap-2">
-              <div className="inline-flex rounded-lg border border-[#E5E3DC] bg-[#F7F6F2] p-0.5 text-[11px] dark:border-[#2E2E2A] dark:bg-[#111110]">
+            <ChartActionBar
+              compact
+              label={`Best Time to Post (${hourTimezone === "pht" ? "PHT" : "Meta PT"})`}
+              fileSlug={`${slugBrand}-publish-hours-${hourTimezone}-${todayIso}`}
+              getAiText={() => formatPublishHoursForAi(brand, hourStats, hourMetric, hourTimezone)}
+              getCsv={() => publishHoursToCsv(hourStats)}
+              getXlsxSheets={() => [publishHoursToSheet(hourStats)]}
+            />
+          </div>
+
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+            <div className="inline-flex rounded-lg border border-[#E5E3DC] bg-[#F7F6F2] p-0.5 text-[11px] dark:border-[#2E2E2A] dark:bg-[#111110]">
+              <button
+                type="button"
+                onClick={() => setHourTimezone("pht")}
+                className={`rounded-md px-2 py-1 font-semibold ${
+                  hourTimezone === "pht" ? activePillClass : "text-[#5F5E5A] dark:text-[#A3A199]"
+                }`}
+              >
+                PH Time (PHT)
+              </button>
+              <button
+                type="button"
+                onClick={() => setHourTimezone("meta_pt")}
+                className={`rounded-md px-2 py-1 font-semibold ${
+                  hourTimezone === "meta_pt" ? activePillClass : "text-[#5F5E5A] dark:text-[#A3A199]"
+                }`}
+              >
+                Meta (PT)
+              </button>
+            </div>
+            <div className="inline-flex rounded-lg border border-[#E5E3DC] bg-[#F7F6F2] p-0.5 text-[11px] dark:border-[#2E2E2A] dark:bg-[#111110]">
+              {(
+                [
+                  ["medianViews", "Median"],
+                  ["avgViews", "Avg"],
+                  ["totalViews", "Total"],
+                ] as const
+              ).map(([id, label]) => (
                 <button
+                  key={id}
                   type="button"
-                  onClick={() => setHourMetric("avgViews")}
+                  onClick={() => setHourMetric(id)}
                   className={`rounded-md px-2 py-1 font-semibold ${
-                    hourMetric === "avgViews" ? activePillClass : "text-[#5F5E5A] dark:text-[#A3A199]"
+                    hourMetric === id ? activePillClass : "text-[#5F5E5A] dark:text-[#A3A199]"
                   }`}
                 >
-                  Avg Views
+                  {label}
                 </button>
-                <button
-                  type="button"
-                  onClick={() => setHourMetric("totalViews")}
-                  className={`rounded-md px-2 py-1 font-semibold ${
-                    hourMetric === "totalViews" ? activePillClass : "text-[#5F5E5A] dark:text-[#A3A199]"
-                  }`}
-                >
-                  Total Views
-                </button>
-              </div>
-              <ChartActionBar
-                compact
-                label="Best Time to Post (Publish Hour)"
-                fileSlug={`${slugBrand}-publish-hours-${todayIso}`}
-                getAiText={() => formatPublishHoursForAi(brand, hourStats, hourMetric)}
-                getCsv={() => publishHoursToCsv(hourStats)}
-                getXlsxSheets={() => [publishHoursToSheet(hourStats)]}
-              />
+              ))}
             </div>
           </div>
 
@@ -478,19 +514,31 @@ export function AdvancedInsightsCharts({ brand, posts }: AdvancedInsightsChartsP
               const pct = Math.max(4, (slot[hourMetric] / maxHourVal) * 100);
               return (
                 <div key={slot.hour} className="flex items-center gap-2.5 text-xs">
-                  <span className="w-11 shrink-0 font-mono font-semibold text-[#171715] dark:text-[#F5F4EF]">
-                    {slot.label}
-                  </span>
+                  <div className="w-[82px] shrink-0 leading-tight">
+                    <div className="font-mono font-semibold text-[#171715] dark:text-[#F5F4EF]">
+                      {slot.label}
+                    </div>
+                    {hourTimezone === "pht" && (
+                      <div className="font-mono text-[9px] text-[#8E8C84] dark:text-[#73726B]">
+                        {slot.metaPtLabel}
+                      </div>
+                    )}
+                  </div>
                   <div className="relative h-5 flex-1 overflow-hidden rounded-md bg-[#F3F2EE] dark:bg-[#262622]">
                     <div
                       className="h-full rounded-md transition-all"
                       style={{
                         width: `${pct}%`,
                         backgroundColor: accentHex,
-                        opacity: isBest ? 1 : 0.62,
+                        opacity: isBest ? 1 : slot.postCount === 1 ? 0.38 : 0.62,
                       }}
                     />
-                    <span className="pointer-events-none absolute inset-y-0 right-2 flex items-center font-mono text-[10px] font-semibold text-[#171715] dark:text-[#F5F4EF]">
+                    <span className="pointer-events-none absolute inset-y-0 right-2 flex items-center gap-1.5 font-mono text-[10px] font-semibold text-[#171715] dark:text-[#F5F4EF]">
+                      {slot.postCount === 1 && (
+                        <span className="rounded bg-black/10 px-1 text-[9px] font-normal dark:bg-white/15">
+                          n=1
+                        </span>
+                      )}
                       {formatCompactNumber(slot[hourMetric])}
                     </span>
                   </div>
@@ -502,7 +550,10 @@ export function AdvancedInsightsCharts({ brand, posts }: AdvancedInsightsChartsP
             })}
           </div>
           <p className="mt-3 text-[10px] text-[#5F5E5A] dark:text-[#A3A199]">
-            Hours reflect the exact Meta Business Suite CSV export timezone (`p` = posts, `f` = net follows).
+            {hourTimezone === "pht"
+              ? "Auto-converted from Meta Pacific Time (PST UTC-8 = +16h, PDT UTC-7 = +15h) to Manila (PHT UTC+8). Median avoids viral outlier skew."
+              : "Raw Meta Business Suite Pacific Time (PST/PDT) hours. Toggle PH Time (PHT) to see Manila upload times."}{" "}
+            (<code>p</code> = posts, <code>f</code> = net follows, <code>n=1</code> = single-post sample.)
           </p>
         </section>
       </div>

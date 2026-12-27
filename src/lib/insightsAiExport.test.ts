@@ -85,9 +85,10 @@ describe("AI-friendly Insights Copy & Multi-Format Exports (.xlsx / .csv / .md /
     assert.match(funnelMd, /Total Views \| 52,468/);
     assert.match(funnelMd, /Reactions \| 718/);
 
-    const hourMd = formatPublishHoursForAi("system_shapers", hours, "avgViews");
-    assert.match(hourMd, /20:00/);
-    assert.match(hourMd, /\| Hour \| Posts \| Total Views \| Avg Views \|/);
+    const hourMd = formatPublishHoursForAi("system_shapers", hours, "medianViews", "pht");
+    assert.match(hourMd, /12:00 PM/);
+    assert.match(hourMd, /20:00 PT/);
+    assert.match(hourMd, /\| Upload Hour \| Meta PT \| Posts \| Total Views \| Avg Views \| Median Views \|/);
 
     const leaderMd = formatLeaderboardForAi("system_shapers", top10, "views");
     assert.match(leaderMd, /7,636/);
@@ -128,7 +129,7 @@ describe("AI-friendly Insights Copy & Multi-Format Exports (.xlsx / .csv / .md /
     const contentKpis = computeContentSummaryKpis(SYSTEM_SHAPERS_SEEDED_POSTS);
     assert.match(lifetimeKpisToCsv(contentKpis), /^KPI,Value,Notes\n/);
     assert.match(funnelToCsv(contentKpis), /^Section,Metric,Count,Share \(%\)\n/);
-    assert.match(publishHoursToCsv(computePublishHourStats(SYSTEM_SHAPERS_SEEDED_POSTS)), /^Hour,Posts,Total Views,/);
+    assert.match(publishHoursToCsv(computePublishHourStats(SYSTEM_SHAPERS_SEEDED_POSTS)), /^Upload Hour \(Display\),Meta PT Hour,Posts,Total Views,Avg Views,Median Views,/);
     assert.match(leaderboardToCsv(SYSTEM_SHAPERS_SEEDED_POSTS.slice(0, 10)), /^Rank,Publish Time,Type,Title,/);
     assert.match(
       tiersAndFormatsToCsv(
