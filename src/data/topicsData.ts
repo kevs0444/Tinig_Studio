@@ -121,7 +121,7 @@ export const SEEDED_TOPICS: StudioTopicItem[] = [
     "notes": "Drive backup verified",
     "isSeeded": true,
     "createdAtMs": 1798332600000,
-    "updatedAtMs": 1798334904000
+    "updatedAtMs": 1798335457000
   },
   {
     "id": "ep049-bakit-naglalagay-ng-pera-sa-bulsa-pagsapit-ng-new-year",
@@ -150,7 +150,7 @@ export const SEEDED_TOPICS: StudioTopicItem[] = [
     "notes": "Drive backup verified",
     "isSeeded": true,
     "createdAtMs": 1798332360000,
-    "updatedAtMs": 1798333800000
+    "updatedAtMs": 1798336320000
   },
   {
     "id": "ep047-bakit-hindi-dapat-nakaharap-sa-pinto-ang-salamin",
