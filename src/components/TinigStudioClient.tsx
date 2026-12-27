@@ -1061,7 +1061,7 @@ export function TinigStudioClient({ showLockButton }: TinigStudioClientProps) {
   const isSynthesizingAny = isGeneratingFull || auditioningBeatIndex !== null;
 
   return (
-    <div className="min-h-screen bg-[#F7F6F2] text-[#171715] dark:bg-[#111110] dark:text-[#F5F4EF]">
+    <div className="flex min-h-screen flex-col bg-[#F7F6F2] text-[#171715] lg:flex-row dark:bg-[#111110] dark:text-[#F5F4EF]">
       <TopBar
         activeBrand={activeBrand}
         onSelectBrand={handleSelectBrand}
@@ -1093,7 +1093,8 @@ export function TinigStudioClient({ showLockButton }: TinigStudioClientProps) {
         className="hidden"
       />
 
-      <main className="mx-auto max-w-[1380px] px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+      <main className="min-w-0 flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+        <div className="mx-auto max-w-[1380px]">
         {/* Error Feedback Banner */}
         {errorMessage && (
           <div
@@ -1338,6 +1339,7 @@ export function TinigStudioClient({ showLockButton }: TinigStudioClientProps) {
         )}
 
         {activeBrand === "system_shapers" && activeTab === "admin" && <AdminGptTrackerView />}
+        </div>
       </main>
     </div>
   );
