@@ -124,7 +124,7 @@ export const SEEDED_TOPICS: StudioTopicItem[] = [
     "fbVideoId": "",
     "fbScheduledAtMs": 0,
     "fbScheduledLabel": "",
-    "fbCaption": "Alam mo ba ang totoong kwento sa likod ng Bakit Naglalagay ng Pera sa Bulsa Pagsapit ng New Year??\nMay kakaibang detalye rito na hindi alam ng karamihan — panoorin hanggang dulo!\nIkaw, anong masasabi mo rito? I-comment sa ibaba!\nFollow System Shapers para sa alamat, kasaysayan, at kaalamang Pinoy! 🇵🇭",
+    "fbCaption": "Bakit nga ba naglalagay ng pera sa bulsa tuwing New Year?\nTradisyon ba itong pampasuwerte o may mas mahalagang sikreto sa tunay na kasaganaan? ✨\nIkaw, naglalagay ka rin ba ng barya sa bulsa? I-comment sa ibaba!\nFollow System Shapers para sa alamat, kasaysayan, at kaalamang Pinoy! 🇵🇭",
     "fbDescription": "",
     "fbHashtags": [
       "#SystemShapers",
@@ -138,7 +138,7 @@ export const SEEDED_TOPICS: StudioTopicItem[] = [
     "notes": "Drive backup verified",
     "isSeeded": true,
     "createdAtMs": 1798332360000,
-    "updatedAtMs": 1798333564000
+    "updatedAtMs": 1798333800000
   },
   {
     "id": "ep047-bakit-hindi-dapat-nakaharap-sa-pinto-ang-salamin",
