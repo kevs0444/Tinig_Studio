@@ -124,13 +124,13 @@ export const SEEDED_TOPICS: StudioTopicItem[] = [
     "durationLabel": "52s",
     "voiceFile": "",
     "status": "rendered",
-    "gdriveBackedUp": false,
-    "gdriveUrl": "",
+    "gdriveBackedUp": true,
+    "gdriveUrl": "https://drive.google.com/drive/folders/1Ii3VZpMICdR4g6BuQdGikD9-y93rtLTo",
     "fbStatus": "PENDING_HUMAN_APPROVAL",
     "fbVideoId": "",
     "fbScheduledAtMs": 0,
     "fbScheduledLabel": "",
-    "fbCaption": "Alam mo ba ang totoong kwento sa likod ng EP054 — Bakit May Naglalakad na May Dalang Maleta Tuwing New Year??",
+    "fbCaption": "Totoo bang mas dadami ang biyahe mo ngayong taon kapag naglakad ka nang may dalang maleta tuwing New Year? 🧳",
     "fbDescription": "",
     "fbHashtags": [
       "#SystemShapers",
@@ -141,10 +141,10 @@ export const SEEDED_TOPICS: StudioTopicItem[] = [
     ],
     "qaOverall": null,
     "qaHook": null,
-    "notes": "Pending Drive backup",
+    "notes": "Drive backup verified",
     "isSeeded": true,
     "createdAtMs": 1798340190000,
-    "updatedAtMs": 1798341855000
+    "updatedAtMs": 1798341989000
   },
   {
     "id": "ep053-bakit-may-kumakain-ng-12-ubas-sa-pagsapit-ng-new-year",
