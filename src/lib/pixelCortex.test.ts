@@ -14,21 +14,15 @@ describe("Pixel Cortex brand & data invariants", () => {
     assert.match(PIXEL_CORTEX_DRIVE_ROOT_URL, /^https:\/\/drive\.google\.com\/drive\/folders\//);
     assert.equal(PIXEL_CORTEX_EPISODES.length, 30);
 
-    const pendingNewIds = new Set([
-      "ep026_pushup_biomechanics",
-      "ep027_how_heart_pumps_blood",
-      "ep028_skin_injury_immune_response",
-      "ep029_how_brain_sends_signals",
-      "ep030_how_lungs_breathe",
-    ]);
-
     for (const ep of PIXEL_CORTEX_EPISODES) {
       assert.equal(ep.voiceoverAllowed, false);
       assert.equal(ep.renderMode, "pure_pixel_only");
-      assert.equal(ep.status, pendingNewIds.has(ep.episodeId) ? "PENDING_REVIEW" : "APPROVED");
+      assert.equal(ep.status, "APPROVED");
       assert.equal(ep.gdriveBackedUp, true);
       assert.match(ep.gdriveUrl, /^https:\/\/drive\.google\.com\/drive\/folders\//);
       assert.equal(ep.fbCopy.hashtags.length, 5);
+      assert.equal(ep.fbCopy.hashtags[4], "#fyp");
+      assert.doesNotMatch(ep.fbCopy.hookCaption, /^\s*(Caption|Hashtags)\s*:/im);
     }
   });
 

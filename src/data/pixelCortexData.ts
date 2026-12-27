@@ -162,7 +162,7 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
         "#ScienceInPixels",
         "#HumanBody",
         "#HowItWorks",
-        "#ReelsScience"
+        "#fyp"
       ],
       "altHook": "What really happens 1 second after you scrape your knee?"
     }
@@ -258,7 +258,7 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
         "#ScienceInPixels",
         "#HumanBody",
         "#PruneyFingers",
-        "#ReelsScience"
+        "#fyp"
       ],
       "altHook": "Your fingers don't wrinkle because they soak up water."
     }
@@ -354,7 +354,7 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
         "#ScienceInPixels",
         "#BrainFreeze",
         "#HumanBody",
-        "#ReelsScience"
+        "#fyp"
       ],
       "altHook": "Your brain isn't actually freezing when you eat ice cream."
     }
@@ -451,7 +451,7 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
         "#ScienceInPixels",
         "#Goosebumps",
         "#HumanBody",
-        "#ReelsScience"
+        "#fyp"
       ],
       "altHook": "Tiny muscles under your skin cause every goosebump."
     }
@@ -550,7 +550,7 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
         "#ScienceInPixels",
         "#EyelidTwitch",
         "#HumanBody",
-        "#ReelsScience"
+        "#fyp"
       ],
       "altHook": "Your eyeball isn't twitching—this tiny muscle around it is."
     }
@@ -646,7 +646,7 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
         "#ScienceInPixels",
         "#HumanBody",
         "#Hiccups",
-        "#ReelsScience"
+        "#fyp"
       ],
       "altHook": "Your lungs aren't what makes the hiccup sound."
     }
@@ -745,7 +745,7 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
         "#ScienceInPixels",
         "#NervousSystem",
         "#Paresthesia",
-        "#ReelsScience"
+        "#fyp"
       ],
       "altHook": "Your leg didn't actually fall asleep—your nerves did this."
     }
@@ -843,7 +843,7 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
         "#ScienceInPixels",
         "#VisionScience",
         "#Afterimage",
-        "#ReelsScience"
+        "#fyp"
       ],
       "altHook": "Those glowing spots aren't floating in the room—your eye is adjusting."
     }
@@ -942,7 +942,7 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
         "#ScienceInPixels",
         "#MuscleCramp",
         "#HumanBody",
-        "#ReelsScience"
+        "#fyp"
       ],
       "altHook": "Your calf isn't tearing during a cramp—this is happening instead."
     }
@@ -1040,7 +1040,7 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
         "#ScienceInPixels",
         "#SneezeReflex",
         "#NervousSystem",
-        "#ReelsScience"
+        "#fyp"
       ],
       "altHook": "Once your nose sends this signal, you can't stop the sneeze."
     }
@@ -1139,7 +1139,7 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
         "#ScienceInPixels",
         "#DigestiveSystem",
         "#HumanBody",
-        "#ReelsScience"
+        "#fyp"
       ],
       "altHook": "Your stomach growling doesn't always mean you're hungry."
     }
@@ -1237,7 +1237,7 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
         "#ScienceInPixels",
         "#FoodScience",
         "#HumanBody",
-        "#ReelsScience"
+        "#fyp"
       ],
       "altHook": "It's not the smell of onions making you cry—this reaction is."
     }
@@ -1334,7 +1334,7 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
         "#ScienceInPixels",
         "#CirculatorySystem",
         "#HumanBody",
-        "#ReelsScience"
+        "#fyp"
       ],
       "altHook": "That dizzy head rush when you stand up has a real medical name."
     }
@@ -1432,7 +1432,7 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
         "#ScienceInPixels",
         "#BrainScience",
         "#HumanBehavior",
-        "#ReelsScience"
+        "#fyp"
       ],
       "altHook": "Try watching this whole clip without yawning once."
     }
@@ -1530,7 +1530,7 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
         "#ScienceInPixels",
         "#ExerciseScience",
         "#SideStitch",
-        "#ReelsScience"
+        "#fyp"
       ],
       "altHook": "That sharp pain in your side when running has a scientific name."
     }
@@ -1628,7 +1628,7 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
         "#ScienceInPixels",
         "#HeartScience",
         "#FightOrFlight",
-        "#ReelsScience"
+        "#fyp"
       ],
       "altHook": "Your brain doesn't release adrenaline—here's where it actually comes from."
     }
@@ -1727,7 +1727,7 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
         "#ScienceInPixels",
         "#VisionScience",
         "#EyeAnatomy",
-        "#ReelsScience"
+        "#fyp"
       ],
       "altHook": "Every time you blink, your eyelids spread a microscopic shield across your cornea."
     }
@@ -1825,7 +1825,7 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
         "#ScienceInPixels",
         "#EarAnatomy",
         "#TravelScience",
-        "#ReelsScience"
+        "#fyp"
       ],
       "altHook": "Your eardrum isn't popping from sound—a hidden pressure tube just opened."
     }
@@ -1921,7 +1921,7 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
         "#ScienceInPixels",
         "#RespiratoryScience",
         "#ColdWeather",
-        "#ReelsScience"
+        "#fyp"
       ],
       "altHook": "A cold-weather runny nose usually isn't a cold—it's your built-in air heater."
     }
@@ -2020,7 +2020,7 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
         "#ScienceInPixels",
         "#JointScience",
         "#HumanBody",
-        "#ReelsScience"
+        "#fyp"
       ],
       "altHook": "That popping sound in your knuckles isn't your bones cracking."
     }
@@ -2118,7 +2118,7 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
         "#ScienceInPixels",
         "#SunburnScience",
         "#SkinBiology",
-        "#ReelsScience"
+        "#fyp"
       ],
       "altHook": "That sunburn redness isn't heat—it's your immune system rushing blood to your skin."
     }
@@ -2216,7 +2216,7 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
         "#ScienceInPixels",
         "#ShiveringScience",
         "#HumanBody",
-        "#ReelsScience"
+        "#fyp"
       ],
       "altHook": "Shivering is your brain turning your muscles into an instant heater."
     }
@@ -2314,7 +2314,7 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
         "#ScienceInPixels",
         "#TasteScience",
         "#HumanBody",
-        "#ReelsScience"
+        "#fyp"
       ],
       "altHook": "Your tongue isn't a taste map—microscopic receptors decode flavor together."
     }
@@ -2413,7 +2413,7 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
         "#ScienceInPixels",
         "#MuscleScience",
         "#DOMS",
-        "#ReelsScience"
+        "#fyp"
       ],
       "altHook": "That next-day muscle soreness isn't lactic acid—it's delayed tissue repair."
     }
@@ -2512,7 +2512,7 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
         "#ScienceInPixels",
         "#SleepScience",
         "#CircadianRhythm",
-        "#ReelsScience"
+        "#fyp"
       ],
       "altHook": "Melatonin isn't a sleep switch—two hidden body systems guide your sleep."
     }
@@ -2520,16 +2520,16 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
   {
     "episodeId": "ep026_pushup_biomechanics",
     "title": "What Happens Inside Your Body During a Push-Up?",
-    "status": "PENDING_REVIEW",
+    "status": "APPROVED",
     "durationSec": 22,
     "renderMode": "pure_pixel_only",
     "voiceoverAllowed": false,
     "audioSummary": "Retro score + DSP SFX · Zero Voiceover",
     "outputPath": "Pixel Productions/EP026 - What Happens Inside Your Body During a Push-Up/final.mp4",
     "gdriveBackedUp": true,
-    "gdriveUrl": "https://drive.google.com/drive/folders/1v1naRjCd5oK2jwHypDaEr8vltx8AAb7Z",
+    "gdriveUrl": "https://drive.google.com/drive/folders/1a5YhM7Bjue3vJ4DDX5rEOLb28uLYJQ_N",
     "sourceBackupZip": "source-backup.zip",
-    "backupNotes": "Drive backup verified",
+    "backupNotes": "Drive archived (Video + ZIP)",
     "beats": [
       {
         "id": "scene_01",
@@ -2599,7 +2599,7 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
         "#ScienceInPixels",
         "#PushUpScience",
         "#MuscleAnatomy",
-        "#ReelsScience"
+        "#fyp"
       ],
       "altHook": "What really happens inside your muscles during a single push-up?"
     }
@@ -2607,16 +2607,16 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
   {
     "episodeId": "ep027_how_heart_pumps_blood",
     "title": "How Does Your Heart Pump Blood?",
-    "status": "PENDING_REVIEW",
+    "status": "APPROVED",
     "durationSec": 22,
     "renderMode": "pure_pixel_only",
     "voiceoverAllowed": false,
     "audioSummary": "Retro score + DSP SFX · Zero Voiceover",
     "outputPath": "Pixel Productions/EP027 - How Does Your Heart Pump Blood/final.mp4",
     "gdriveBackedUp": true,
-    "gdriveUrl": "https://drive.google.com/drive/folders/1v1naRjCd5oK2jwHypDaEr8vltx8AAb7Z",
+    "gdriveUrl": "https://drive.google.com/drive/folders/1nUm7cNOZiVNSYappP54DBEHP8aUz7PRZ",
     "sourceBackupZip": "source-backup.zip",
-    "backupNotes": "Drive backup verified",
+    "backupNotes": "Drive archived (Video + ZIP)",
     "beats": [
       {
         "id": "scene_01",
@@ -2685,7 +2685,7 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
         "#ScienceInPixels",
         "#HeartAnatomy",
         "#HumanBody",
-        "#ReelsScience"
+        "#fyp"
       ],
       "altHook": "How does one fist-sized muscle power your entire body?"
     }
@@ -2693,16 +2693,16 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
   {
     "episodeId": "ep028_skin_injury_immune_response",
     "title": "What Happens When Your Skin Gets Injured?",
-    "status": "PENDING_REVIEW",
+    "status": "APPROVED",
     "durationSec": 22,
     "renderMode": "pure_pixel_only",
     "voiceoverAllowed": false,
     "audioSummary": "Retro score + DSP SFX · Zero Voiceover",
     "outputPath": "Pixel Productions/EP028 - What Happens When Your Skin Gets Injured/final.mp4",
     "gdriveBackedUp": true,
-    "gdriveUrl": "https://drive.google.com/drive/folders/1v1naRjCd5oK2jwHypDaEr8vltx8AAb7Z",
+    "gdriveUrl": "https://drive.google.com/drive/folders/1adg44tbT1VFFHD9_I_RPf2Qd6vw4qFAa",
     "sourceBackupZip": "source-backup.zip",
-    "backupNotes": "Drive backup verified",
+    "backupNotes": "Drive archived (Video + ZIP)",
     "beats": [
       {
         "id": "scene_01",
@@ -2772,7 +2772,7 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
         "#ScienceInPixels",
         "#ImmuneSystem",
         "#SkinHealing",
-        "#ReelsScience"
+        "#fyp"
       ],
       "altHook": "What wakes up beneath your skin seconds after injury?"
     }
@@ -2780,16 +2780,16 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
   {
     "episodeId": "ep029_how_brain_sends_signals",
     "title": "How Does Your Brain Send Signals?",
-    "status": "PENDING_REVIEW",
+    "status": "APPROVED",
     "durationSec": 22,
     "renderMode": "pure_pixel_only",
     "voiceoverAllowed": false,
     "audioSummary": "Retro score + DSP SFX · Zero Voiceover",
     "outputPath": "Pixel Productions/EP029 - How Does Your Brain Send Signals/final.mp4",
     "gdriveBackedUp": true,
-    "gdriveUrl": "https://drive.google.com/drive/folders/1v1naRjCd5oK2jwHypDaEr8vltx8AAb7Z",
+    "gdriveUrl": "https://drive.google.com/drive/folders/1Xv1OYjJSaYhpOklGQZGjLk0ANLcbVpPl",
     "sourceBackupZip": "source-backup.zip",
-    "backupNotes": "Drive backup verified",
+    "backupNotes": "Drive archived (Video + ZIP)",
     "beats": [
       {
         "id": "scene_01",
@@ -2859,7 +2859,7 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
         "#ScienceInPixels",
         "#BrainScience",
         "#Neuroscience",
-        "#ReelsScience"
+        "#fyp"
       ],
       "altHook": "Not lightning—here is how brain signals really travel."
     }
@@ -2867,16 +2867,16 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
   {
     "episodeId": "ep030_how_lungs_breathe",
     "title": "What Happens Inside Your Lungs When You Breathe?",
-    "status": "PENDING_REVIEW",
+    "status": "APPROVED",
     "durationSec": 22,
     "renderMode": "pure_pixel_only",
     "voiceoverAllowed": false,
     "audioSummary": "Retro score + DSP SFX · Zero Voiceover",
     "outputPath": "Pixel Productions/EP030 - What Happens Inside Your Lungs When You Breathe/final.mp4",
     "gdriveBackedUp": true,
-    "gdriveUrl": "https://drive.google.com/drive/folders/1v1naRjCd5oK2jwHypDaEr8vltx8AAb7Z",
+    "gdriveUrl": "https://drive.google.com/drive/folders/1pxwgCkyepcNlOcDW1VO7frSv5mlFB5ur",
     "sourceBackupZip": "source-backup.zip",
-    "backupNotes": "Drive backup verified",
+    "backupNotes": "Drive archived (Video + ZIP)",
     "beats": [
       {
         "id": "scene_01",
@@ -2946,7 +2946,7 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
         "#ScienceInPixels",
         "#LungAnatomy",
         "#RespiratorySystem",
-        "#ReelsScience"
+        "#fyp"
       ],
       "altHook": "What happens inside your lungs with every single breath?"
     }
