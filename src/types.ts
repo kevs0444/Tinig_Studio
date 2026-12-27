@@ -105,6 +105,7 @@ export interface TtsApiResponse {
   mimeType: string;
   wavBase64?: string;
   provider?: TtsProvider;
+  modelUsed?: string;
   voiceId: string;
   voiceLabel?: string;
   prebuiltVoice: string;
@@ -163,9 +164,42 @@ export interface AggregatedInsightPoint {
   driveFileUrl?: string;
 }
 
+export type ContentPostType = "Reel" | "Photo" | "Video" | "Text" | "Other";
+
+export interface ContentPostInsight {
+  postId: string;
+  pageId: string;
+  pageName: string;
+  title: string;
+  durationSec: number;
+  publishTime: string;
+  publishDate: string;
+  permalink: string;
+  postType: ContentPostType;
+  avgSecondsViewed: number | null;
+  secondsViewed: number | null;
+  comments: number;
+  distribution: string;
+  impressions: number;
+  interactions: number;
+  netFollows: number;
+  reactions: number;
+  saves: number;
+  shares: number;
+  viewers: number;
+  views: number;
+  sourceFile: string;
+  driveFileUrl?: string;
+  uploadedAtMs: number;
+  updatedAtMs: number;
+}
+
 export interface ParsedMetaCsvResult {
+  format?: "daily_metric" | "content_summary";
   metric: string;
   rows: PageInsightRow[];
+  contentPosts?: ContentPostInsight[];
+  reportLabel?: string;
   cleanCsvUtf8: string;
   dateStart: string;
   dateEnd: string;

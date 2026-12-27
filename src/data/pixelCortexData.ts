@@ -156,7 +156,7 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
       }
     ],
     "fbCopy": {
-      "hookCaption": "You scrape your knee—and in seconds, an emergency crew wakes up inside your skin.\nWatch tiny platelets rush to seal the breach before a protective scab dries.\nEver picked a scab too early? Tell us below!\nFollow Pixel Cortex for retro pixel-art science inside your body.",
+      "hookCaption": "You scrape your knee—and in seconds, an emergency crew wakes up inside your skin.",
       "hashtags": [
         "#PixelCortex",
         "#ScienceInPixels",
@@ -252,7 +252,7 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
       }
     ],
     "fbCopy": {
-      "hookCaption": "Your fingers wrinkle in water—but it's not soaking! 🧬\nDeep beneath your skin, an automatic signal quietly takes over the moment they soak.\nDid you know your nerves control it? Drop a comment!\nFollow Pixel Cortex for retro pixel-art science inside your body.",
+      "hookCaption": "Your fingers wrinkle in water—but it's not soaking!",
       "hashtags": [
         "#PixelCortex",
         "#ScienceInPixels",
@@ -348,7 +348,7 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
       }
     ],
     "fbCopy": {
-      "hookCaption": "Why does cold ice cream make your forehead hurt? 🍦\nOne icy bite triggers a surprising chain reaction inside your head—and it's not your brain freezing.\nHow fast do you get brain freeze? Comment below!\nFollow Pixel Cortex for retro pixel-art science inside your body.",
+      "hookCaption": "Why does cold ice cream make your forehead hurt?",
       "hashtags": [
         "#PixelCortex",
         "#ScienceInPixels",
@@ -445,7 +445,7 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
       }
     ],
     "fbCopy": {
-      "hookCaption": "Why does your skin get bumpy when you're cold or scared? 🧬\nTiny hidden muscles beneath every hair quietly spring into action on their own.\nDo you get goosebumps from music too? Comment below!\nFollow Pixel Cortex for retro pixel-art science inside your body.",
+      "hookCaption": "Why does your skin get bumpy when you're cold or scared?",
       "hashtags": [
         "#PixelCortex",
         "#ScienceInPixels",
@@ -544,7 +544,7 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
       }
     ],
     "fbCopy": {
-      "hookCaption": "Ever felt your eyelid suddenly flutter out of nowhere? 👀\nIt's not your eyeball moving—a tiny hidden muscle ring around your eye is firing on its own.\nWhen does yours usually start twitching? Comment below!\nFollow Pixel Cortex for retro pixel-art science inside your body.",
+      "hookCaption": "Ever felt your eyelid suddenly flutter out of nowhere?",
       "hashtags": [
         "#PixelCortex",
         "#ScienceInPixels",
@@ -640,7 +640,7 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
       }
     ],
     "fbCopy": {
-      "hookCaption": "Ever wondered what actually makes that sudden \"hic\" sound? 🫁\nIt starts with a surprise twitch beneath your lungs that sets off a split-second chain reaction.\nWhat's your go-to trick to stop hiccups? Comment below!\nFollow Pixel Cortex for retro pixel-art science inside your body.",
+      "hookCaption": "Ever wondered what actually makes that sudden \"hic\" sound?",
       "hashtags": [
         "#PixelCortex",
         "#ScienceInPixels",
@@ -739,7 +739,7 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
       }
     ],
     "fbCopy": {
-      "hookCaption": "Ever stood up and felt strange tingling needles in your leg? ⚡\nIt's not your blood stopping—something surprising is happening along your sensory nerves.\nHow long does yours usually last? Comment below!\nFollow Pixel Cortex for retro pixel-art science inside your body.",
+      "hookCaption": "Ever stood up and felt strange tingling needles in your leg?",
       "hashtags": [
         "#PixelCortex",
         "#ScienceInPixels",
@@ -837,7 +837,7 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
       }
     ],
     "fbCopy": {
-      "hookCaption": "Ever look away from a bright lamp and see glowing spots? ✨\nNothing is floating in the air—something hidden inside your eye is still resetting.\nWhat colors do your afterimages usually turn? Comment below!\nFollow Pixel Cortex for retro pixel-art science inside your body.",
+      "hookCaption": "Ever look away from a bright lamp and see glowing spots?",
       "hashtags": [
         "#PixelCortex",
         "#ScienceInPixels",
@@ -936,7 +936,7 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
       }
     ],
     "fbCopy": {
-      "hookCaption": "Ever woken up at night with your calf suddenly locking tight? ⚡\nYour muscle isn't tearing—an unexpected involuntary contraction is holding the fibers clenched.\nHave you ever had a sudden calf cramp? Comment below!\nFollow Pixel Cortex for retro pixel-art science inside your body.",
+      "hookCaption": "Ever woken up at night with your calf suddenly locking tight?",
       "hashtags": [
         "#PixelCortex",
         "#ScienceInPixels",
@@ -1034,7 +1034,7 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
       }
     ],
     "fbCopy": {
-      "hookCaption": "Ever felt that unstoppable tickle right before a sneeze? 🌬️\nOnce tiny irritants trigger nerves inside your nose, your brain launches a fast reflex.\nDo you usually sneeze once or several times in a row? Comment below!\nFollow Pixel Cortex for retro pixel-art science inside your body.",
+      "hookCaption": "Ever felt that unstoppable tickle right before a sneeze?",
       "hashtags": [
         "#PixelCortex",
         "#ScienceInPixels",
@@ -1133,7 +1133,7 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
       }
     ],
     "fbCopy": {
-      "hookCaption": "Ever heard your stomach rumble in a totally quiet room? 🔊\nIt doesn't only happen when you're hungry—something inside your gut is always on the move.\nWhen does yours always choose the worst moment? Comment below!\nFollow Pixel Cortex for retro pixel-art science inside your body.",
+      "hookCaption": "Ever heard your stomach rumble in a totally quiet room?",
       "hashtags": [
         "#PixelCortex",
         "#ScienceInPixels",
@@ -1231,7 +1231,7 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
       }
     ],
     "fbCopy": {
-      "hookCaption": "Ever wondered why chopping one onion makes your eyes instantly water? 🧅\nIt isn't just the smell—breaking open tiny plant cells triggers a rapid hidden chemical reaction.\nWhat's your trick for cutting onions without crying? Comment below!\nFollow Pixel Cortex for retro pixel-art science inside your body.",
+      "hookCaption": "Ever wondered why chopping one onion makes your eyes instantly water?",
       "hashtags": [
         "#PixelCortex",
         "#ScienceInPixels",
@@ -1328,7 +1328,7 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
       }
     ],
     "fbCopy": {
-      "hookCaption": "Ever stood up too fast and felt the room spin for a second? 💫\nGravity briefly pulls blood downward while built-in pressure sensors race to rebalance your body.\nDoes this happen to you after sitting for hours? Comment below!\nFollow Pixel Cortex for retro pixel-art science inside your body.",
+      "hookCaption": "Ever stood up too fast and felt the room spin for a second?",
       "hashtags": [
         "#PixelCortex",
         "#ScienceInPixels",
@@ -1426,7 +1426,7 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
       }
     ],
     "fbCopy": {
-      "hookCaption": "Did just reading the word 'yawn' make you want to yawn? 😮‍💨\nYour brain orchestrates a surprisingly complex chain reaction across your jaw and chest—and scientists are still uncovering why.\nDid this video make you yawn? Be honest in the comments!\nFollow Pixel Cortex for retro pixel-art science inside your body.",
+      "hookCaption": "Did just reading the word 'yawn' make you want to yawn?",
       "hashtags": [
         "#PixelCortex",
         "#ScienceInPixels",
@@ -1524,7 +1524,7 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
       }
     ],
     "fbCopy": {
-      "hookCaption": "Ever felt a sudden sharp pain in your side mid-run? 🏃\nScientists call it ETAP—and surprisingly, the exact reason it happens is still being actively studied.\nWhich side do you usually feel a side stitch on? Comment below!\nFollow Pixel Cortex for retro pixel-art science inside your body.",
+      "hookCaption": "Ever felt a sudden sharp pain in your side mid-run?",
       "hashtags": [
         "#PixelCortex",
         "#ScienceInPixels",
@@ -1622,7 +1622,7 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
       }
     ],
     "fbCopy": {
-      "hookCaption": "Ever felt your heart suddenly pound out of nowhere when something startles you? 💓\nIn less than a second, your nerves signal tiny glands above your kidneys to supercharge your pulse.\nWhat last made your heart race? Tell us below!\nFollow Pixel Cortex for retro pixel-art science inside your body.",
+      "hookCaption": "Ever felt your heart suddenly pound out of nowhere when something startles you?",
       "hashtags": [
         "#PixelCortex",
         "#ScienceInPixels",
@@ -1721,7 +1721,7 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
       }
     ],
     "fbCopy": {
-      "hookCaption": "You just blinked without even noticing—and your eyes depend on it! 👀\nEvery quick sweep coats your cornea in a crystal-thin tear film that clears dust and keeps vision sharp.\nBet this made you notice your next blink—did it? Comment below!\nFollow Pixel Cortex for retro pixel-art science inside your body.",
+      "hookCaption": "You just blinked without even noticing—and your eyes depend on it!",
       "hashtags": [
         "#PixelCortex",
         "#ScienceInPixels",
@@ -1819,7 +1819,7 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
       }
     ],
     "fbCopy": {
-      "hookCaption": "That sudden muffled pop in your ears during takeoff is pure physics inside your head! ✈️\nAs cabin pressure drops, a tiny normally-closed tube behind your eardrum opens just long enough to rebalance the air.\nDo you yawn or swallow to pop your ears? Comment below!\nFollow Pixel Cortex for retro pixel-art science inside your body.",
+      "hookCaption": "That sudden muffled pop in your ears during takeoff is pure physics inside your head!",
       "hashtags": [
         "#PixelCortex",
         "#ScienceInPixels",
@@ -1915,7 +1915,7 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
       }
     ],
     "fbCopy": {
-      "hookCaption": "Step outside into freezing air and your nose instantly starts running—even when you aren't sick! ❄️\nInside your nasal cavity, blood vessels and glands kick into overdrive to warm and humidify icy air.\nDoes your nose run in cold weather too? Comment below!\nFollow Pixel Cortex for retro pixel-art science inside your body.",
+      "hookCaption": "Step outside into freezing air and your nose instantly starts running—even when you aren't sick!",
       "hashtags": [
         "#PixelCortex",
         "#ScienceInPixels",
@@ -2014,7 +2014,7 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
       }
     ],
     "fbCopy": {
-      "hookCaption": "Ever wondered what actually makes that popping sound when you move a joint? 🦴\nIt isn't bones grinding together—some pops involve tiny gas cavities in lubricating fluid, while others come from gliding tendons.\nWhich joint pops most often for you? Comment below!\nFollow Pixel Cortex for retro pixel-art science inside your body.",
+      "hookCaption": "Ever wondered what actually makes that popping sound when you move a joint?",
       "hashtags": [
         "#PixelCortex",
         "#ScienceInPixels",
@@ -2112,7 +2112,7 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
       }
     ],
     "fbCopy": {
-      "hookCaption": "Why does your skin turn red after time in the sun? ☀️\nInvisible UV rays stress your skin cells and trigger a hidden inflammatory surge beneath the surface.\nEver gotten a surprise sunburn? Comment below!\nFollow Pixel Cortex for retro pixel-art science inside your body.",
+      "hookCaption": "Why does your skin turn red after time in the sun?",
       "hashtags": [
         "#PixelCortex",
         "#ScienceInPixels",
@@ -2210,7 +2210,7 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
       }
     ],
     "fbCopy": {
-      "hookCaption": "Why does your body shake the moment you feel freezing cold? ❄️\nYour brain's thermostat flips an involuntary switch that turns skeletal muscles into a heat engine.\nHow fast do you shiver in cold air? Comment below!\nFollow Pixel Cortex for retro pixel-art science inside your body.",
+      "hookCaption": "Why does your body shake the moment you feel freezing cold?",
       "hashtags": [
         "#PixelCortex",
         "#ScienceInPixels",
@@ -2308,7 +2308,7 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
       }
     ],
     "fbCopy": {
-      "hookCaption": "How does your tongue tell sweet from sour in a single bite? 🍓\nDissolved food molecules unlock microscopic taste receptor cells that fire instant electrical signals to your brain.\nWhich of the five basic tastes is your favorite? Comment below!\nFollow Pixel Cortex for retro pixel-art science inside your body.",
+      "hookCaption": "How does your tongue tell sweet from sour in a single bite?",
       "hashtags": [
         "#PixelCortex",
         "#ScienceInPixels",
@@ -2407,7 +2407,7 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
       }
     ],
     "fbCopy": {
-      "hookCaption": "Ever finish a tough workout and feel fine—until stairs hurt the next day? 🏋️\nIt isn't lactic acid; unfamiliar exercise creates tiny microscopic fiber stress and a delayed repair response.\nWhat exercise leaves you sorest the next morning? Comment below!\nFollow Pixel Cortex for retro pixel-art science inside your body.",
+      "hookCaption": "Ever finish a tough workout and feel fine—until stairs hurt the next day?",
       "hashtags": [
         "#PixelCortex",
         "#ScienceInPixels",
@@ -2506,7 +2506,7 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
       }
     ],
     "fbCopy": {
-      "hookCaption": "Why do your eyelids suddenly feel heavy as soon as night arrives? 🌙\nYour brain's hidden body clock, rising melatonin in darkness, and daytime sleep pressure team up together.\nAre you an early bird or a night owl? Comment below!\nFollow Pixel Cortex for retro pixel-art science inside your body.",
+      "hookCaption": "Why do your eyelids suddenly feel heavy as soon as night arrives?",
       "hashtags": [
         "#PixelCortex",
         "#ScienceInPixels",
@@ -2593,7 +2593,7 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
       }
     ],
     "fbCopy": {
-      "hookCaption": "One push-up turns your entire body into a living machine. 💪\nDeep beneath your skin, hidden muscle groups and microscopic fibers fire in sequence.\nHow many clean push-ups can you do? Comment below!\nFollow Pixel Cortex for retro pixel-art science inside your body.",
+      "hookCaption": "One push-up turns your entire body into a living machine.",
       "hashtags": [
         "#PixelCortex",
         "#ScienceInPixels",
@@ -2679,7 +2679,7 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
       }
     ],
     "fbCopy": {
-      "hookCaption": "Your heart beats 100,000 times a day without ever resting. ❤️\nInside four synchronized chambers, tiny one-way valves keep blood moving in one direction.\nCan you feel your pulse right now? Comment below!\nFollow Pixel Cortex for retro pixel-art science inside your body.",
+      "hookCaption": "Your heart beats 100,000 times a day without ever resting.",
       "hashtags": [
         "#PixelCortex",
         "#ScienceInPixels",
@@ -2766,7 +2766,7 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
       }
     ],
     "fbCopy": {
-      "hookCaption": "One tiny skin scrape sparks an instant microscopic rescue mission. 🩹\nBefore you notice, hidden responders seal ruptured vessels while cellular hunters defend you.\nEver wondered how fast skin heals itself? Comment below!\nFollow Pixel Cortex for retro pixel-art science inside your body.",
+      "hookCaption": "One tiny skin scrape sparks an instant microscopic rescue mission.",
       "hashtags": [
         "#PixelCortex",
         "#ScienceInPixels",
@@ -2853,7 +2853,7 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
       }
     ],
     "fbCopy": {
-      "hookCaption": "How does a single thought race through your brain? 🧠\nBillions of insulated neurons pass rapid electrochemical waves across microscopic chemical gaps nonstop.\nWhat brain mystery fascinates you the most? Comment below!\nFollow Pixel Cortex for retro pixel-art science inside your body.",
+      "hookCaption": "How does a single thought race through your brain?",
       "hashtags": [
         "#PixelCortex",
         "#ScienceInPixels",
@@ -2940,7 +2940,7 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
       }
     ],
     "fbCopy": {
-      "hookCaption": "Every quiet breath sends air deep through a hidden tree. 🫁\nDown at microscopic air sacs, fresh oxygen swaps places with waste gas seamlessly.\nTake a slow deep breath—feeling calmer? Comment below!\nFollow Pixel Cortex for retro pixel-art science inside your body.",
+      "hookCaption": "Every quiet breath sends air deep through a hidden tree.",
       "hashtags": [
         "#PixelCortex",
         "#ScienceInPixels",

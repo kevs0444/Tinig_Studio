@@ -374,14 +374,46 @@ export function getUpcomingFbSchedule(
     .sort((a, b) => (a.fbScheduledAtMs ?? 0) - (b.fbScheduledAtMs ?? 0));
 }
 
+function toOneSentenceCaption(raw: string): string {
+  const joined = raw
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter((line) => line.length > 0 && !/^(caption|hashtags)\s*:?$/i.test(line))
+    .map((line) => line.replace(/^(caption|hashtags)\s*:\s*/i, "").trim())
+    .filter(Boolean)
+    .join(" ")
+    .replace(/\s+/g, " ")
+    .trim();
+  if (!joined) return "";
+  const match = joined.match(/^(.*?(?<!\bDr)(?<!\bMr)(?<!\bMrs)(?<!\bSt)[.!?])(?:\s+|$)/);
+  return (match ? match[1] : joined).trim();
+}
+
+function ensureFypLastHashtag(tags: string[]): string[] {
+  const seen = new Set<string>();
+  const nonFyp: string[] = [];
+  for (const raw of tags) {
+    const tok = raw.trim();
+    if (!tok) continue;
+    const norm = tok.startsWith("#") ? tok : `#${tok}`;
+    const low = norm.toLowerCase();
+    if (low === "#fyp" || seen.has(low)) continue;
+    seen.add(low);
+    nonFyp.push(norm);
+  }
+  const prefix = nonFyp.slice(0, 4);
+  return [...prefix, "#fyp"];
+}
+
 export function formatFbPostText(item: StudioTopicItem): string {
   const parts: string[] = [];
-  if (item.fbCaption?.trim()) parts.push(item.fbCaption.trim());
+  const cleanCaption = item.fbCaption ? toOneSentenceCaption(item.fbCaption) : "";
+  if (cleanCaption) parts.push(cleanCaption);
   if (item.fbHashtags && item.fbHashtags.length > 0) {
-    parts.push(item.fbHashtags.join(" "));
+    parts.push(ensureFypLastHashtag(item.fbHashtags).join(" "));
   }
   if (parts.length === 0) {
-    return `${item.title}\n\n#SystemShapers #ExploreLearnInnovate #fyp`;
+    return `${item.title}\n\n#SystemShapers #explorelearninnovate #fyp`;
   }
   return parts.join("\n\n");
 }

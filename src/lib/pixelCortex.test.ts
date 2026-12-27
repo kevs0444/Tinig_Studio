@@ -22,6 +22,7 @@ describe("Pixel Cortex brand & data invariants", () => {
       assert.match(ep.gdriveUrl, /^https:\/\/drive\.google\.com\/drive\/folders\//);
       assert.equal(ep.fbCopy.hashtags.length, 5);
       assert.equal(ep.fbCopy.hashtags[4], "#fyp");
+      assert.doesNotMatch(ep.fbCopy.hookCaption, /\n/);
       assert.doesNotMatch(ep.fbCopy.hookCaption, /^\s*(Caption|Hashtags)\s*:/im);
     }
   });

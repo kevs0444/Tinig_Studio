@@ -19,11 +19,15 @@ import {
   Upload,
   X,
 } from "lucide-react";
+import { AdvancedInsightsCharts } from "@/components/AdvancedInsightsCharts";
 import { InsightsChart } from "@/components/InsightsChart";
 import {
+  CONTENT_POSTS_STORAGE_KEYS,
   INSIGHTS_DRIVE_FOLDER_URLS,
+  INSIGHTS_REPORT_LABELS,
   INSIGHTS_SHEET_TABS,
   INSIGHTS_STORAGE_KEYS,
+  getSeededContentPostsForBrand,
   getSeededInsightsForBrand,
 } from "@/data/insightsData";
 import {
@@ -33,12 +37,14 @@ import {
   filterInsightsByRange,
   formatShortDateLabel,
   listAvailableMetrics,
+  mergeContentPosts,
   mergeInsightRows,
   parseMetaInsightsCsv,
   serializeAggregatedInsightsCsv,
 } from "@/lib/metaInsightsCsv";
 import { parseApiJson } from "@/lib/safeJson";
 import type {
+  ContentPostInsight,
   InsightChartMode,
   InsightGranularity,
   InsightRangePreset,
@@ -142,11 +148,44 @@ function writeStoredInsights(brand: StudioBrand, rows: PageInsightRow[]): void {
   }
 }
 
+function readStoredContentPosts(brand: StudioBrand): ContentPostInsight[] {
+  const seeded = getSeededContentPostsForBrand(brand);
+  if (typeof window === "undefined") return seeded;
+  try {
+    const raw = window.localStorage.getItem(CONTENT_POSTS_STORAGE_KEYS[brand]);
+    if (!raw) return seeded;
+    const parsed = JSON.parse(raw) as unknown;
+    if (!Array.isArray(parsed)) return seeded;
+    const valid = parsed.filter(
+      (p): p is ContentPostInsight =>
+        Boolean(p) &&
+        typeof p === "object" &&
+        typeof (p as ContentPostInsight).postId === "string" &&
+        typeof (p as ContentPostInsight).publishDate === "string"
+    );
+    return mergeContentPosts(seeded, valid).merged;
+  } catch {
+    return seeded;
+  }
+}
+
+function writeStoredContentPosts(brand: StudioBrand, posts: ContentPostInsight[]): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.setItem(CONTENT_POSTS_STORAGE_KEYS[brand], JSON.stringify(posts));
+  } catch {
+    // Ignore quota failures
+  }
+}
+
 export function PageInsightsView({ brand, onSwitchBrand }: PageInsightsViewProps) {
   const isPixelCortex = brand === "pixel_cortex";
   const brandMeta = BRAND_META[brand];
 
   const [rows, setRows] = useState<PageInsightRow[]>(() => getSeededInsightsForBrand(brand));
+  const [contentPosts, setContentPosts] = useState<ContentPostInsight[]>(() =>
+    getSeededContentPostsForBrand(brand)
+  );
   const [dataSource, setDataSource] = useState<"gsheet" | "seed">("seed");
   const [isLoadingSheet, setIsLoadingSheet] = useState(false);
   const [sheetWarning, setSheetWarning] = useState<string | null>(null);
@@ -157,6 +196,8 @@ export function PageInsightsView({ brand, onSwitchBrand }: PageInsightsViewProps
   const [customStartDate, setCustomStartDate] = useState<string>("");
   const [customEndDate, setCustomEndDate] = useState<string>("");
   const [chartMode, setChartMode] = useState<InsightChartMode>("area");
+  const [showMovingAvg, setShowMovingAvg] = useState(true);
+  const [showAverageLine, setShowAverageLine] = useState(true);
   const [tableSortDesc, setTableSortDesc] = useState(true);
 
   const [dragHoverTarget, setDragHoverTarget] = useState<StudioBrand | null>(null);
@@ -172,13 +213,17 @@ export function PageInsightsView({ brand, onSwitchBrand }: PageInsightsViewProps
     setIsLoadingSheet(true);
     setSheetWarning(null);
     try {
-      const res = await fetch(`/api/insights?brand=${encodeURIComponent(brand)}`, {
-        cache: "no-store",
-      });
+      const res = await fetch(
+        `/api/insights?brand=${encodeURIComponent(brand)}&includePosts=1`,
+        {
+          cache: "no-store",
+        }
+      );
       const { data, fallbackError } = await parseApiJson<{
         ok?: boolean;
         source?: "gsheet" | "seed";
         rows?: PageInsightRow[];
+        posts?: ContentPostInsight[];
         warning?: string;
         error?: string;
       }>(res, "loading page insights");
@@ -195,6 +240,15 @@ export function PageInsightsView({ brand, onSwitchBrand }: PageInsightsViewProps
 
       setRows(merged);
       writeStoredInsights(brand, merged);
+
+      const localPosts = readStoredContentPosts(brand);
+      const mergedPosts =
+        data.source === "gsheet" && Array.isArray(data.posts) && data.posts.length > 0
+          ? mergeContentPosts(localPosts, data.posts).merged
+          : localPosts;
+      setContentPosts(mergedPosts);
+      writeStoredContentPosts(brand, mergedPosts);
+
       setDataSource(data.source === "gsheet" ? "gsheet" : "seed");
       if (data.warning) {
         setSheetWarning(data.warning);
@@ -209,6 +263,7 @@ export function PageInsightsView({ brand, onSwitchBrand }: PageInsightsViewProps
   // Hydrate brand-isolated storage + remote sheet on brand switch
   useEffect(() => {
     setRows(readStoredInsights(brand));
+    setContentPosts(readStoredContentPosts(brand));
     setSaveBanner(null);
     setParseError(null);
     void fetchFromSheet();
@@ -348,6 +403,9 @@ export function PageInsightsView({ brand, onSwitchBrand }: PageInsightsViewProps
       for (const item of stagedUploads) {
         const currentStored = readStoredInsights(item.targetBrand);
         const { merged, inserted, updated } = mergeInsightRows(currentStored, item.parsed.rows);
+        const incomingPosts = item.parsed.contentPosts ?? [];
+        const currentStoredPosts = readStoredContentPosts(item.targetBrand);
+        const mergedPostsResult = mergeContentPosts(currentStoredPosts, incomingPosts);
 
         const res = await fetch("/api/insights", {
           method: "POST",
@@ -356,6 +414,7 @@ export function PageInsightsView({ brand, onSwitchBrand }: PageInsightsViewProps
             brand: item.targetBrand,
             action: "upsert_many",
             rows: item.parsed.rows,
+            contentPosts: incomingPosts.length > 0 ? incomingPosts : undefined,
             backupCsv: {
               filename: item.filename,
               contentUtf8: item.parsed.cleanCsvUtf8,
@@ -388,8 +447,24 @@ export function PageInsightsView({ brand, onSwitchBrand }: PageInsightsViewProps
 
         writeStoredInsights(item.targetBrand, enrichedRows);
 
+        const enrichedPosts =
+          incomingPosts.length > 0 && data.driveFileUrl
+            ? mergedPostsResult.merged.map((p) =>
+                incomingPosts.some((inc) => inc.postId === p.postId)
+                  ? { ...p, driveFileUrl: data.driveFileUrl }
+                  : p
+              )
+            : mergedPostsResult.merged;
+
+        if (incomingPosts.length > 0) {
+          writeStoredContentPosts(item.targetBrand, enrichedPosts);
+        }
+
         if (item.targetBrand === brand) {
           setRows(enrichedRows);
+          if (incomingPosts.length > 0) {
+            setContentPosts(enrichedPosts);
+          }
           setSelectedMetric(item.parsed.metric);
           if (data.persisted === "gsheet") setDataSource("gsheet");
         }
@@ -472,7 +547,7 @@ export function PageInsightsView({ brand, onSwitchBrand }: PageInsightsViewProps
               {brandMeta.name} — Page Insights
             </h1>
             <p className="mt-0.5 text-xs text-[#5F5E5A] dark:text-[#A3A199]">
-              {brandMeta.subtitle} · Upload Meta Business Suite CSVs to update Google Sheet DB and back up raw files to Google Drive.
+              {brandMeta.subtitle} · <strong>{INSIGHTS_REPORT_LABELS[brand]}</strong>
             </p>
           </div>
 
@@ -523,7 +598,7 @@ export function PageInsightsView({ brand, onSwitchBrand }: PageInsightsViewProps
               Drag &amp; Drop Meta Business Suite CSV
             </h2>
             <p className="text-xs text-[#5F5E5A] dark:text-[#A3A199]">
-              Drop <code className="font-mono">Views.csv</code>, <code className="font-mono">Reach.csv</code>, or any Meta daily export straight onto the page you want to update. Overlapping dates merge cleanly without duplicates.
+              Drop <code className="font-mono">Views.csv</code>, <code className="font-mono">Reach.csv</code>, or a Meta <strong>Content Publish-Time Summary CSV</strong> straight onto the page you want to update. Overlapping dates and posts merge cleanly without duplicates.
             </p>
           </div>
         </div>
@@ -675,7 +750,9 @@ export function PageInsightsView({ brand, onSwitchBrand }: PageInsightsViewProps
                       {item.filename}
                     </span>
                     <span className="rounded bg-[#F3F2EE] px-1.5 py-0.5 font-mono text-[11px] font-semibold text-[#171715] dark:bg-[#262622] dark:text-[#F5F4EF]">
-                      {item.parsed.metric}
+                      {item.parsed.format === "content_summary"
+                        ? `Content Summary · ${item.parsed.contentPosts?.length ?? 0} posts`
+                        : item.parsed.metric}
                     </span>
                     <span className="text-[#5F5E5A] dark:text-[#A3A199]">
                       {item.parsed.rows.length} days ({item.parsed.dateStart} → {item.parsed.dateEnd}) · Total{" "}
@@ -912,6 +989,32 @@ export function PageInsightsView({ brand, onSwitchBrand }: PageInsightsViewProps
               ))}
             </div>
 
+            {/* Chart Overlay Toggles */}
+            <div className="inline-flex items-center gap-1 rounded-lg border border-[#E5E3DC] bg-[#F7F6F2] p-0.5 text-[11px] dark:border-[#2E2E2A] dark:bg-[#111110]">
+              <button
+                type="button"
+                onClick={() => setShowMovingAvg((prev) => !prev)}
+                className={`rounded-md px-2 py-1 font-semibold transition-colors ${
+                  showMovingAvg
+                    ? "bg-white text-[#171715] shadow-xs dark:bg-[#222220] dark:text-[#F5F4EF]"
+                    : "text-[#5F5E5A] hover:text-[#171715] dark:text-[#A3A199]"
+                }`}
+              >
+                {granularity === "daily" ? "7d Avg" : "3p Avg"}
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowAverageLine((prev) => !prev)}
+                className={`rounded-md px-2 py-1 font-semibold transition-colors ${
+                  showAverageLine
+                    ? "bg-white text-[#171715] shadow-xs dark:bg-[#222220] dark:text-[#F5F4EF]"
+                    : "text-[#5F5E5A] hover:text-[#171715] dark:text-[#A3A199]"
+                }`}
+              >
+                Mean
+              </button>
+            </div>
+
             {/* Area / Bar Switcher */}
             <div
               role="group"
@@ -1011,8 +1114,13 @@ export function PageInsightsView({ brand, onSwitchBrand }: PageInsightsViewProps
           points={aggregatedPoints}
           granularity={granularity}
           mode={chartMode}
+          showMovingAvg={showMovingAvg}
+          showAverageLine={showAverageLine}
         />
       </section>
+
+      {/* Advanced Content KPIs, Funnel, Best Hour, Leaderboard, Distribution & Full Post Table */}
+      <AdvancedInsightsCharts brand={brand} posts={contentPosts} />
 
       {/* Period Breakdown Table */}
       <section className="rounded-xl border border-[#E5E3DC] bg-white p-5 dark:border-[#2E2E2A] dark:bg-[#1A1A18]">

@@ -98,8 +98,8 @@ function mergeStoredEpisodes(raw: unknown): PixelCortexEpisode[] {
         fbCopy: candidate.fbCopy && Array.isArray(candidate.fbCopy.hashtags) && candidate.fbCopy.hashtags.length === 5
           ? candidate.fbCopy
           : {
-              hookCaption: `${title}\nFollow Pixel Cortex for retro pixel-art science inside your body.`,
-              hashtags: ["#PixelCortex", "#ScienceInPixels", "#HumanBody", "#HowItWorks", "#ReelsScience"],
+              hookCaption: `Ever wondered what really happens inside your body during ${title.toLowerCase().replace(/\?+$/, "")}?`,
+              hashtags: ["#PixelCortex", "#ScienceInPixels", "#HumanBody", "#HowItWorks", "#fyp"],
               altHook: title,
             },
       });
@@ -267,13 +267,13 @@ export function PixelCortexWorkspace({
       backupNotes: "Pending Drive backup",
       beats: [],
       fbCopy: {
-        hookCaption: `${trimmedTitle}\nFollow Pixel Cortex for retro pixel-art science inside your body.`,
+        hookCaption: `Ever wondered what really happens inside your body during ${trimmedTitle.toLowerCase().replace(/\?+$/, "")}?`,
         hashtags: [
           "#PixelCortex",
           "#ScienceInPixels",
           "#HumanBody",
           "#HowItWorks",
-          "#ReelsScience",
+          "#fyp",
         ],
         altHook: trimmedTitle,
       },
@@ -719,7 +719,22 @@ export function PixelCortexWorkspace({
       {activeTab === "pc_fb_copy" && (
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           {episodes.map((ep) => {
-            const fullCopy = `${ep.fbCopy.hookCaption}\n\n${ep.fbCopy.hashtags.join(" ")}`;
+            const joinedCaption = ep.fbCopy.hookCaption
+              .split(/\r?\n/)
+              .map((ln) => ln.trim())
+              .filter((ln) => ln.length > 0 && !/^(caption|hashtags)\s*:?$/i.test(ln))
+              .map((ln) => ln.replace(/^(caption|hashtags)\s*:\s*/i, "").trim())
+              .filter(Boolean)
+              .join(" ")
+              .replace(/\s+/g, " ")
+              .trim();
+            const firstSentenceMatch = joinedCaption.match(
+              /^(.*?(?<!\bDr)(?<!\bMr)(?<!\bMrs)(?<!\bSt)[.!?])(?:\s+|$)/
+            );
+            const cleanCaption = (firstSentenceMatch ? firstSentenceMatch[1] : joinedCaption).trim();
+            const nonFyp = ep.fbCopy.hashtags.filter((t) => t.trim().toLowerCase() !== "#fyp");
+            const normalizedTags = [...nonFyp.slice(0, 4), "#fyp"];
+            const fullCopy = `${cleanCaption}\n\n${normalizedTags.join(" ")}`;
             const isCopied = copiedId === ep.episodeId;
             return (
               <section
@@ -754,10 +769,35 @@ export function PixelCortexWorkspace({
                 <pre className="whitespace-pre-wrap rounded-lg border border-[#ECEAE4] bg-[#F7F6F2] p-3 font-sans text-xs leading-relaxed text-[#171715] dark:border-[#2E2E2A] dark:bg-[#111110] dark:text-[#E5E3DC]">
                   {fullCopy}
                 </pre>
-                <p className="text-xs text-[#5F5E5A] dark:text-[#A3A199]">
-                  <span className="font-semibold text-[#171715] dark:text-[#F5F4EF]">Alt Hook (A/B):</span>{" "}
-                  {ep.fbCopy.altHook}
-                </p>
+                {ep.fbCopy.altHook && (
+                  <div className="flex flex-col gap-1.5 rounded-lg border border-[#ECEAE4] bg-[#FAF9F6] p-3 dark:border-[#2E2E2A] dark:bg-[#141412]">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#5F5E5A] dark:text-[#A3A199]">
+                        Alt Hook (for A/B test)
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => void handleCopy(`${ep.episodeId}-alt`, ep.fbCopy.altHook)}
+                        className="inline-flex shrink-0 items-center gap-1 rounded-md border border-[#E5E3DC] bg-white px-2 py-1 text-[11px] font-semibold text-[#171715] hover:border-[#7C3AED] hover:text-[#6D28D9] dark:border-[#2E2E2A] dark:bg-[#222220] dark:text-[#F5F4EF]"
+                      >
+                        {copiedId === `${ep.episodeId}-alt` ? (
+                          <>
+                            <Check className="h-3 w-3" aria-hidden="true" />
+                            Copied
+                          </>
+                        ) : (
+                          <>
+                            <Copy className="h-3 w-3" aria-hidden="true" />
+                            Copy Alt Hook
+                          </>
+                        )}
+                      </button>
+                    </div>
+                    <pre className="whitespace-pre-wrap font-sans text-xs leading-relaxed text-[#171715] dark:text-[#E5E3DC]">
+                      {ep.fbCopy.altHook}
+                    </pre>
+                  </div>
+                )}
               </section>
             );
           })}

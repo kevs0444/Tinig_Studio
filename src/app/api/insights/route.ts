@@ -1,8 +1,8 @@
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
-import { getSeededInsightsForBrand } from "@/data/insightsData";
+import { getSeededContentPostsForBrand, getSeededInsightsForBrand } from "@/data/insightsData";
 import { SESSION_COOKIE_NAME, isRequestAuthenticated } from "@/lib/studioAuth";
-import type { PageInsightRow, StudioBrand } from "@/types";
+import type { ContentPostInsight, ContentPostType, PageInsightRow, StudioBrand } from "@/types";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -54,6 +54,126 @@ function sheetRowToInsight(raw: RawSheetInsightRow): PageInsightRow | null {
   };
 }
 
+interface RawSheetContentPostRow {
+  post_id?: string;
+  postId?: string;
+  page_id?: string;
+  pageId?: string;
+  page_name?: string;
+  pageName?: string;
+  title?: string;
+  duration_sec?: number | string;
+  durationSec?: number | string;
+  publish_time?: string;
+  publishTime?: string;
+  publish_date?: string;
+  publishDate?: string;
+  permalink?: string;
+  post_type?: string;
+  postType?: string;
+  avg_seconds_viewed?: number | string | null;
+  avgSecondsViewed?: number | string | null;
+  seconds_viewed?: number | string | null;
+  secondsViewed?: number | string | null;
+  comments?: number | string;
+  distribution?: string;
+  impressions?: number | string;
+  interactions?: number | string;
+  net_follows?: number | string;
+  netFollows?: number | string;
+  reactions?: number | string;
+  saves?: number | string;
+  shares?: number | string;
+  viewers?: number | string;
+  views?: number | string;
+  source_file?: string;
+  sourceFile?: string;
+  drive_file_url?: string;
+  driveFileUrl?: string;
+  uploaded_at_ms?: number | string;
+  uploadedAtMs?: number | string;
+  updated_at_ms?: number | string;
+  updatedAtMs?: number | string;
+}
+
+function sheetPostToModel(raw: RawSheetContentPostRow): ContentPostInsight | null {
+  const postId = String(raw.post_id ?? raw.postId ?? "").trim();
+  const publishDate = String(raw.publish_date ?? raw.publishDate ?? "").trim().match(/^(\d{4}-\d{2}-\d{2})/)?.[1] || "";
+  if (!postId || !publishDate) return null;
+  const ptRaw = String(raw.post_type ?? raw.postType ?? "Reel").trim().toLowerCase();
+  const postType: ContentPostType = ptRaw.includes("photo")
+    ? "Photo"
+    : ptRaw.includes("video")
+      ? "Video"
+      : ptRaw.includes("text")
+        ? "Text"
+        : ptRaw.includes("reel")
+          ? "Reel"
+          : "Other";
+  const optNum = (v: unknown): number | null => {
+    if (v === null || v === undefined || v === "") return null;
+    const n = Number(v);
+    return Number.isFinite(n) ? n : null;
+  };
+  return {
+    postId,
+    pageId: String(raw.page_id ?? raw.pageId ?? "").trim(),
+    pageName: String(raw.page_name ?? raw.pageName ?? "").trim(),
+    title: String(raw.title ?? "").trim() || `(Untitled ${postType})`,
+    durationSec: Number(raw.duration_sec ?? raw.durationSec) || 0,
+    publishTime: String(raw.publish_time ?? raw.publishTime ?? publishDate).trim(),
+    publishDate,
+    permalink: String(raw.permalink ?? "").trim(),
+    postType,
+    avgSecondsViewed: optNum(raw.avg_seconds_viewed ?? raw.avgSecondsViewed),
+    secondsViewed: optNum(raw.seconds_viewed ?? raw.secondsViewed),
+    comments: Number(raw.comments) || 0,
+    distribution: String(raw.distribution ?? "--").trim() || "--",
+    impressions: Number(raw.impressions) || 0,
+    interactions: Number(raw.interactions) || 0,
+    netFollows: Number(raw.net_follows ?? raw.netFollows) || 0,
+    reactions: Number(raw.reactions) || 0,
+    saves: Number(raw.saves) || 0,
+    shares: Number(raw.shares) || 0,
+    viewers: Number(raw.viewers) || 0,
+    views: Number(raw.views) || 0,
+    sourceFile: String(raw.source_file ?? raw.sourceFile ?? "").trim(),
+    driveFileUrl: String(raw.drive_file_url ?? raw.driveFileUrl ?? "").trim() || undefined,
+    uploadedAtMs: Number(raw.uploaded_at_ms ?? raw.uploadedAtMs) || 0,
+    updatedAtMs: Number(raw.updated_at_ms ?? raw.updatedAtMs) || 0,
+  };
+}
+
+function modelToSheetPost(post: ContentPostInsight): RawSheetContentPostRow {
+  return {
+    post_id: post.postId,
+    page_id: post.pageId,
+    page_name: post.pageName,
+    title: post.title,
+    duration_sec: post.durationSec,
+    publish_time: post.publishTime,
+    publish_date: post.publishDate,
+    permalink: post.permalink,
+    post_type: post.postType,
+    avg_seconds_viewed: post.avgSecondsViewed ?? "",
+    seconds_viewed: post.secondsViewed ?? "",
+    comments: post.comments,
+    distribution: post.distribution,
+    impressions: post.impressions,
+    interactions: post.interactions,
+    net_follows: post.netFollows,
+    reactions: post.reactions,
+    saves: post.saves,
+    shares: post.shares,
+    viewers: post.viewers,
+    views: post.views,
+    source_file: post.sourceFile || "",
+    drive_file_url: post.driveFileUrl || "",
+    uploaded_at_ms: post.uploadedAtMs || Date.now(),
+    updated_at_ms: post.updatedAtMs || Date.now(),
+  };
+}
+
 function insightToSheetRow(row: PageInsightRow): RawSheetInsightRow {
   return {
     id: `${row.date}::${row.metric.trim().toLowerCase()}`,
@@ -90,6 +210,8 @@ export async function GET(request: Request) {
   }
 
   const seeded = getSeededInsightsForBrand(brand);
+  const seededPosts = getSeededContentPostsForBrand(brand);
+  const includePosts = url.searchParams.get("includePosts") === "1";
   const webappUrl = process.env.TINIG_GSHEET_WEBAPP_URL?.trim();
   const secret = process.env.TINIG_GSHEET_SECRET?.trim();
 
@@ -99,6 +221,7 @@ export async function GET(request: Request) {
       source: "seed",
       brand,
       rows: seeded,
+      ...(includePosts ? { posts: seededPosts } : {}),
     });
   }
 
@@ -106,7 +229,7 @@ export async function GET(request: Request) {
     const sep = webappUrl.includes("?") ? "&" : "?";
     const endpoint = `${webappUrl}${sep}entity=insights&brand=${encodeURIComponent(
       brand
-    )}&secret=${encodeURIComponent(secret)}`;
+    )}&secret=${encodeURIComponent(secret)}${includePosts ? "&includePosts=1" : ""}`;
 
     const res = await fetch(endpoint, {
       method: "GET",
@@ -119,6 +242,7 @@ export async function GET(request: Request) {
     const payload = (await res.json()) as {
       ok?: boolean;
       rows?: RawSheetInsightRow[];
+      posts?: RawSheetContentPostRow[];
       error?: string;
     };
     if (!payload.ok || !Array.isArray(payload.rows)) {
@@ -129,11 +253,18 @@ export async function GET(request: Request) {
       .map(sheetRowToInsight)
       .filter((r): r is PageInsightRow => r !== null);
 
+    const mappedPosts = Array.isArray(payload.posts)
+      ? payload.posts
+          .map(sheetPostToModel)
+          .filter((p): p is ContentPostInsight => p !== null)
+      : [];
+
     return NextResponse.json({
       ok: true,
       source: "gsheet",
       brand,
       rows: mapped.length > 0 ? mapped : seeded,
+      ...(includePosts ? { posts: mappedPosts.length > 0 ? mappedPosts : seededPosts } : {}),
       emptyRemoteFallback: mapped.length === 0,
     });
   } catch (err) {
@@ -143,6 +274,7 @@ export async function GET(request: Request) {
       brand,
       warning: err instanceof Error ? err.message : "Failed to reach Google Sheet DB",
       rows: seeded,
+      ...(includePosts ? { posts: seededPosts } : {}),
     });
   }
 }
@@ -152,6 +284,7 @@ interface InsightsPostBody {
   action?: "upsert_many" | "delete_metric";
   metric?: string;
   rows?: PageInsightRow[];
+  contentPosts?: ContentPostInsight[];
   backupCsv?: {
     filename?: string;
     contentUtf8?: string;
@@ -231,6 +364,10 @@ export async function POST(request: Request) {
           action: "upsert_many",
           brand,
           rows: (body.rows ?? []).map(insightToSheetRow),
+          content_posts:
+            Array.isArray(body.contentPosts) && body.contentPosts.length > 0
+              ? body.contentPosts.slice(0, MAX_ROWS_PER_POST).map(modelToSheetPost)
+              : undefined,
           backup_csv: body.backupCsv?.contentUtf8
             ? {
                 filename: String(body.backupCsv.filename || "insights.csv"),

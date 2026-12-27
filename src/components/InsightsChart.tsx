@@ -15,6 +15,8 @@ interface InsightsChartProps {
   points: AggregatedInsightPoint[];
   granularity: InsightGranularity;
   mode: InsightChartMode;
+  showMovingAvg?: boolean;
+  showAverageLine?: boolean;
 }
 
 const CHART_WIDTH = 880;
@@ -39,6 +41,8 @@ export function InsightsChart({
   points: inputPoints,
   granularity,
   mode,
+  showMovingAvg = false,
+  showAverageLine = false,
 }: InsightsChartProps) {
   const gradientId = useId().replace(/:/g, "");
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
@@ -46,8 +50,10 @@ export function InsightsChart({
   const isPixelCortex = brand === "pixel_cortex";
   const accentHex = isPixelCortex ? "#7C3AED" : "#D94826";
   const accentSoftHex = isPixelCortex ? "#A78BFA" : "#F0785A";
+  const maStrokeHex = isPixelCortex ? "#10B981" : "#0EA5E9";
   const unitSingular =
     granularity === "monthly" ? "month" : granularity === "weekly" ? "week" : "day";
+  const maWindow = granularity === "daily" ? 7 : 3;
 
   const chartModel = useMemo(() => {
     if (inputPoints.length === 0) return null;
@@ -57,6 +63,10 @@ export function InsightsChart({
       value: Math.round(yMax * ratio),
       y: PAD.top + PLOT_H - ratio * PLOT_H,
     }));
+
+    const meanVal =
+      inputPoints.reduce((acc, p) => acc + p.value, 0) / Math.max(inputPoints.length, 1);
+    const meanY = PAD.top + PLOT_H - (yMax > 0 ? Math.max(0, meanVal / yMax) : 0) * PLOT_H;
 
     const peakIdx = inputPoints.reduce(
       (best, row, idx) => (row.value >= inputPoints[best].value ? idx : best),
@@ -77,6 +87,10 @@ export function InsightsChart({
       const y = PAD.top + PLOT_H - ratio * PLOT_H;
       const prevVal = idx > 0 ? inputPoints[idx - 1].value : null;
       const delta = prevVal !== null ? Math.round((point.value - prevVal) * 100) / 100 : null;
+      const startWin = Math.max(0, idx - maWindow + 1);
+      const slice = inputPoints.slice(startWin, idx + 1);
+      const maVal = slice.reduce((acc, item) => acc + item.value, 0) / slice.length;
+      const maY = PAD.top + PLOT_H - (yMax > 0 ? Math.max(0, maVal / yMax) : 0) * PLOT_H;
       const maxBarW = Math.min(84, bandW * 0.64);
       const barW = Math.max(6, maxBarW);
       return {
@@ -84,6 +98,8 @@ export function InsightsChart({
         point,
         x,
         y,
+        maVal,
+        maY,
         delta,
         barX: x - barW / 2,
         barW,
@@ -94,6 +110,13 @@ export function InsightsChart({
     const linePath = points
       .map((p, i) => `${i === 0 ? "M" : "L"}${p.x.toFixed(1)},${p.y.toFixed(1)}`)
       .join(" ");
+
+    const maLinePath =
+      points.length > 1
+        ? points
+            .map((p, i) => `${i === 0 ? "M" : "L"}${p.x.toFixed(1)},${p.maY.toFixed(1)}`)
+            .join(" ")
+        : "";
 
     const baselineY = PAD.top + PLOT_H;
     const areaPath =
@@ -113,15 +136,18 @@ export function InsightsChart({
     return {
       yMax,
       yTicks,
+      meanVal,
+      meanY,
       points,
       peakIdx,
       linePath,
+      maLinePath,
       areaPath,
       baselineY,
       bandW,
       xLabelIndices,
     };
-  }, [inputPoints, mode, granularity]);
+  }, [inputPoints, mode, granularity, maWindow]);
 
   if (!chartModel || inputPoints.length === 0) {
     return (
@@ -288,6 +314,60 @@ export function InsightsChart({
                 />
               );
             })}
+
+          {/* Optional Average Reference Line */}
+          {showAverageLine && inputPoints.length > 1 && (
+            <g>
+              <line
+                x1={PAD.left}
+                x2={CHART_WIDTH - PAD.right}
+                y1={chartModel.meanY}
+                y2={chartModel.meanY}
+                stroke="#64748B"
+                strokeWidth="1.25"
+                strokeDasharray="6 4"
+                strokeOpacity="0.8"
+              />
+              <text
+                x={CHART_WIDTH - PAD.right}
+                y={Math.max(PAD.top + 10, chartModel.meanY - 5)}
+                textAnchor="end"
+                className="fill-[#64748B] font-mono text-[10px] font-semibold dark:fill-[#94A3B8]"
+              >
+                avg {formatCompactNumber(chartModel.meanVal)}
+              </text>
+            </g>
+          )}
+
+          {/* Optional Rolling Moving Average Line */}
+          {showMovingAvg && chartModel.maLinePath && (
+            <path
+              d={chartModel.maLinePath}
+              fill="none"
+              stroke={maStrokeHex}
+              strokeWidth="2.2"
+              strokeLinejoin="round"
+              strokeLinecap="round"
+              strokeOpacity="0.95"
+            />
+          )}
+
+          {/* Legend pills inside chart wrapper */}
+          {(showMovingAvg || showAverageLine) && (
+            <g>
+              {showMovingAvg && (
+                <text
+                  x={PAD.left + 4}
+                  y={PAD.top - 8}
+                  style={{ fill: maStrokeHex }}
+                  className="font-mono text-[10px] font-semibold"
+                >
+                  — {maWindow}-{unitSingular === "day" ? "day" : "period"} rolling avg (
+                  {formatCompactNumber(activePoint.maVal)})
+                </text>
+              )}
+            </g>
+          )}
 
           {/* X-axis period labels */}
           {chartModel.points.map((p) => {

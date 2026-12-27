@@ -85,8 +85,10 @@ const PACE_INSTRUCTIONS: Record<PaceOption, string> = {
 };
 
 const GEMINI_TTS_MODELS = [
-  "gemini-3.8-flash-lite-tts",
-  "gemini-2.5-flash-preview-tts",
+  { id: "gemini-3.8-flash-tts", useSpeechMetadata: true },
+  { id: "gemini-3.8-flash-lite-tts", useSpeechMetadata: true },
+  { id: "gemini-3.1-flash-tts-preview", useSpeechMetadata: false },
+  { id: "gemini-2.5-flash-preview-tts", useSpeechMetadata: false },
 ] as const;
 
 const ROUTE_BUDGET_MS = 52_000;
@@ -130,8 +132,10 @@ async function synthesizeWithRetry(params: {
   deadlineMs: number;
 }) {
   let lastError: unknown;
+  const skippedModels: string[] = [];
   for (let mIdx = 0; mIdx < GEMINI_TTS_MODELS.length; mIdx += 1) {
-    const model = GEMINI_TTS_MODELS[mIdx];
+    const modelCfg = GEMINI_TTS_MODELS[mIdx];
+    const model = modelCfg.id;
     const hasNextModel = mIdx < GEMINI_TTS_MODELS.length - 1;
     for (let attempt = 0; attempt < 2; attempt++) {
       const remainingMs = params.deadlineMs - Date.now();
@@ -140,11 +144,11 @@ async function synthesizeWithRetry(params: {
           "Voice synthesis timed out before completing. Try a shorter script or Beat Breakdown."
         );
       }
+      const modelsLeft = GEMINI_TTS_MODELS.length - mIdx;
       const attemptTimeoutMs = hasNextModel
-        ? Math.min(26_000, Math.max(4_000, remainingMs - 6_000))
+        ? Math.min(20_000, Math.max(5_000, Math.floor((remainingMs - 4_000) / Math.min(modelsLeft, 2))))
         : Math.max(4_000, remainingMs - 2_000);
       try {
-        const useSpeechMetadata = model === "gemini-3.8-flash-lite-tts";
         const response = await withTimeout(
           params.ai.models.generateContent({
             model,
@@ -152,7 +156,7 @@ async function synthesizeWithRetry(params: {
               {
                 role: "user",
                 parts: [
-                  useSpeechMetadata
+                  modelCfg.useSpeechMetadata
                     ? {
                         text: params.text,
                         speechMetadata: {
@@ -180,12 +184,13 @@ async function synthesizeWithRetry(params: {
           attemptTimeoutMs,
           model
         );
-        return response;
+        return { response, modelUsed: model, switchedFrom: skippedModels };
       } catch (err: unknown) {
         lastError = err;
         if (err instanceof SynthesisTimeoutError) {
           // Move on to fallback model immediately if one remains and budget allows
           if (hasNextModel && params.deadlineMs - Date.now() >= 8_000) {
+            skippedModels.push(model);
             break;
           }
           throw err;
@@ -194,6 +199,7 @@ async function synthesizeWithRetry(params: {
         const msg = (err as { message?: string })?.message || "";
         // Move to next Gemini TTS model on rate limit / not found / unsupported field
         if (status === 429 || status === 404 || status === 400 || msg.includes("RESOURCE_EXHAUSTED")) {
+          skippedModels.push(model);
           break;
         }
         // Retry once on transient 5xx / network errors if enough budget remains
@@ -580,14 +586,19 @@ export async function POST(request: Request) {
     });
 
     let response;
+    let modelUsed = GEMINI_TTS_MODELS[0].id as string;
+    let switchedFrom: string[] = [];
     try {
-      response = await synthesizeWithRetry({
+      const result = await synthesizeWithRetry({
         ai: ttsAi,
         text: ttsText,
         voiceName: voiceProfile.prebuiltVoice,
         style: styleParts.join(" "),
         deadlineMs: routeDeadlineMs,
       });
+      response = result.response;
+      modelUsed = result.modelUsed;
+      switchedFrom = result.switchedFrom;
     } catch (geminiErr: unknown) {
       const gErr = geminiErr as { status?: number; message?: string };
       const isRateLimited =
@@ -669,6 +680,7 @@ export async function POST(request: Request) {
       audioBase64: mp3Base64,
       mimeType: "audio/mpeg",
       provider: "gemini",
+      modelUsed,
       voiceId: resolvedVoiceId,
       voiceLabel: resolvedVoiceId,
       prebuiltVoice: voiceProfile.prebuiltVoice,
@@ -680,6 +692,10 @@ export async function POST(request: Request) {
       peaks: encoded.peaks,
       appliedPronunciationFixes,
       pronunciationCoachGuidance: coachStyleGuidance || undefined,
+      fallbackNotice:
+        switchedFrom.length > 0
+          ? `Switched from ${switchedFrom.join(", ")} (rate limited) to ${modelUsed}.`
+          : undefined,
     });
   } catch (err: unknown) {
     const errorObj = err as { status?: number; message?: string };
@@ -698,8 +714,7 @@ export async function POST(request: Request) {
     if (status === 429 || rawMessage.includes("RESOURCE_EXHAUSTED")) {
       return NextResponse.json(
         {
-          error:
-            "Rate limit reached for speech synthesis. Please wait a moment before trying again.",
+          error: `All Gemini TTS models (${GEMINI_TTS_MODELS.map((m) => m.id).join(", ")}) hit their rate limit right now. Wait ~60 seconds or switch to Beat Breakdown.`,
         },
         { status: 429 }
       );
