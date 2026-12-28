@@ -98,7 +98,7 @@ export const SEEDED_TOPICS: StudioTopicItem[] = [
     "id": "ep064-ang-huling-sakay",
     "title": "Ang Huling Sakay",
     "series": "Kultura ng Pilipinas",
-    "durationLabel": "88s",
+    "durationLabel": "98s",
     "voiceFile": "",
     "status": "rendered",
     "gdriveBackedUp": true,
@@ -116,12 +116,12 @@ export const SEEDED_TOPICS: StudioTopicItem[] = [
       "#KwentongPinoy",
       "#fyp"
     ],
-    "qaOverall": 6.7,
-    "qaHook": 6.6,
+    "qaOverall": null,
+    "qaHook": null,
     "notes": "Drive backup verified",
     "isSeeded": true,
     "createdAtMs": 1798445640000,
-    "updatedAtMs": 1798448400000
+    "updatedAtMs": 1798452213000
   },
   {
     "id": "ep063-bakit-nakaangat-sa-lupa-ang-mga-bahay-kubo",
