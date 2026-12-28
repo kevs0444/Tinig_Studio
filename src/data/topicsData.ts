@@ -67,26 +67,32 @@ export interface StudioTopicItem {
 export const SEEDED_TOPICS: StudioTopicItem[] = [
   {
     "id": "ep067-bakit-nagiging-chocolate-ang-chocolate-hills",
-    "title": "Ep067 Bakit Nagiging Chocolate Ang Chocolate Hills",
+    "title": "Bakit Nagiging Tsokolate ang Chocolate Hills?",
     "series": "Mga Henyo ng Pilipinas",
     "durationLabel": "53s",
     "voiceFile": "",
     "status": "rendered",
-    "gdriveBackedUp": false,
-    "gdriveUrl": "",
+    "gdriveBackedUp": true,
+    "gdriveUrl": "https://drive.google.com/drive/folders/1Ii3VZpMICdR4g6BuQdGikD9-y93rtLTo",
     "fbStatus": "PENDING_HUMAN_APPROVAL",
     "fbVideoId": "",
     "fbScheduledAtMs": 0,
     "fbScheduledLabel": "",
-    "fbCaption": "",
+    "fbCaption": "Alam mo ba kung bakit nagiging kulay tsokolate ang mga bundok sa Bohol kahit walang tanim na cacao?",
     "fbDescription": "",
-    "fbHashtags": [],
+    "fbHashtags": [
+      "#SystemShapers",
+      "#explorelearninnovate",
+      "#KulturaNgPilipinas",
+      "#Kaalaman",
+      "#fyp"
+    ],
     "qaOverall": null,
     "qaHook": null,
-    "notes": "Pending Drive backup",
+    "notes": "Drive backup verified",
     "isSeeded": true,
     "createdAtMs": 1798458227000,
-    "updatedAtMs": 1798458227000
+    "updatedAtMs": 1798460150000
   },
   {
     "id": "ep066-ang-tricycle-ni-tatay",
