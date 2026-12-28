@@ -96,7 +96,7 @@ export const SEEDED_TOPICS: StudioTopicItem[] = [
   },
   {
     "id": "ep067-bakit-nagiging-chocolate-ang-chocolate-hills",
-    "title": "Ep067 Bakit Nagiging Chocolate Ang Chocolate Hills",
+    "title": "Bakit Nagiging Chocolate ang Chocolate Hills?",
     "series": "Mga Henyo ng Pilipinas",
     "durationLabel": "53s",
     "voiceFile": "",
@@ -107,13 +107,13 @@ export const SEEDED_TOPICS: StudioTopicItem[] = [
     "fbVideoId": "",
     "fbScheduledAtMs": 0,
     "fbScheduledLabel": "",
-    "fbCaption": "Alam mo ba ang totoong kwento sa likod ng Ep067 Bakit Nagiging Chocolate Ang Chocolate Hills?",
+    "fbCaption": "May bundok sa Bohol na nagiging tsokolate kahit walang nagtatanim—green o brown Chocolate Hills ang pipiliin mo? 🍫",
     "fbDescription": "",
     "fbHashtags": [
       "#SystemShapers",
       "#explorelearninnovate",
-      "#KulturaNgPilipinas",
-      "#MgaHenyoNgPilipinas",
+      "#ChocolateHills",
+      "#Bohol",
       "#fyp"
     ],
     "qaOverall": null,
@@ -121,7 +121,7 @@ export const SEEDED_TOPICS: StudioTopicItem[] = [
     "notes": "Drive backup verified",
     "isSeeded": true,
     "createdAtMs": 1798458227000,
-    "updatedAtMs": 1798467849000
+    "updatedAtMs": 1798467912000
   },
   {
     "id": "ep066-ang-tricycle-ni-tatay",
