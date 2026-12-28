@@ -72,8 +72,8 @@ export const SEEDED_TOPICS: StudioTopicItem[] = [
     "durationLabel": "65s",
     "voiceFile": "napansin-mo-ba-bakit-kaya-ang-mga-tradisyonal-na-fil-ph-pinoy-deep.mp3",
     "status": "rendered",
-    "gdriveBackedUp": false,
-    "gdriveUrl": "",
+    "gdriveBackedUp": true,
+    "gdriveUrl": "https://drive.google.com/drive/folders/1Ii3VZpMICdR4g6BuQdGikD9-y93rtLTo",
     "fbStatus": "PENDING_HUMAN_APPROVAL",
     "fbVideoId": "",
     "fbScheduledAtMs": 0,
@@ -89,10 +89,10 @@ export const SEEDED_TOPICS: StudioTopicItem[] = [
     ],
     "qaOverall": null,
     "qaHook": null,
-    "notes": "Pending Drive backup",
+    "notes": "Drive backup verified",
     "isSeeded": true,
     "createdAtMs": 1798440946000,
-    "updatedAtMs": 1798442292000
+    "updatedAtMs": 1798442404000
   },
   {
     "id": "ep064-ang-tatay-na-laging-nagpapanggap-na-hindi-pagod",
