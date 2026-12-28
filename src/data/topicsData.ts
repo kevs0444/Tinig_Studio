@@ -66,6 +66,35 @@ export interface StudioTopicItem {
 
 export const SEEDED_TOPICS: StudioTopicItem[] = [
   {
+    "id": "ep065-bakit-7641-ang-isla-ng-pilipinas-dati-7107-lang",
+    "title": "Bakit 7,641 ang Isla ng Pilipinas, Dati 7,107 Lang?",
+    "series": "Mga Henyo ng Pilipinas",
+    "durationLabel": "56s",
+    "voiceFile": "",
+    "status": "rendered",
+    "gdriveBackedUp": true,
+    "gdriveUrl": "https://drive.google.com/drive/folders/1Ii3VZpMICdR4g6BuQdGikD9-y93rtLTo",
+    "fbStatus": "PENDING_HUMAN_APPROVAL",
+    "fbVideoId": "",
+    "fbScheduledAtMs": 0,
+    "fbScheduledLabel": "",
+    "fbCaption": "Dati 7,107 lang ang tinuro sa school—saan galing ang 534 bagong isla ng Pilipinas? 🇵🇭",
+    "fbDescription": "",
+    "fbHashtags": [
+      "#SystemShapers",
+      "#explorelearninnovate",
+      "#Pilipinas",
+      "#KaalamanStartsHere",
+      "#fyp"
+    ],
+    "qaOverall": null,
+    "qaHook": null,
+    "notes": "Drive backup verified",
+    "isSeeded": true,
+    "createdAtMs": 1798450282000,
+    "updatedAtMs": 1798452102000
+  },
+  {
     "id": "ep064-ang-huling-sakay",
     "title": "Ang Huling Sakay",
     "series": "Kultura ng Pilipinas",
@@ -87,8 +116,8 @@ export const SEEDED_TOPICS: StudioTopicItem[] = [
       "#KwentongPinoy",
       "#fyp"
     ],
-    "qaOverall": null,
-    "qaHook": null,
+    "qaOverall": 6.7,
+    "qaHook": 6.6,
     "notes": "Drive backup verified",
     "isSeeded": true,
     "createdAtMs": 1798445640000,
