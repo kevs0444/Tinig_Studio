@@ -274,10 +274,19 @@ test("formatTopicDate formats Asia/Manila dates cleanly", () => {
   assert.equal(formatTopicDate(0), "—");
 });
 
-test("buildEpisodeNumberMap honors explicit canonical epNNN slugs without off-by-one shift", () => {
+test("buildEpisodeNumberMap produces continuous gap-free EP001-EP063 numbering matching Drive and Obsidian", () => {
   const epMap = buildEpisodeNumberMap(SEEDED_TOPICS);
-  assert.equal(formatEpisodeCode(epMap.get("ep065-bakit-nakaangat-sa-lupa-ang-mga-bahay-kubo")), "EP065");
-  assert.equal(formatEpisodeCode(epMap.get("ep064-ang-tatay-na-laging-nagpapanggap-na-hindi-pagod")), "EP064");
-  assert.equal(formatEpisodeCode(epMap.get("ep063-ang-tsunami-sa-moro-gulf")), "EP063");
-  assert.equal(formatEpisodeCode(epMap.get("ep044_bakit_sinasabi_ang_tabi_tabi_po")), "EP044");
+  const nums = Array.from(epMap.values()).sort((a, b) => a - b);
+  assert.equal(nums.length, 63);
+  assert.deepEqual(
+    nums,
+    Array.from({ length: 63 }, (_, i) => i + 1)
+  );
+  assert.equal(formatEpisodeCode(epMap.get("alamat-ng-pinya")), "EP001");
+  assert.equal(formatEpisodeCode(epMap.get("system-shapers-juan-intro")), "EP002");
+  assert.equal(formatEpisodeCode(epMap.get("walang-pasok-noong-bata-ka")), "EP042");
+  assert.equal(formatEpisodeCode(epMap.get("ep043_bakit_sinasabi_ang_tabi_tabi_po")), "EP043");
+  assert.equal(formatEpisodeCode(epMap.get("ep061-ang-tsunami-sa-moro-gulf")), "EP061");
+  assert.equal(formatEpisodeCode(epMap.get("ep062-ang-tatay-na-laging-nagpapanggap-na-hindi-pagod")), "EP062");
+  assert.equal(formatEpisodeCode(epMap.get("ep063-bakit-nakaangat-sa-lupa-ang-mga-bahay-kubo")), "EP063");
 });

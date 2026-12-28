@@ -75,6 +75,30 @@ export function createDefaultTopicsEnvelope(
   };
 }
 
+const LEGACY_RENUMBERED_SLUGS = new Set<string>([
+  "ep044_bakit_sinasabi_ang_tabi_tabi_po",
+  "ep045-ang-nanay-na-laging-nagsasabing-busog-na-siya",
+  "ep046-bakit-parang-mas-mabilis-ang-oras-habang-tumatanda-tayo",
+  "ep047-bakit-hindi-dapat-nakaharap-sa-pinto-ang-salamin",
+  "ep048-bakit-bawal-sumipol-sa-gabi",
+  "ep049-bakit-naglalagay-ng-pera-sa-bulsa-pagsapit-ng-new-year",
+  "ep050-bakit-nagsusuot-ng-polka-dots-sa-bagong-taon",
+  "ep051-bakit-tumatalon-ang-mga-bata-pagsapit-ng-alas-dose",
+  "ep053-bakit-may-kumakain-ng-12-ubas-sa-pagsapit-ng-new-year",
+  "ep054-bakit-may-naglalakad-na-may-dalang-maleta-tuwing-new-year",
+  "ep055-bakit-naghahanda-ng-malagkit-na-pagkain-tuwing-bagong-taon",
+  "ep056-bakit-naglilinis-ang-mga-pilipino-bago-mag-new-year",
+  "ep057-bakit-sabay-sabay-tayong-nagbibilang-bago-maghatinggabi",
+  "ep058-ang-kumpletong-pamilya-sa-bagong-taon",
+  "ep059-bakit-gumagawa-tayo-ng-new-years-resolution-pero-hindi-natutupad",
+  "ep060-ang-taong-tahimik-lang-tuwing-bagong-taon",
+  "ep061-bakit-bilog-ang-mga-bintana-ng-eroplano",
+  "ep062-ang-lola-na-laging-naghihintay-ng-mga-apo",
+  "ep063-ang-tsunami-sa-moro-gulf",
+  "ep064-ang-tatay-na-laging-nagpapanggap-na-hindi-pagod",
+  "ep065-bakit-nakaangat-sa-lupa-ang-mga-bahay-kubo",
+]);
+
 function sanitizeTopicItem(
   raw: unknown,
   seededById: Map<string, StudioTopicItem>
@@ -220,8 +244,11 @@ export function normalizeStoredTopicsEnvelope(
   for (const entry of parsed.topics) {
     const clean = sanitizeTopicItem(entry, seededById);
     if (!clean || seenIds.has(clean.id)) continue;
-    // Prune standalone unrendered voice-* rows that are no longer seeded (focus strictly on rendered videos)
-    if (clean.id.startsWith("voice-") && !seededById.has(clean.id)) {
+    // Prune standalone unrendered voice-* rows & legacy pre-renumber ep044..ep065 IDs
+    if (
+      (clean.id.startsWith("voice-") || LEGACY_RENUMBERED_SLUGS.has(clean.id)) &&
+      !seededById.has(clean.id)
+    ) {
       continue;
     }
     seenIds.add(clean.id);
