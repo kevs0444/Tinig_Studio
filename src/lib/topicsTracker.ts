@@ -220,13 +220,8 @@ export function normalizeStoredTopicsEnvelope(
   for (const entry of parsed.topics) {
     const clean = sanitizeTopicItem(entry, seededById);
     if (!clean || seenIds.has(clean.id)) continue;
-    // Prune obsolete standalone voice-* rows once a real episode in SEEDED_TOPICS claims that voiceFile.
-    if (
-      clean.id.startsWith("voice-") &&
-      !seededById.has(clean.id) &&
-      clean.voiceFile.trim().length > 0 &&
-      claimedVoiceFiles.has(clean.voiceFile.trim().toLowerCase())
-    ) {
+    // Prune standalone unrendered voice-* rows that are no longer seeded (focus strictly on rendered videos)
+    if (clean.id.startsWith("voice-") && !seededById.has(clean.id)) {
       continue;
     }
     seenIds.add(clean.id);
