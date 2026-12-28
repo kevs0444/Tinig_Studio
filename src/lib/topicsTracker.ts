@@ -318,15 +318,36 @@ export function compareTopicsOldestFirst(a: StudioTopicItem, b: StudioTopicItem)
 }
 
 /**
- * Assigns continuous, gap-free reel numbers (`1..N`, formatted `EP001..EP059`)
- * in true chronological order, preserving original backend IDs & Drive folder links.
+ * Assigns canonical reel numbers (`EP001..EPNNN`) in chronological order:
+ *  - Explicit `epNNN[-_]` slugs keep their exact canonical number (matching Obsidian & Drive
+ *    even when historical numbers like EP052 were skipped).
+ *  - Legacy / custom unprefixed slugs receive sequential unused numbers (`1..43`, etc.).
  */
 export function buildEpisodeNumberMap(topics: StudioTopicItem[]): Map<string, number> {
   const ordered = [...topics].sort(compareTopicsOldestFirst);
   const map = new Map<string, number>();
-  ordered.forEach((item, idx) => {
-    map.set(item.id, idx + 1);
-  });
+  const used = new Set<number>();
+
+  for (const item of ordered) {
+    const m = item.id.match(/^ep(\d+)[-_]/i);
+    if (m) {
+      const explicitNum = Number.parseInt(m[1], 10);
+      if (Number.isFinite(explicitNum) && explicitNum > 0 && !used.has(explicitNum)) {
+        map.set(item.id, explicitNum);
+        used.add(explicitNum);
+      }
+    }
+  }
+
+  let nextNum = 1;
+  for (const item of ordered) {
+    if (map.has(item.id)) continue;
+    while (used.has(nextNum)) nextNum += 1;
+    map.set(item.id, nextNum);
+    used.add(nextNum);
+    nextNum += 1;
+  }
+
   return map;
 }
 
@@ -456,8 +477,9 @@ const STATUS_LABEL_MAP = new Map<TopicProductionStatus, string>(
 
 export function formatTopicsForPrompt(topics: StudioTopicItem[]): string {
   const epMap = buildEpisodeNumberMap(topics);
+  const maxEpNum = Math.max(topics.length, ...Array.from(epMap.values(), (v) => v || 0));
   const lines: string[] = [
-    `SYSTEM SHAPERS — Existing Reels & Topics List (${topics.length} total: EP001–${formatEpisodeCode(topics.length)})`,
+    `SYSTEM SHAPERS — Existing Reels & Topics List (${topics.length} total: EP001–${formatEpisodeCode(maxEpNum)})`,
     "Use this list to remember all episodes we already have and avoid duplicates when suggesting new scripts or ideas:",
     "",
   ];

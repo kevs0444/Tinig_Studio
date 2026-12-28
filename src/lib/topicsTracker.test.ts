@@ -2,9 +2,11 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { SEEDED_TOPICS, type StudioTopicItem } from "../data/topicsData";
 import {
+  buildEpisodeNumberMap,
   computeTopicStats,
   createDefaultTopicsEnvelope,
   filterTopics,
+  formatEpisodeCode,
   formatFbPostText,
   formatTopicDate,
   formatTopicsForPrompt,
@@ -270,4 +272,12 @@ test("formatTopicDate formats Asia/Manila dates cleanly", () => {
   const dec9 = Date.parse("2026-12-09T23:58:12+08:00");
   assert.equal(formatTopicDate(dec9), "Dec 9, 2026");
   assert.equal(formatTopicDate(0), "—");
+});
+
+test("buildEpisodeNumberMap honors explicit canonical epNNN slugs without off-by-one shift", () => {
+  const epMap = buildEpisodeNumberMap(SEEDED_TOPICS);
+  assert.equal(formatEpisodeCode(epMap.get("ep065-bakit-nakaangat-sa-lupa-ang-mga-bahay-kubo")), "EP065");
+  assert.equal(formatEpisodeCode(epMap.get("ep064-ang-tatay-na-laging-nagpapanggap-na-hindi-pagod")), "EP064");
+  assert.equal(formatEpisodeCode(epMap.get("ep063-ang-tsunami-sa-moro-gulf")), "EP063");
+  assert.equal(formatEpisodeCode(epMap.get("ep044_bakit_sinasabi_ang_tabi_tabi_po")), "EP044");
 });
