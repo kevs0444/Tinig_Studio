@@ -78,7 +78,7 @@ export const SEEDED_TOPICS: StudioTopicItem[] = [
     "fbVideoId": "",
     "fbScheduledAtMs": 0,
     "fbScheduledLabel": "",
-    "fbCaption": "Ano kaya ang sikretong nakasulat sa lumang notebook ng utang na iniwan ni Lola sa kanyang apo?",
+    "fbCaption": "Bakit kaya hindi naniningil si Lola ng utang, at ano ang lihim ng lumang notebook niya?",
     "fbDescription": "",
     "fbHashtags": [
       "#SystemShapers",
@@ -92,7 +92,7 @@ export const SEEDED_TOPICS: StudioTopicItem[] = [
     "notes": "Drive backup verified",
     "isSeeded": true,
     "createdAtMs": 1798458600000,
-    "updatedAtMs": 1798465542000
+    "updatedAtMs": 1798468267000
   },
   {
     "id": "ep067-bakit-nagiging-chocolate-ang-chocolate-hills",
