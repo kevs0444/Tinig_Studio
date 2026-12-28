@@ -66,6 +66,35 @@ export interface StudioTopicItem {
 
 export const SEEDED_TOPICS: StudioTopicItem[] = [
   {
+    "id": "ep068-ang-huling-utang-ni-lola",
+    "title": "Ang Huling Utang ni Lola",
+    "series": "Kultura ng Pilipinas",
+    "durationLabel": "109s",
+    "voiceFile": "",
+    "status": "rendered",
+    "gdriveBackedUp": true,
+    "gdriveUrl": "https://drive.google.com/drive/folders/1Ii3VZpMICdR4g6BuQdGikD9-y93rtLTo",
+    "fbStatus": "PENDING_HUMAN_APPROVAL",
+    "fbVideoId": "",
+    "fbScheduledAtMs": 0,
+    "fbScheduledLabel": "",
+    "fbCaption": "Ano kaya ang sikretong nakasulat sa lumang notebook ng utang na iniwan ni Lola sa kanyang apo?",
+    "fbDescription": "",
+    "fbHashtags": [
+      "#SystemShapers",
+      "#explorelearninnovate",
+      "#KulturaNgPilipinas",
+      "#KwentongPinoy",
+      "#fyp"
+    ],
+    "qaOverall": null,
+    "qaHook": null,
+    "notes": "Drive backup verified",
+    "isSeeded": true,
+    "createdAtMs": 1798458600000,
+    "updatedAtMs": 1798465542000
+  },
+  {
     "id": "ep067-bakit-nagiging-chocolate-ang-chocolate-hills",
     "title": "Bakit Nagiging Chocolate ang Chocolate Hills?",
     "series": "Mga Henyo ng Pilipinas",
