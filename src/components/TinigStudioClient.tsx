@@ -728,16 +728,18 @@ export function TinigStudioClient({ showLockButton }: TinigStudioClientProps) {
 
         const baseChunks = chunkScriptForSynthesis(trimmed);
         const isMultiChunkInitial = baseChunks.length > 1;
-        const chunkQueue: Array<{
+        const makeFreshQueue = () =>
+          baseChunks.map((chunk) => ({
+            ...chunk,
+            splitDepth: 0,
+            retried: false,
+          }));
+        let chunkQueue: Array<{
           text: string;
           breakAfter: ChunkBreakType;
           splitDepth: number;
           retried: boolean;
-        }> = baseChunks.map((chunk) => ({
-          ...chunk,
-          splitDepth: 0,
-          retried: false,
-        }));
+        }> = makeFreshQueue();
 
         // For multi-chunk full takes, keep consistent WPM pacing across chunks via style instruction
         const effectiveStyle =
@@ -747,10 +749,25 @@ export function TinigStudioClient({ showLockButton }: TinigStudioClientProps) {
                 .join(" ")
             : customStylePrompt;
 
+        let lockedProvider: TtsProvider = provider;
+        let lockedModel: string | null = null;
+        const excludedModels = new Set<string>();
+        const takeSwitchedFrom: string[] = [];
+
         const callTtsApi = async (
           chunkText: string,
           allowServerTargetDuration: boolean
-        ): Promise<{ ok: true; data: TtsApiResponse } | { ok: false; status: number; message: string; isTimeout: boolean }> => {
+        ): Promise<
+          | { ok: true; data: TtsApiResponse }
+          | {
+              ok: false;
+              status: number;
+              message: string;
+              isTimeout: boolean;
+              failedModel?: string;
+              failureCode?: "rate_limit" | "timeout" | "unavailable";
+            }
+        > => {
           const controller = new AbortController();
           const timer = window.setTimeout(() => controller.abort(), 65_000);
           try {
@@ -759,10 +776,13 @@ export function TinigStudioClient({ showLockButton }: TinigStudioClientProps) {
               headers: { "Content-Type": "application/json" },
               signal: controller.signal,
               body: JSON.stringify({
-                provider,
+                provider: lockedProvider,
                 text: chunkText,
-                voiceId: requestVoiceId,
-                voiceLabel: requestVoiceLabel,
+                voiceId: lockedProvider === "elevenlabs" ? elevenLabsVoiceId : voiceId,
+                voiceLabel:
+                  lockedProvider === "elevenlabs"
+                    ? activeElevenLabsVoice?.name || elevenLabsVoiceId
+                    : voiceId,
                 style: effectiveStyle,
                 pace,
                 targetDurationSeconds:
@@ -779,6 +799,12 @@ export function TinigStudioClient({ showLockButton }: TinigStudioClientProps) {
                 elevenLabsModel,
                 fallbackElevenLabsVoiceId: elevenLabsVoiceId,
                 taglishMode: elevenLabsTaglishMode,
+                preferredModel: lockedProvider === "gemini" ? lockedModel ?? undefined : undefined,
+                excludeModels:
+                  lockedProvider === "gemini" && excludedModels.size > 0
+                    ? Array.from(excludedModels)
+                    : undefined,
+                strictModel: lockedProvider === "gemini" && Boolean(lockedModel),
               }),
             });
 
@@ -802,9 +828,17 @@ export function TinigStudioClient({ showLockButton }: TinigStudioClientProps) {
               const lower = message.toLowerCase();
               const isTimeout =
                 response.status === 504 ||
+                data?.failureCode === "timeout" ||
                 lower.includes("timed out") ||
                 lower.includes("timeout");
-              return { ok: false, status: response.status, message, isTimeout };
+              return {
+                ok: false,
+                status: response.status,
+                message,
+                isTimeout,
+                failedModel: data?.failedModel,
+                failureCode: data?.failureCode,
+              };
             }
             return { ok: true, data };
           } catch (fetchErr: unknown) {
@@ -826,22 +860,44 @@ export function TinigStudioClient({ showLockButton }: TinigStudioClientProps) {
           }
         };
 
-        const completedChunks: Array<{ data: TtsApiResponse; pauseAfterMs: number }> = [];
-        const allAppliedFixes: AppliedPronunciationFix[] = [];
-        const seenFixKeys = new Set<string>();
+        let completedChunks: Array<{ data: TtsApiResponse; pauseAfterMs: number }> = [];
+        let allAppliedFixes: AppliedPronunciationFix[] = [];
+        let seenFixKeys = new Set<string>();
         const fallbackNotices: string[] = [];
         let lastCoachGuidance = "";
         let totalPlanned = chunkQueue.length;
 
+        const restartTakeWithoutModel = (modelToExclude: string, reasonLabel: string) => {
+          excludedModels.add(modelToExclude);
+          const tag = `${modelToExclude} (${reasonLabel})`;
+          if (!takeSwitchedFrom.includes(tag)) {
+            takeSwitchedFrom.push(tag);
+          }
+          completedChunks = [];
+          allAppliedFixes = [];
+          seenFixKeys = new Set<string>();
+          lastCoachGuidance = "";
+          lockedModel = null;
+          lockedProvider = provider;
+          chunkQueue = makeFreshQueue();
+          totalPlanned = chunkQueue.length;
+        };
+
         while (chunkQueue.length > 0) {
+          // Small pacing gap between consecutive chunks reduces burst 429 rate limits.
+          if (completedChunks.length > 0) {
+            await new Promise((resolve) => window.setTimeout(resolve, 500));
+          }
+
           const item = chunkQueue.shift()!;
           const partNum = completedChunks.length + 1;
           const totalDisplay = Math.max(totalPlanned, completedChunks.length + 1 + chunkQueue.length);
           totalPlanned = totalDisplay;
 
           if (totalDisplay > 1) {
+            const modelTag = lockedModel ? ` [${lockedModel}]` : "";
             setGeneratingLabel(
-              `${options.label} — part ${partNum} of ${totalDisplay}...`
+              `${options.label} — part ${partNum} of ${totalDisplay}${modelTag}...`
             );
           } else {
             setGeneratingLabel(options.label);
@@ -850,7 +906,26 @@ export function TinigStudioClient({ showLockButton }: TinigStudioClientProps) {
           const result = await callTtsApi(item.text, !isMultiChunkInitial && item.splitDepth === 0);
 
           if (!result.ok) {
-            // Self-heal timeouts by splitting the slow chunk in half and retrying the smaller pieces
+            // If our locked Gemini model hit a rate limit or became unavailable mid-take,
+            // switch the ENTIRE take to the next model so tone/timbre stay 100% consistent.
+            if (
+              lockedProvider === "gemini" &&
+              lockedModel &&
+              (result.status === 429 ||
+                result.failureCode === "rate_limit" ||
+                result.failureCode === "unavailable")
+            ) {
+              const failed = result.failedModel || lockedModel;
+              const reasonLabel =
+                result.failureCode === "unavailable" ? "unavailable" : "rate limit";
+              setGeneratingLabel(
+                `${failed} hit ${reasonLabel} — switching full take to next model for consistent voice...`
+              );
+              restartTakeWithoutModel(failed, reasonLabel);
+              continue;
+            }
+
+            // Self-heal timeouts by splitting the slow chunk in half (keeping the SAME locked model)
             if (result.isTimeout && item.splitDepth < 2) {
               const halves = splitChunkInHalf(item.text);
               if (halves) {
@@ -876,15 +951,20 @@ export function TinigStudioClient({ showLockButton }: TinigStudioClientProps) {
               }
             }
 
-            // One automatic retry on transient timeout / 5xx / 429 rate limit
-            if (!item.retried && (result.isTimeout || result.status === 429 || result.status >= 500)) {
-              const waitMs = result.status === 429 ? 3500 : 1000;
+            // Persistent timeout on a locked model even after splitting -> restart whole take on next model
+            if (lockedProvider === "gemini" && lockedModel && result.isTimeout) {
+              const failed = result.failedModel || lockedModel;
               setGeneratingLabel(
-                result.status === 429
-                  ? `Rate limit reached — retrying part ${partNum} of ${totalDisplay}...`
-                  : `Retrying part ${partNum} of ${totalDisplay}...`
+                `${failed} timed out — switching full take to next model for consistent voice...`
               );
-              await new Promise((resolve) => window.setTimeout(resolve, waitMs));
+              restartTakeWithoutModel(failed, "timeout");
+              continue;
+            }
+
+            // One automatic retry on transient timeout / 5xx errors
+            if (!item.retried && (result.isTimeout || result.status >= 500)) {
+              setGeneratingLabel(`Retrying part ${partNum} of ${totalDisplay}...`);
+              await new Promise((resolve) => window.setTimeout(resolve, 1000));
               chunkQueue.unshift({ ...item, retried: true });
               continue;
             }
@@ -893,6 +973,17 @@ export function TinigStudioClient({ showLockButton }: TinigStudioClientProps) {
           }
 
           const { data } = result;
+          // Lock the winning provider & model from chunk 1 so every subsequent chunk uses the exact same tone
+          if (Array.isArray(data.skippedModels)) {
+            for (const skipped of data.skippedModels) {
+              excludedModels.add(skipped);
+            }
+          }
+          if (!lockedModel) {
+            lockedProvider = data.provider === "elevenlabs" ? "elevenlabs" : "gemini";
+            lockedModel = lockedProvider === "gemini" ? data.modelUsed || null : null;
+          }
+
           completedChunks.push({
             data,
             pauseAfterMs: getPauseMsForBreak(item.breakAfter),
@@ -923,7 +1014,15 @@ export function TinigStudioClient({ showLockButton }: TinigStudioClientProps) {
         if (lastCoachGuidance) {
           setCoachGuidance(lastCoachGuidance);
         }
-        if (fallbackNotices.length > 0) {
+        const finalModelLabel =
+          completedChunks[0].data.provider === "elevenlabs"
+            ? "ElevenLabs"
+            : completedChunks[0].data.modelUsed || lockedModel || "fallback model";
+        if (takeSwitchedFrom.length > 0) {
+          setErrorMessage(
+            `Switched full take from ${takeSwitchedFrom.join(", ")} to ${finalModelLabel} for a consistent voice.`
+          );
+        } else if (fallbackNotices.length > 0) {
           setErrorMessage(fallbackNotices[0]);
         }
 

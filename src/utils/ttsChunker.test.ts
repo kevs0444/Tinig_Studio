@@ -31,6 +31,11 @@ test("chunkScriptForSynthesis splits SAMPLE_SCRIPT into bounded chunks preservin
 
   const norm = (s: string) => s.replace(/\s+/g, " ").trim();
   assert.equal(norm(chunks.map((c) => c.text).join(" ")), norm(SAMPLE_SCRIPT));
+
+  // Default chunk size (650) keeps a typical 60s script to fewer chunks (fewer RPM bursts)
+  const defaultChunks = chunkScriptForSynthesis(SAMPLE_SCRIPT);
+  assert.ok(defaultChunks.length >= 2 && defaultChunks.length <= 4);
+  assert.ok(defaultChunks.every((c) => c.text.length <= 650));
 });
 
 test("chunkScriptForSynthesis splits a single long paragraph without spaces around periods cleanly", () => {

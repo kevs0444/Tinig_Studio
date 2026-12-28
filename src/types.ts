@@ -118,6 +118,9 @@ export interface TtsApiResponse {
   appliedPronunciationFixes?: AppliedPronunciationFix[];
   pronunciationCoachGuidance?: string;
   fallbackNotice?: string;
+  skippedModels?: string[];
+  failedModel?: string;
+  failureCode?: "rate_limit" | "timeout" | "unavailable";
   error?: string;
 }
 

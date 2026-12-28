@@ -21,6 +21,12 @@ import {
   buildSafeCoachReplacements,
 } from "@/lib/pronunciationCoach";
 import { SESSION_COOKIE_NAME, isRequestAuthenticated } from "@/lib/studioAuth";
+import {
+  GEMINI_TTS_MODELS,
+  resolveGeminiModelCandidates,
+  type GeminiTtsModelConfig,
+  type TtsFailureCode,
+} from "@/lib/ttsModels";
 import type { PaceOption, TargetDurationSeconds } from "@/data/scriptData";
 import type {
   AppliedPronunciationFix,
@@ -84,13 +90,6 @@ const PACE_INSTRUCTIONS: Record<PaceOption, string> = {
     "Use a crisp, energetic, slightly brisk short-form video pacing while keeping every syllable clear.",
 };
 
-const GEMINI_TTS_MODELS = [
-  { id: "gemini-3.8-flash-tts", useSpeechMetadata: true },
-  { id: "gemini-3.8-flash-lite-tts", useSpeechMetadata: true },
-  { id: "gemini-3.1-flash-tts-preview", useSpeechMetadata: false },
-  { id: "gemini-2.5-flash-preview-tts", useSpeechMetadata: false },
-] as const;
-
 const ROUTE_BUDGET_MS = 52_000;
 
 class SynthesisTimeoutError extends Error {
@@ -124,22 +123,58 @@ function withTimeout<T>(promise: Promise<T>, timeoutMs: number, label: string): 
   });
 }
 
+class ModelAttemptError extends Error {
+  status: number;
+  failedModel: string;
+  failureCode: TtsFailureCode;
+  constructor(
+    message: string,
+    status: number,
+    failedModel: string,
+    failureCode: TtsFailureCode
+  ) {
+    super(message);
+    this.name = "ModelAttemptError";
+    this.status = status;
+    this.failedModel = failedModel;
+    this.failureCode = failureCode;
+  }
+}
+
 async function synthesizeWithRetry(params: {
   ai: GoogleGenAI;
   text: string;
   voiceName: ServerVoiceMapping["prebuiltVoice"];
   style: string;
   deadlineMs: number;
+  candidates: GeminiTtsModelConfig[];
+  strictModel?: boolean;
 }) {
+  if (params.candidates.length === 0) {
+    const err = new Error(
+      "All Gemini TTS models were skipped or rate-limited for this take."
+    ) as Error & { status?: number };
+    err.status = 429;
+    throw err;
+  }
+
   let lastError: unknown;
   const skippedReasons: Array<{ model: string; reason: "rate limit" | "timeout" | "unavailable" }> = [];
-  for (let mIdx = 0; mIdx < GEMINI_TTS_MODELS.length; mIdx += 1) {
-    const modelCfg = GEMINI_TTS_MODELS[mIdx];
+  for (let mIdx = 0; mIdx < params.candidates.length; mIdx += 1) {
+    const modelCfg = params.candidates[mIdx];
     const model = modelCfg.id;
-    const hasNextModel = mIdx < GEMINI_TTS_MODELS.length - 1;
+    const hasNextModel = !params.strictModel && mIdx < params.candidates.length - 1;
     for (let attempt = 0; attempt < 2; attempt++) {
       const remainingMs = params.deadlineMs - Date.now();
       if (remainingMs < 6_000) {
+        if (params.strictModel) {
+          throw new ModelAttemptError(
+            `${model} timed out before finishing.`,
+            504,
+            model,
+            "timeout"
+          );
+        }
         throw (
           lastError ??
           new SynthesisTimeoutError(
@@ -195,6 +230,14 @@ async function synthesizeWithRetry(params: {
         controller.abort();
         lastError = err;
         if (err instanceof SynthesisTimeoutError) {
+          if (params.strictModel) {
+            throw new ModelAttemptError(
+              `${model} timed out while generating this segment.`,
+              504,
+              model,
+              "timeout"
+            );
+          }
           // Move on to a faster fallback model immediately if one remains and budget allows.
           if (hasNextModel && params.deadlineMs - Date.now() >= 8_000) {
             skippedReasons.push({ model, reason: "timeout" });
@@ -206,11 +249,18 @@ async function synthesizeWithRetry(params: {
         const msg = (err as { message?: string })?.message || "";
         // Move to next Gemini TTS model on rate limit / not found / unsupported field.
         if (status === 429 || status === 404 || status === 400 || msg.includes("RESOURCE_EXHAUSTED")) {
-          const reason =
-            status === 429 || msg.includes("RESOURCE_EXHAUSTED")
-              ? "rate limit"
-              : "unavailable";
-          skippedReasons.push({ model, reason });
+          const isRateLimit = status === 429 || msg.includes("RESOURCE_EXHAUSTED");
+          if (params.strictModel) {
+            throw new ModelAttemptError(
+              isRateLimit
+                ? `${model} reached its rate limit.`
+                : `${model} is currently unavailable.`,
+              isRateLimit ? 429 : 503,
+              model,
+              isRateLimit ? "rate_limit" : "unavailable"
+            );
+          }
+          skippedReasons.push({ model, reason: isRateLimit ? "rate limit" : "unavailable" });
           break;
         }
         // Retry once on transient 5xx / network errors if enough budget remains.
@@ -612,8 +662,20 @@ export async function POST(request: Request) {
       },
     });
 
+    const preferredModel =
+      typeof body.preferredModel === "string" ? body.preferredModel.trim() : null;
+    const excludeModels = Array.isArray(body.excludeModels)
+      ? body.excludeModels.filter((m): m is string => typeof m === "string")
+      : [];
+    const strictModel = body.strictModel === true && Boolean(preferredModel);
+    const modelCandidates = resolveGeminiModelCandidates({
+      preferredModel,
+      excludeModels,
+      strictModel,
+    });
+
     let response;
-    let modelUsed = GEMINI_TTS_MODELS[0].id as string;
+    let modelUsed = modelCandidates[0]?.id ?? GEMINI_TTS_MODELS[0].id;
     let skippedReasons: Array<{ model: string; reason: "rate limit" | "timeout" | "unavailable" }> = [];
     try {
       const result = await synthesizeWithRetry({
@@ -622,11 +684,17 @@ export async function POST(request: Request) {
         voiceName: voiceProfile.prebuiltVoice,
         style: styleParts.join(" "),
         deadlineMs: routeDeadlineMs,
+        candidates: modelCandidates,
+        strictModel,
       });
       response = result.response;
       modelUsed = result.modelUsed;
       skippedReasons = result.skippedReasons;
     } catch (geminiErr: unknown) {
+      // Never switch providers mid-take when the client locked a single Gemini model.
+      if (strictModel) {
+        throw geminiErr;
+      }
       const gErr = geminiErr as { status?: number; message?: string };
       const isRateLimited =
         gErr?.status === 429 || (gErr?.message || "").includes("RESOURCE_EXHAUSTED");
@@ -661,6 +729,7 @@ export async function POST(request: Request) {
           const fallbackJson = (await fallbackResp.json()) as Record<string, unknown>;
           return NextResponse.json({
             ...fallbackJson,
+            skippedModels: GEMINI_TTS_MODELS.map((m) => m.id),
             fallbackNotice: isTimeout
               ? "Gemini TTS timed out — automatically switched to ElevenLabs."
               : "Gemini TTS reached its rate limit — automatically switched to ElevenLabs.",
@@ -722,12 +791,24 @@ export async function POST(request: Request) {
       peaks: encoded.peaks,
       appliedPronunciationFixes,
       pronunciationCoachGuidance: coachStyleGuidance || undefined,
+      skippedModels:
+        skippedReasons.length > 0 ? skippedReasons.map((s) => s.model) : undefined,
       fallbackNotice:
         skippedReasons.length > 0
           ? `Switched from ${skippedReasons.map((s) => `${s.model} (${s.reason})`).join(", ")} to ${modelUsed}.`
           : undefined,
     });
   } catch (err: unknown) {
+    if (err instanceof ModelAttemptError) {
+      return NextResponse.json(
+        {
+          error: err.message,
+          failedModel: err.failedModel,
+          failureCode: err.failureCode,
+        },
+        { status: err.status }
+      );
+    }
     const errorObj = err as { status?: number; message?: string };
     const status = typeof errorObj?.status === "number" ? errorObj.status : 500;
     const rawMessage = errorObj?.message || "Unexpected error during voice synthesis.";

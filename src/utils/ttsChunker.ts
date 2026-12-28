@@ -5,7 +5,7 @@ export interface ScriptChunk {
   breakAfter: ChunkBreakType;
 }
 
-export const DEFAULT_TTS_CHUNK_MAX_CHARS = 420;
+export const DEFAULT_TTS_CHUNK_MAX_CHARS = 650;
 export const MIN_SPLIT_CHUNK_CHARS = 60;
 
 export function getPauseMsForBreak(breakAfter: ChunkBreakType): number {
