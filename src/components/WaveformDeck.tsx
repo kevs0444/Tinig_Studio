@@ -235,7 +235,7 @@ export function WaveformDeck({
           <div className="absolute inset-0 flex items-center justify-center bg-[#FAF9F6]/85 backdrop-blur-[1px] dark:bg-[#141413]/85">
             <div className="flex items-center gap-2.5 text-sm font-medium text-[#171715] dark:text-[#F5F4EF]">
               <Loader2 className="h-4 w-4 animate-spin text-[#D94826]" aria-hidden="true" />
-              <span>Rendering studio audio with {voiceLabel}...</span>
+              <span>{generatingLabel || `Rendering studio audio with ${voiceLabel}...`}</span>
             </div>
           </div>
         )}

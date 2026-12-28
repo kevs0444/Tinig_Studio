@@ -35,8 +35,10 @@ import type {
 } from "@/types";
 import {
   buildDownloadFilename,
+  buildTargetDurationInstruction,
   computeBeatTimings,
   computeScriptStats,
+  countWords,
   deriveTitleFromScript,
   findActiveBeatIndex,
   hasExplicitScriptTitle,
@@ -44,6 +46,13 @@ import {
   splitScriptIntoBeats,
   type TimedBeat,
 } from "@/utils/scriptUtils";
+import {
+  chunkScriptForSynthesis,
+  getPauseMsForBreak,
+  splitChunkInHalf,
+  type ChunkBreakType,
+} from "@/utils/ttsChunker";
+import { stitchAudioChunks } from "@/utils/audioStitcher";
 import {
   convertAudioBlobUrlToWav,
   createAudioBlobUrl,
@@ -717,86 +726,268 @@ export function TinigStudioClient({ showLockButton }: TinigStudioClientProps) {
             ? activeElevenLabsVoice?.name || elevenLabsVoiceId
             : voiceId;
 
-        const response = await fetch("/api/tts", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            provider,
-            text: trimmed,
-            voiceId: requestVoiceId,
-            voiceLabel: requestVoiceLabel,
-            style: customStylePrompt,
-            pace,
-            targetDurationSeconds:
-              options.scope === "full" && targetDuration !== "auto"
-                ? targetDuration
-                : undefined,
-            broadcastWarmth,
-            autoTaglish,
-            autoPronunciationCoach,
-            customPronunciationRules: pronunciationRules.filter((r) => r.enabled),
-            pronunciationNotes,
-            elevenLabsModel,
-            fallbackElevenLabsVoiceId: elevenLabsVoiceId,
-            taglishMode: elevenLabsTaglishMode,
-          }),
-        });
+        const baseChunks = chunkScriptForSynthesis(trimmed);
+        const isMultiChunkInitial = baseChunks.length > 1;
+        const chunkQueue: Array<{
+          text: string;
+          breakAfter: ChunkBreakType;
+          splitDepth: number;
+          retried: boolean;
+        }> = baseChunks.map((chunk) => ({
+          ...chunk,
+          splitDepth: 0,
+          retried: false,
+        }));
 
-        if (response.status === 401) {
-          const { data: errPayload, fallbackError } = await parseApiJson<{
-            error?: string;
-          }>(response, "authorization");
-          if (errPayload?.error?.includes("Studio is locked")) {
-            router.refresh();
-          }
-          throw new Error(errPayload?.error || fallbackError || "Authorization failed.");
-        }
+        // For multi-chunk full takes, keep consistent WPM pacing across chunks via style instruction
+        const effectiveStyle =
+          options.scope === "full" && targetDuration !== "auto" && isMultiChunkInitial
+            ? [customStylePrompt.trim(), buildTargetDurationInstruction(targetDuration, countWords(trimmed))]
+                .filter(Boolean)
+                .join(" ")
+            : customStylePrompt;
 
-        const { data, fallbackError } = await parseApiJson<TtsApiResponse>(
-          response,
-          "voice synthesis"
-        );
-        if (!data) {
-          throw new Error(fallbackError || "Unable to synthesize speech right now.");
-        }
-        if (!response.ok || !data.audioBase64) {
-          throw new Error(data.error || "Unable to synthesize speech right now.");
-        }
-        setLastAppliedFixes(
-          Array.isArray(data.appliedPronunciationFixes)
-            ? data.appliedPronunciationFixes
-            : []
-        );
-        if (data.pronunciationCoachGuidance) {
-          setCoachGuidance(data.pronunciationCoachGuidance);
-        }
-        if (data.fallbackNotice) {
-          setErrorMessage(data.fallbackNotice);
-        }
-
-        const mp3Url = createAudioBlobUrl(data.audioBase64, "audio/mpeg");
-        const wavUrl = data.wavBase64
-          ? createAudioBlobUrl(data.wavBase64, "audio/wav")
-          : null;
-
-        let peaks =
-          Array.isArray(data.peaks) && data.peaks.length > 0 ? data.peaks : null;
-        let resolvedDuration = data.durationSeconds;
-
-        if (!peaks) {
+        const callTtsApi = async (
+          chunkText: string,
+          allowServerTargetDuration: boolean
+        ): Promise<{ ok: true; data: TtsApiResponse } | { ok: false; status: number; message: string; isTimeout: boolean }> => {
+          const controller = new AbortController();
+          const timer = window.setTimeout(() => controller.abort(), 65_000);
           try {
-            const decoded = await extractAudioUrlPeaks(mp3Url, 92);
-            peaks = decoded.peaks;
-            if (decoded.durationSeconds > 0) {
-              resolvedDuration = Math.round(decoded.durationSeconds * 100) / 100;
+            const response = await fetch("/api/tts", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              signal: controller.signal,
+              body: JSON.stringify({
+                provider,
+                text: chunkText,
+                voiceId: requestVoiceId,
+                voiceLabel: requestVoiceLabel,
+                style: effectiveStyle,
+                pace,
+                targetDurationSeconds:
+                  allowServerTargetDuration &&
+                  options.scope === "full" &&
+                  targetDuration !== "auto"
+                    ? targetDuration
+                    : undefined,
+                broadcastWarmth,
+                autoTaglish,
+                autoPronunciationCoach,
+                customPronunciationRules: pronunciationRules.filter((r) => r.enabled),
+                pronunciationNotes,
+                elevenLabsModel,
+                fallbackElevenLabsVoiceId: elevenLabsVoiceId,
+                taglishMode: elevenLabsTaglishMode,
+              }),
+            });
+
+            if (response.status === 401) {
+              const { data: errPayload, fallbackError } = await parseApiJson<{
+                error?: string;
+              }>(response, "authorization");
+              if (errPayload?.error?.includes("Studio is locked")) {
+                router.refresh();
+              }
+              throw new Error(errPayload?.error || fallbackError || "Authorization failed.");
             }
-          } catch {
-            peaks = Array.from({ length: 92 }, () => 0.28);
+
+            const { data, fallbackError } = await parseApiJson<TtsApiResponse>(
+              response,
+              "voice synthesis"
+            );
+            if (!data || !response.ok || !data.audioBase64) {
+              const message =
+                data?.error || fallbackError || "Unable to synthesize speech right now.";
+              const lower = message.toLowerCase();
+              const isTimeout =
+                response.status === 504 ||
+                lower.includes("timed out") ||
+                lower.includes("timeout");
+              return { ok: false, status: response.status, message, isTimeout };
+            }
+            return { ok: true, data };
+          } catch (fetchErr: unknown) {
+            if (fetchErr instanceof Error && fetchErr.message.includes("locked")) {
+              throw fetchErr;
+            }
+            const errName = (fetchErr as { name?: string })?.name;
+            if (errName === "AbortError" || errName === "TimeoutError") {
+              return {
+                ok: false,
+                status: 504,
+                message: "Voice synthesis request timed out.",
+                isTimeout: true,
+              };
+            }
+            throw fetchErr;
+          } finally {
+            window.clearTimeout(timer);
+          }
+        };
+
+        const completedChunks: Array<{ data: TtsApiResponse; pauseAfterMs: number }> = [];
+        const allAppliedFixes: AppliedPronunciationFix[] = [];
+        const seenFixKeys = new Set<string>();
+        const fallbackNotices: string[] = [];
+        let lastCoachGuidance = "";
+        let totalPlanned = chunkQueue.length;
+
+        while (chunkQueue.length > 0) {
+          const item = chunkQueue.shift()!;
+          const partNum = completedChunks.length + 1;
+          const totalDisplay = Math.max(totalPlanned, completedChunks.length + 1 + chunkQueue.length);
+          totalPlanned = totalDisplay;
+
+          if (totalDisplay > 1) {
+            setGeneratingLabel(
+              `${options.label} — part ${partNum} of ${totalDisplay}...`
+            );
+          } else {
+            setGeneratingLabel(options.label);
+          }
+
+          const result = await callTtsApi(item.text, !isMultiChunkInitial && item.splitDepth === 0);
+
+          if (!result.ok) {
+            // Self-heal timeouts by splitting the slow chunk in half and retrying the smaller pieces
+            if (result.isTimeout && item.splitDepth < 2) {
+              const halves = splitChunkInHalf(item.text);
+              if (halves) {
+                setGeneratingLabel(
+                  `Splitting slow segment into smaller parts (${partNum} of ${totalDisplay + 1})...`
+                );
+                chunkQueue.unshift(
+                  {
+                    text: halves[0],
+                    breakAfter: "sentence",
+                    splitDepth: item.splitDepth + 1,
+                    retried: false,
+                  },
+                  {
+                    text: halves[1],
+                    breakAfter: item.breakAfter,
+                    splitDepth: item.splitDepth + 1,
+                    retried: false,
+                  }
+                );
+                totalPlanned = completedChunks.length + chunkQueue.length;
+                continue;
+              }
+            }
+
+            // One automatic retry on transient timeout / 5xx / 429 rate limit
+            if (!item.retried && (result.isTimeout || result.status === 429 || result.status >= 500)) {
+              const waitMs = result.status === 429 ? 3500 : 1000;
+              setGeneratingLabel(
+                result.status === 429
+                  ? `Rate limit reached — retrying part ${partNum} of ${totalDisplay}...`
+                  : `Retrying part ${partNum} of ${totalDisplay}...`
+              );
+              await new Promise((resolve) => window.setTimeout(resolve, waitMs));
+              chunkQueue.unshift({ ...item, retried: true });
+              continue;
+            }
+
+            throw new Error(result.message);
+          }
+
+          const { data } = result;
+          completedChunks.push({
+            data,
+            pauseAfterMs: getPauseMsForBreak(item.breakAfter),
+          });
+
+          if (Array.isArray(data.appliedPronunciationFixes)) {
+            for (const fix of data.appliedPronunciationFixes) {
+              const key = `${fix.written.toLowerCase()}->${fix.spoken.toLowerCase()}`;
+              if (!seenFixKeys.has(key)) {
+                seenFixKeys.add(key);
+                allAppliedFixes.push(fix);
+              }
+            }
+          }
+          if (data.pronunciationCoachGuidance) {
+            lastCoachGuidance = data.pronunciationCoachGuidance;
+          }
+          if (data.fallbackNotice && !fallbackNotices.includes(data.fallbackNotice)) {
+            fallbackNotices.push(data.fallbackNotice);
           }
         }
 
-        const resolvedProvider: TtsProvider =
-          data.provider === "elevenlabs" ? "elevenlabs" : "gemini";
+        if (completedChunks.length === 0) {
+          throw new Error("Unable to synthesize speech right now.");
+        }
+
+        setLastAppliedFixes(allAppliedFixes);
+        if (lastCoachGuidance) {
+          setCoachGuidance(lastCoachGuidance);
+        }
+        if (fallbackNotices.length > 0) {
+          setErrorMessage(fallbackNotices[0]);
+        }
+
+        const primaryData = completedChunks[0].data;
+        let mp3Url: string;
+        let wavUrl: string | null = null;
+        let peaks: number[] | null = null;
+        let resolvedDuration = primaryData.durationSeconds;
+        let resolvedSampleRate =
+          primaryData.sampleRate || (primaryData.provider === "elevenlabs" ? 44100 : 24000);
+        let resolvedBitrate = primaryData.bitrateKbps || 128;
+        let resolvedByteLength = primaryData.byteLength;
+        let resolvedWavByteLength =
+          primaryData.wavByteLength ||
+          Math.max(
+            primaryData.byteLength,
+            Math.round(resolvedDuration * resolvedSampleRate * 2)
+          );
+
+        if (completedChunks.length === 1) {
+          mp3Url = createAudioBlobUrl(primaryData.audioBase64, "audio/mpeg");
+          wavUrl = primaryData.wavBase64
+            ? createAudioBlobUrl(primaryData.wavBase64, "audio/wav")
+            : null;
+          peaks =
+            Array.isArray(primaryData.peaks) && primaryData.peaks.length > 0
+              ? primaryData.peaks
+              : null;
+
+          if (!peaks) {
+            try {
+              const decoded = await extractAudioUrlPeaks(mp3Url, 92);
+              peaks = decoded.peaks;
+              if (decoded.durationSeconds > 0) {
+                resolvedDuration = Math.round(decoded.durationSeconds * 100) / 100;
+              }
+            } catch {
+              peaks = Array.from({ length: 92 }, () => 0.28);
+            }
+          }
+        } else {
+          setGeneratingLabel(`Combining ${completedChunks.length} parts seamlessly...`);
+          const stitched = await stitchAudioChunks(
+            completedChunks.map((c) => ({
+              audioBase64: c.data.audioBase64,
+              mimeType: c.data.mimeType || "audio/mpeg",
+              pauseAfterMs: c.pauseAfterMs,
+            }))
+          );
+          mp3Url = stitched.mp3Url;
+          wavUrl = stitched.wavUrl;
+          peaks = stitched.peaks;
+          resolvedDuration = stitched.durationSeconds;
+          resolvedSampleRate = stitched.sampleRate;
+          resolvedBitrate = stitched.bitrateKbps;
+          resolvedByteLength = stitched.byteLength;
+          resolvedWavByteLength = stitched.wavByteLength;
+        }
+
+        const resolvedProvider: TtsProvider = completedChunks.some(
+          (c) => c.data.provider === "elevenlabs"
+        )
+          ? "elevenlabs"
+          : "gemini";
         const stylePreset = STYLE_PRESETS.find((s) => s.id === styleId);
 
         const newTake: AudioTake = {
@@ -805,8 +996,8 @@ export function TinigStudioClient({ showLockButton }: TinigStudioClientProps) {
           scope: options.scope,
           beatIndex: options.beatIndex,
           provider: resolvedProvider,
-          voiceId: data.voiceId || requestVoiceId,
-          voiceLabel: data.voiceLabel || requestVoiceLabel,
+          voiceId: primaryData.voiceId || requestVoiceId,
+          voiceLabel: primaryData.voiceLabel || requestVoiceLabel,
           styleLabel:
             resolvedProvider === "elevenlabs"
               ? `${elevenLabsModel === "eleven_v3" ? "v3" : "v2"} · ${elevenLabsTaglishMode}`
@@ -816,19 +1007,10 @@ export function TinigStudioClient({ showLockButton }: TinigStudioClientProps) {
           mp3Url,
           wavUrl,
           durationSeconds: resolvedDuration,
-          sampleRate: data.sampleRate || (resolvedProvider === "elevenlabs" ? 44100 : 24000),
-          bitrateKbps: data.bitrateKbps || 128,
-          mp3ByteLength: data.byteLength,
-          wavByteLength:
-            data.wavByteLength ||
-            Math.max(
-              data.byteLength,
-              Math.round(
-                resolvedDuration *
-                  (resolvedProvider === "elevenlabs" ? 44100 : 24000) *
-                  2
-              )
-            ),
+          sampleRate: resolvedSampleRate,
+          bitrateKbps: resolvedBitrate,
+          mp3ByteLength: resolvedByteLength,
+          wavByteLength: resolvedWavByteLength,
           peaks,
           createdAt: new Date().toLocaleTimeString([], {
             hour: "2-digit",
@@ -866,6 +1048,8 @@ export function TinigStudioClient({ showLockButton }: TinigStudioClientProps) {
       targetDuration,
       broadcastWarmth,
       autoTaglish,
+      autoPronunciationCoach,
+      pronunciationRules,
       pronunciationNotes,
       styleId,
       playTakeImmediately,

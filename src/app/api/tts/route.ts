@@ -132,22 +132,27 @@ async function synthesizeWithRetry(params: {
   deadlineMs: number;
 }) {
   let lastError: unknown;
-  const skippedModels: string[] = [];
+  const skippedReasons: Array<{ model: string; reason: "rate limit" | "timeout" | "unavailable" }> = [];
   for (let mIdx = 0; mIdx < GEMINI_TTS_MODELS.length; mIdx += 1) {
     const modelCfg = GEMINI_TTS_MODELS[mIdx];
     const model = modelCfg.id;
     const hasNextModel = mIdx < GEMINI_TTS_MODELS.length - 1;
     for (let attempt = 0; attempt < 2; attempt++) {
       const remainingMs = params.deadlineMs - Date.now();
-      if (remainingMs < 4_000) {
-        throw lastError ?? new SynthesisTimeoutError(
-          "Voice synthesis timed out before completing. Try a shorter script or Beat Breakdown."
+      if (remainingMs < 6_000) {
+        throw (
+          lastError ??
+          new SynthesisTimeoutError(
+            "Voice synthesis timed out before completing. Try a shorter script or Beat Breakdown."
+          )
         );
       }
-      const modelsLeft = GEMINI_TTS_MODELS.length - mIdx;
+      // Give the primary model a fair 24s window and reserve room for at least one fallback model.
+      const maxPerAttempt = mIdx === 0 ? 24_000 : 18_000;
       const attemptTimeoutMs = hasNextModel
-        ? Math.min(20_000, Math.max(5_000, Math.floor((remainingMs - 4_000) / Math.min(modelsLeft, 2))))
-        : Math.max(4_000, remainingMs - 2_000);
+        ? Math.min(maxPerAttempt, Math.max(6_000, remainingMs - 10_000))
+        : Math.max(5_000, remainingMs - 2_000);
+      const controller = new AbortController();
       try {
         const response = await withTimeout(
           params.ai.models.generateContent({
@@ -171,6 +176,7 @@ async function synthesizeWithRetry(params: {
             ],
             config: {
               responseModalities: ["AUDIO"],
+              abortSignal: controller.signal,
               speechConfig: {
                 languageCode: "fil-PH",
                 voiceConfig: {
@@ -184,26 +190,31 @@ async function synthesizeWithRetry(params: {
           attemptTimeoutMs,
           model
         );
-        return { response, modelUsed: model, switchedFrom: skippedModels };
+        return { response, modelUsed: model, skippedReasons };
       } catch (err: unknown) {
+        controller.abort();
         lastError = err;
         if (err instanceof SynthesisTimeoutError) {
-          // Move on to fallback model immediately if one remains and budget allows
+          // Move on to a faster fallback model immediately if one remains and budget allows.
           if (hasNextModel && params.deadlineMs - Date.now() >= 8_000) {
-            skippedModels.push(model);
+            skippedReasons.push({ model, reason: "timeout" });
             break;
           }
           throw err;
         }
         const status = (err as { status?: number })?.status;
         const msg = (err as { message?: string })?.message || "";
-        // Move to next Gemini TTS model on rate limit / not found / unsupported field
+        // Move to next Gemini TTS model on rate limit / not found / unsupported field.
         if (status === 429 || status === 404 || status === 400 || msg.includes("RESOURCE_EXHAUSTED")) {
-          skippedModels.push(model);
+          const reason =
+            status === 429 || msg.includes("RESOURCE_EXHAUSTED")
+              ? "rate limit"
+              : "unavailable";
+          skippedReasons.push({ model, reason });
           break;
         }
-        // Retry once on transient 5xx / network errors if enough budget remains
-        if (attempt === 0 && (!status || status >= 500) && params.deadlineMs - Date.now() >= 10_000) {
+        // Retry once on transient 5xx / network errors if enough budget remains.
+        if (attempt === 0 && (!status || status >= 500) && params.deadlineMs - Date.now() >= 12_000) {
           await new Promise((resolve) => setTimeout(resolve, 600));
           continue;
         }
@@ -245,6 +256,7 @@ async function handleElevenLabsSynthesis(params: {
   appliedPronunciationFixes: AppliedPronunciationFix[];
   pronunciationCoachGuidance: string;
   scriptProfile: ScriptProfile | null;
+  deadlineMs?: number;
 }) {
   const apiKey = process.env.ELEVENLABS_API_KEY?.trim();
   if (!apiKey) {
@@ -307,17 +319,31 @@ async function handleElevenLabsSynthesis(params: {
     payload.language_code = tuned.languageCode;
   }
 
-  const response = await fetch(
-    `https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(voiceId)}/with-timestamps?output_format=mp3_44100_128`,
-    {
-      method: "POST",
-      headers: {
-        "xi-api-key": apiKey,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(payload),
+  const elTimeoutMs = params.deadlineMs
+    ? Math.max(4_000, Math.min(35_000, params.deadlineMs - Date.now() - 2_000))
+    : 35_000;
+
+  let response: Response;
+  try {
+    response = await fetch(
+      `https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(voiceId)}/with-timestamps?output_format=mp3_44100_128`,
+      {
+        method: "POST",
+        headers: {
+          "xi-api-key": apiKey,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(payload),
+        signal: AbortSignal.timeout(elTimeoutMs),
+      }
+    );
+  } catch (err: unknown) {
+    const errName = (err as { name?: string })?.name;
+    if (errName === "TimeoutError" || errName === "AbortError") {
+      throw new SynthesisTimeoutError("Voice synthesis timed out during ElevenLabs request.");
     }
-  );
+    throw err;
+  }
 
   if (!response.ok) {
     const errBody = await response.text().catch(() => "");
@@ -528,6 +554,7 @@ export async function POST(request: Request) {
         appliedPronunciationFixes,
         pronunciationCoachGuidance: coachStyleGuidance,
         scriptProfile: autoTaglish ? scriptProfile : null,
+        deadlineMs: routeDeadlineMs,
       });
     }
 
@@ -587,7 +614,7 @@ export async function POST(request: Request) {
 
     let response;
     let modelUsed = GEMINI_TTS_MODELS[0].id as string;
-    let switchedFrom: string[] = [];
+    let skippedReasons: Array<{ model: string; reason: "rate limit" | "timeout" | "unavailable" }> = [];
     try {
       const result = await synthesizeWithRetry({
         ai: ttsAi,
@@ -598,13 +625,14 @@ export async function POST(request: Request) {
       });
       response = result.response;
       modelUsed = result.modelUsed;
-      switchedFrom = result.switchedFrom;
+      skippedReasons = result.skippedReasons;
     } catch (geminiErr: unknown) {
       const gErr = geminiErr as { status?: number; message?: string };
       const isRateLimited =
         gErr?.status === 429 || (gErr?.message || "").includes("RESOURCE_EXHAUSTED");
+      const isTimeout = geminiErr instanceof SynthesisTimeoutError || gErr?.status === 504;
       const canFallbackToElevenLabs =
-        isRateLimited &&
+        (isRateLimited || isTimeout) &&
         body.allowFallback !== false &&
         routeDeadlineMs - Date.now() >= 8_000 &&
         Boolean(process.env.ELEVENLABS_API_KEY?.trim());
@@ -627,13 +655,15 @@ export async function POST(request: Request) {
           appliedPronunciationFixes,
           pronunciationCoachGuidance: coachStyleGuidance,
           scriptProfile: autoTaglish ? scriptProfile : null,
+          deadlineMs: routeDeadlineMs,
         });
         if (fallbackResp.ok) {
           const fallbackJson = (await fallbackResp.json()) as Record<string, unknown>;
           return NextResponse.json({
             ...fallbackJson,
-            fallbackNotice:
-              "Gemini TTS reached its rate limit — automatically switched to ElevenLabs.",
+            fallbackNotice: isTimeout
+              ? "Gemini TTS timed out — automatically switched to ElevenLabs."
+              : "Gemini TTS reached its rate limit — automatically switched to ElevenLabs.",
           });
         }
       }
@@ -693,8 +723,8 @@ export async function POST(request: Request) {
       appliedPronunciationFixes,
       pronunciationCoachGuidance: coachStyleGuidance || undefined,
       fallbackNotice:
-        switchedFrom.length > 0
-          ? `Switched from ${switchedFrom.join(", ")} (rate limited) to ${modelUsed}.`
+        skippedReasons.length > 0
+          ? `Switched from ${skippedReasons.map((s) => `${s.model} (${s.reason})`).join(", ")} to ${modelUsed}.`
           : undefined,
     });
   } catch (err: unknown) {
