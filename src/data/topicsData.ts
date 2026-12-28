@@ -7,6 +7,7 @@ export type TopicSeriesCategory =
   | "Mga Henyo ng Pilipinas"
   | "Mga Alamat"
   | "Kultura ng Mundo"
+  | "What If"
   | "Channel Intro";
 
 export const TOPIC_SERIES_LIST: TopicSeriesCategory[] = [
@@ -15,6 +16,7 @@ export const TOPIC_SERIES_LIST: TopicSeriesCategory[] = [
   "Mga Henyo ng Pilipinas",
   "Mga Alamat",
   "Kultura ng Mundo",
+  "What If",
   "Channel Intro",
 ];
 
@@ -66,6 +68,35 @@ export interface StudioTopicItem {
 
 export const SEEDED_TOPICS: StudioTopicItem[] = [
   {
+    "id": "ep069-paano-kung-biglang-nawala-ang-internet-sa-buong-pilipinas",
+    "title": "Ep069 Paano Kung Biglang Nawala Ang Internet Sa Buong Pilipinas",
+    "series": "What If",
+    "durationLabel": "67s",
+    "voiceFile": "",
+    "status": "rendered",
+    "gdriveBackedUp": true,
+    "gdriveUrl": "https://drive.google.com/drive/folders/1Ii3VZpMICdR4g6BuQdGikD9-y93rtLTo",
+    "fbStatus": "PENDING_HUMAN_APPROVAL",
+    "fbVideoId": "",
+    "fbScheduledAtMs": 0,
+    "fbScheduledLabel": "",
+    "fbCaption": "Alam mo ba ang totoong kwento sa likod ng Ep069 Paano Kung Biglang Nawala Ang Internet Sa Buong Pilipinas?",
+    "fbDescription": "",
+    "fbHashtags": [
+      "#SystemShapers",
+      "#explorelearninnovate",
+      "#WhatIf",
+      "#KulturaNgPilipinas",
+      "#fyp"
+    ],
+    "qaOverall": null,
+    "qaHook": null,
+    "notes": "Drive backup verified",
+    "isSeeded": true,
+    "createdAtMs": 1798469554000,
+    "updatedAtMs": 1798471869000
+  },
+  {
     "id": "ep068-ang-huling-utang-ni-lola",
     "title": "Ang Huling Utang ni Lola",
     "series": "Kultura ng Pilipinas",
@@ -116,12 +147,12 @@ export const SEEDED_TOPICS: StudioTopicItem[] = [
       "#Bohol",
       "#fyp"
     ],
-    "qaOverall": null,
-    "qaHook": null,
+    "qaOverall": 5.8,
+    "qaHook": 6.1,
     "notes": "Drive backup verified",
     "isSeeded": true,
     "createdAtMs": 1798458227000,
-    "updatedAtMs": 1798467912000
+    "updatedAtMs": 1798468929000
   },
   {
     "id": "ep066-ang-tricycle-ni-tatay",
