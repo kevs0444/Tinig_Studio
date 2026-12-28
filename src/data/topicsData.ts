@@ -69,7 +69,7 @@ export interface StudioTopicItem {
 export const SEEDED_TOPICS: StudioTopicItem[] = [
   {
     "id": "ep069-paano-kung-biglang-nawala-ang-internet-sa-buong-pilipinas",
-    "title": "Ep069 Paano Kung Biglang Nawala Ang Internet Sa Buong Pilipinas",
+    "title": "Paano Kung Biglang Nawala ang Internet sa Buong Pilipinas?",
     "series": "What If",
     "durationLabel": "67s",
     "voiceFile": "",
@@ -80,13 +80,13 @@ export const SEEDED_TOPICS: StudioTopicItem[] = [
     "fbVideoId": "",
     "fbScheduledAtMs": 0,
     "fbScheduledLabel": "",
-    "fbCaption": "Alam mo ba ang totoong kwento sa likod ng Ep069 Paano Kung Biglang Nawala Ang Internet Sa Buong Pilipinas?",
+    "fbCaption": "Imagine mo paggising mo bukas, biglang wala nang internet sa buong Pilipinas—kaya mo bang mabuhay ng isang linggo? 🤯",
     "fbDescription": "",
     "fbHashtags": [
       "#SystemShapers",
       "#explorelearninnovate",
       "#WhatIf",
-      "#KulturaNgPilipinas",
+      "#Kaalaman",
       "#fyp"
     ],
     "qaOverall": null,
@@ -94,7 +94,7 @@ export const SEEDED_TOPICS: StudioTopicItem[] = [
     "notes": "Drive backup verified",
     "isSeeded": true,
     "createdAtMs": 1798469554000,
-    "updatedAtMs": 1798475545000
+    "updatedAtMs": 1798475640000
   },
   {
     "id": "ep068-ang-huling-utang-ni-lola",
