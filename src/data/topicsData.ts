@@ -66,6 +66,35 @@ export interface StudioTopicItem {
 
 export const SEEDED_TOPICS: StudioTopicItem[] = [
   {
+    "id": "ep065-bakit-nakaangat-sa-lupa-ang-mga-bahay-kubo",
+    "title": "Bakit Nakaangat sa Lupa ang mga Bahay Kubo?",
+    "series": "Kultura ng Pilipinas",
+    "durationLabel": "65s",
+    "voiceFile": "napansin-mo-ba-bakit-kaya-ang-mga-tradisyonal-na-fil-ph-pinoy-deep.mp3",
+    "status": "rendered",
+    "gdriveBackedUp": false,
+    "gdriveUrl": "",
+    "fbStatus": "PENDING_HUMAN_APPROVAL",
+    "fbVideoId": "",
+    "fbScheduledAtMs": 0,
+    "fbScheduledLabel": "",
+    "fbCaption": "Hindi lang basta disenyo — may tatlong matalinong dahilan kung bakit nakaangat sa lupa ang bahay kubo ng ating mga ninuno. 🏡",
+    "fbDescription": "",
+    "fbHashtags": [
+      "#SystemShapers",
+      "#explorelearninnovate",
+      "#KulturaNgPilipinas",
+      "#BahayKubo",
+      "#fyp"
+    ],
+    "qaOverall": null,
+    "qaHook": null,
+    "notes": "Pending Drive backup",
+    "isSeeded": true,
+    "createdAtMs": 1798440946000,
+    "updatedAtMs": 1798442292000
+  },
+  {
     "id": "ep064-ang-tatay-na-laging-nagpapanggap-na-hindi-pagod",
     "title": "Ang Tatay na Laging Nagpapanggap na Hindi Pagod",
     "series": "Kultura ng Pilipinas",
