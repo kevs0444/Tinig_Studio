@@ -66,6 +66,35 @@ export interface StudioTopicItem {
 
 export const SEEDED_TOPICS: StudioTopicItem[] = [
   {
+    "id": "ep064-ang-huling-sakay",
+    "title": "Ang Huling Sakay",
+    "series": "Kultura ng Pilipinas",
+    "durationLabel": "88s",
+    "voiceFile": "",
+    "status": "rendered",
+    "gdriveBackedUp": true,
+    "gdriveUrl": "https://drive.google.com/drive/folders/1Ii3VZpMICdR4g6BuQdGikD9-y93rtLTo",
+    "fbStatus": "PENDING_HUMAN_APPROVAL",
+    "fbVideoId": "",
+    "fbScheduledAtMs": 0,
+    "fbScheduledLabel": "",
+    "fbCaption": "Limang taon siyang naghintay sa lumang terminal—pero nang bumalik ang babaeng mahal niya, hindi na siya nito nakilala. 💔",
+    "fbDescription": "",
+    "fbHashtags": [
+      "#SystemShapers",
+      "#explorelearninnovate",
+      "#KulturaNgPilipinas",
+      "#KwentongPinoy",
+      "#fyp"
+    ],
+    "qaOverall": null,
+    "qaHook": null,
+    "notes": "Drive backup verified",
+    "isSeeded": true,
+    "createdAtMs": 1798445640000,
+    "updatedAtMs": 1798448400000
+  },
+  {
     "id": "ep063-bakit-nakaangat-sa-lupa-ang-mga-bahay-kubo",
     "title": "Bakit Nakaangat sa Lupa ang mga Bahay Kubo?",
     "series": "Kultura ng Pilipinas",
