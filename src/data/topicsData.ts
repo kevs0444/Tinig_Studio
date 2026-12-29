@@ -68,29 +68,6 @@ export interface StudioTopicItem {
 
 export const SEEDED_TOPICS: StudioTopicItem[] = [
   {
-    "id": "ep073-salamat-ama",
-    "title": "Ep073 Salamat Ama",
-    "series": "Kultura ng Pilipinas",
-    "durationLabel": "70s",
-    "voiceFile": "salamat-ama-fil-ph-pinoy-deep.mp3",
-    "status": "rendered",
-    "gdriveBackedUp": false,
-    "gdriveUrl": "",
-    "fbStatus": "PENDING_HUMAN_APPROVAL",
-    "fbVideoId": "",
-    "fbScheduledAtMs": 0,
-    "fbScheduledLabel": "",
-    "fbCaption": "",
-    "fbDescription": "",
-    "fbHashtags": [],
-    "qaOverall": null,
-    "qaHook": null,
-    "notes": "Pending Drive backup",
-    "isSeeded": true,
-    "createdAtMs": 1798554904000,
-    "updatedAtMs": 1798554904000
-  },
-  {
     "id": "ep073-bukas-na-lang",
     "title": "Bukas Na Lang",
     "series": "Kultura ng Pilipinas",
@@ -118,6 +95,35 @@ export const SEEDED_TOPICS: StudioTopicItem[] = [
     "isSeeded": true,
     "createdAtMs": 1798554900000,
     "updatedAtMs": 1798556910000
+  },
+  {
+    "id": "ep073-salamat-ama",
+    "title": "Salamat, Ama — Mga Biyayang Madalas Nating Nakakalimutan",
+    "series": "Kultura ng Pilipinas",
+    "durationLabel": "70s",
+    "voiceFile": "salamat-ama-fil-ph-pinoy-deep.mp3",
+    "status": "rendered",
+    "gdriveBackedUp": true,
+    "gdriveUrl": "https://drive.google.com/drive/folders/1Ii3VZpMICdR4g6BuQdGikD9-y93rtLTo",
+    "fbStatus": "PENDING_HUMAN_APPROVAL",
+    "fbVideoId": "",
+    "fbScheduledAtMs": 0,
+    "fbScheduledLabel": "",
+    "fbCaption": "Sa dami ng reklamo natin tuwing umaga, kailan ka huling huminto para magpasalamat sa mga biyayang nasa harap mo na? 🙏",
+    "fbDescription": "",
+    "fbHashtags": [
+      "#SystemShapers",
+      "#explorelearninnovate",
+      "#KulturaNgPilipinas",
+      "#KwentongPinoy",
+      "#fyp"
+    ],
+    "qaOverall": null,
+    "qaHook": null,
+    "notes": "Drive backup verified",
+    "isSeeded": true,
+    "createdAtMs": 1798554900000,
+    "updatedAtMs": 1798557668000
   },
   {
     "id": "ep072-ang-huling-larawan-nating-dalawa",
