@@ -68,6 +68,35 @@ export interface StudioTopicItem {
 
 export const SEEDED_TOPICS: StudioTopicItem[] = [
   {
+    "id": "ep072-ang-huling-larawan-nating-dalawa",
+    "title": "Ang Huling Larawan Nating Dalawa",
+    "series": "Kultura ng Pilipinas",
+    "durationLabel": "108s",
+    "voiceFile": "",
+    "status": "rendered",
+    "gdriveBackedUp": true,
+    "gdriveUrl": "https://drive.google.com/drive/folders/1Ii3VZpMICdR4g6BuQdGikD9-y93rtLTo",
+    "fbStatus": "PENDING_HUMAN_APPROVAL",
+    "fbVideoId": "",
+    "fbScheduledAtMs": 0,
+    "fbScheduledLabel": "",
+    "fbCaption": "Bakit kaya hindi niya maitapon ang isang lumang photobooth strip na may apat na larawan nilang dalawa ni Ate?",
+    "fbDescription": "",
+    "fbHashtags": [
+      "#SystemShapers",
+      "#explorelearninnovate",
+      "#KulturaNgPilipinas",
+      "#KwentongPinoy",
+      "#fyp"
+    ],
+    "qaOverall": null,
+    "qaHook": null,
+    "notes": "Drive backup verified",
+    "isSeeded": true,
+    "createdAtMs": 1798528080000,
+    "updatedAtMs": 1798529993000
+  },
+  {
     "id": "ep071-paano-kung-isang-araw-hindi-na-sumikat-ang-araw",
     "title": "Paano Kung Isang Araw, Hindi Na Sumikat ang Araw?",
     "series": "What If",
