@@ -68,6 +68,29 @@ export interface StudioTopicItem {
 
 export const SEEDED_TOPICS: StudioTopicItem[] = [
   {
+    "id": "ep075-si-papa-lang-pala-yon",
+    "title": "Si Papa Lang Pala 'Yon",
+    "series": "Kultura ng Pilipinas",
+    "durationLabel": "64s",
+    "voiceFile": "si-papa-lang-pala-yon-fil-ph-pinoy-deep.mp3",
+    "status": "rendered",
+    "gdriveBackedUp": false,
+    "gdriveUrl": "",
+    "fbStatus": "PENDING_HUMAN_APPROVAL",
+    "fbVideoId": "",
+    "fbScheduledAtMs": 0,
+    "fbScheduledLabel": "",
+    "fbCaption": "",
+    "fbDescription": "",
+    "fbHashtags": [],
+    "qaOverall": null,
+    "qaHook": null,
+    "notes": "Pending Drive backup",
+    "isSeeded": true,
+    "createdAtMs": 1798556520000,
+    "updatedAtMs": 1798556520000
+  },
+  {
     "id": "ep073-bukas-na-lang",
     "title": "Bukas Na Lang",
     "series": "Kultura ng Pilipinas",
@@ -89,12 +112,12 @@ export const SEEDED_TOPICS: StudioTopicItem[] = [
       "#KwentongPinoy",
       "#fyp"
     ],
-    "qaOverall": 5.5,
-    "qaHook": 5.2,
+    "qaOverall": 6.4,
+    "qaHook": 6.2,
     "notes": "Drive backup verified",
     "isSeeded": true,
     "createdAtMs": 1798554900000,
-    "updatedAtMs": 1798556910000
+    "updatedAtMs": 1798558201000
   },
   {
     "id": "ep073-salamat-ama",
