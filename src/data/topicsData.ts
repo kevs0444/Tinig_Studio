@@ -68,6 +68,58 @@ export interface StudioTopicItem {
 
 export const SEEDED_TOPICS: StudioTopicItem[] = [
   {
+    "id": "ep073-salamat-ama",
+    "title": "Ep073 Salamat Ama",
+    "series": "Kultura ng Pilipinas",
+    "durationLabel": "70s",
+    "voiceFile": "salamat-ama-fil-ph-pinoy-deep.mp3",
+    "status": "rendered",
+    "gdriveBackedUp": false,
+    "gdriveUrl": "",
+    "fbStatus": "PENDING_HUMAN_APPROVAL",
+    "fbVideoId": "",
+    "fbScheduledAtMs": 0,
+    "fbScheduledLabel": "",
+    "fbCaption": "",
+    "fbDescription": "",
+    "fbHashtags": [],
+    "qaOverall": null,
+    "qaHook": null,
+    "notes": "Pending Drive backup",
+    "isSeeded": true,
+    "createdAtMs": 1798554904000,
+    "updatedAtMs": 1798554904000
+  },
+  {
+    "id": "ep073-bukas-na-lang",
+    "title": "Bukas Na Lang",
+    "series": "Kultura ng Pilipinas",
+    "durationLabel": "68s",
+    "voiceFile": "",
+    "status": "rendered",
+    "gdriveBackedUp": true,
+    "gdriveUrl": "https://drive.google.com/drive/folders/1Ii3VZpMICdR4g6BuQdGikD9-y93rtLTo",
+    "fbStatus": "PENDING_HUMAN_APPROVAL",
+    "fbVideoId": "",
+    "fbScheduledAtMs": 0,
+    "fbScheduledLabel": "",
+    "fbCaption": "Ilang beses mo na ring sinabi sa sarili mo ang mga salitang bukas na lang?",
+    "fbDescription": "",
+    "fbHashtags": [
+      "#SystemShapers",
+      "#explorelearninnovate",
+      "#KulturaNgPilipinas",
+      "#KwentongPinoy",
+      "#fyp"
+    ],
+    "qaOverall": 5.5,
+    "qaHook": 5.2,
+    "notes": "Drive backup verified",
+    "isSeeded": true,
+    "createdAtMs": 1798554900000,
+    "updatedAtMs": 1798556910000
+  },
+  {
     "id": "ep072-ang-huling-larawan-nating-dalawa",
     "title": "Ang Huling Larawan Nating Dalawa",
     "series": "Kultura ng Pilipinas",
@@ -94,7 +146,7 @@ export const SEEDED_TOPICS: StudioTopicItem[] = [
     "notes": "Drive backup verified",
     "isSeeded": true,
     "createdAtMs": 1798528080000,
-    "updatedAtMs": 1798529993000
+    "updatedAtMs": 1798555292000
   },
   {
     "id": "ep071-paano-kung-isang-araw-hindi-na-sumikat-ang-araw",
@@ -132,8 +184,8 @@ export const SEEDED_TOPICS: StudioTopicItem[] = [
     "durationLabel": "108s",
     "voiceFile": "",
     "status": "rendered",
-    "gdriveBackedUp": false,
-    "gdriveUrl": "",
+    "gdriveBackedUp": true,
+    "gdriveUrl": "https://drive.google.com/drive/folders/1Ii3VZpMICdR4g6BuQdGikD9-y93rtLTo",
     "fbStatus": "PENDING_HUMAN_APPROVAL",
     "fbVideoId": "",
     "fbScheduledAtMs": 0,
@@ -149,10 +201,10 @@ export const SEEDED_TOPICS: StudioTopicItem[] = [
     ],
     "qaOverall": null,
     "qaHook": null,
-    "notes": "Pending Drive backup",
+    "notes": "Drive backup verified",
     "isSeeded": true,
     "createdAtMs": 1798516500000,
-    "updatedAtMs": 1798518240000
+    "updatedAtMs": 1798556427000
   },
   {
     "id": "ep069-paano-kung-biglang-nawala-ang-internet-sa-buong-pilipinas",
