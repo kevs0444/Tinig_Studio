@@ -74,8 +74,8 @@ export const SEEDED_TOPICS: StudioTopicItem[] = [
     "durationLabel": "65s",
     "voiceFile": "",
     "status": "rendered",
-    "gdriveBackedUp": false,
-    "gdriveUrl": "",
+    "gdriveBackedUp": true,
+    "gdriveUrl": "https://drive.google.com/drive/folders/123vKU_QL6UeAMAIXEa2eP8a3DBBzFpwU",
     "fbStatus": "PENDING_HUMAN_APPROVAL",
     "fbVideoId": "",
     "fbScheduledAtMs": 0,
@@ -91,10 +91,10 @@ export const SEEDED_TOPICS: StudioTopicItem[] = [
     ],
     "qaOverall": null,
     "qaHook": null,
-    "notes": "Pending Drive backup",
+    "notes": "Drive backup verified",
     "isSeeded": true,
     "createdAtMs": 1798516705000,
-    "updatedAtMs": 1798518617000
+    "updatedAtMs": 1798519229000
   },
   {
     "id": "ep070-ang-huling-baon-ni-tatay",
@@ -103,8 +103,8 @@ export const SEEDED_TOPICS: StudioTopicItem[] = [
     "durationLabel": "108s",
     "voiceFile": "",
     "status": "rendered",
-    "gdriveBackedUp": true,
-    "gdriveUrl": "https://drive.google.com/drive/folders/1lftUOLRII-j3HvGoSvFFa-Ik3q4CrbSG",
+    "gdriveBackedUp": false,
+    "gdriveUrl": "",
     "fbStatus": "PENDING_HUMAN_APPROVAL",
     "fbVideoId": "",
     "fbScheduledAtMs": 0,
@@ -120,10 +120,10 @@ export const SEEDED_TOPICS: StudioTopicItem[] = [
     ],
     "qaOverall": null,
     "qaHook": null,
-    "notes": "Drive backup verified",
+    "notes": "Pending Drive backup",
     "isSeeded": true,
     "createdAtMs": 1798516500000,
-    "updatedAtMs": 1798518748000
+    "updatedAtMs": 1798518240000
   },
   {
     "id": "ep069-paano-kung-biglang-nawala-ang-internet-sa-buong-pilipinas",
