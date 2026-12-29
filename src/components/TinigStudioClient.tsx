@@ -26,6 +26,7 @@ import type {
   ElevenLabsTaglishMode,
   ElevenLabsVoiceItem,
   MultiVoiceRole,
+  NarrationMode,
   PixelCortexTab,
   PronunciationCoachResponse,
   PronunciationCoachSuggestion,
@@ -123,6 +124,7 @@ interface PersistedState {
   autoPronunciationCoach: boolean;
   exportFormat: AudioExportFormat;
   pronunciationNotes: string;
+  narrationMode: NarrationMode;
   multiVoiceEnabled: boolean;
   multiVoiceMaleId: string;
   multiVoiceFemaleId: string;
@@ -147,6 +149,7 @@ const DEFAULT_PERSISTED_STATE: PersistedState = {
   autoPronunciationCoach: false,
   exportFormat: "mp3",
   pronunciationNotes: "",
+  narrationMode: "auto",
   multiVoiceEnabled: false,
   multiVoiceMaleId: "fil-PH-Male-Kuya",
   multiVoiceFemaleId: "fil-PH-Female-Ate",
@@ -259,6 +262,14 @@ function readPersistedState(): PersistedState {
         typeof parsed.pronunciationNotes === "string"
           ? parsed.pronunciationNotes
           : DEFAULT_PERSISTED_STATE.pronunciationNotes,
+      narrationMode:
+        parsed.narrationMode === "single" ||
+        parsed.narrationMode === "multi" ||
+        parsed.narrationMode === "auto"
+          ? parsed.narrationMode
+          : parsed.multiVoiceEnabled
+            ? "multi"
+            : "auto",
       multiVoiceEnabled: Boolean(parsed.multiVoiceEnabled),
       multiVoiceMaleId:
         typeof parsed.multiVoiceMaleId === "string" && parsed.multiVoiceMaleId.trim()
@@ -349,6 +360,9 @@ export function TinigStudioClient({ showLockButton }: TinigStudioClientProps) {
   );
   const [pronunciationNotes, setPronunciationNotes] = useState(
     DEFAULT_PERSISTED_STATE.pronunciationNotes
+  );
+  const [narrationMode, setNarrationMode] = useState<NarrationMode>(
+    DEFAULT_PERSISTED_STATE.narrationMode
   );
   const [multiVoiceEnabled, setMultiVoiceEnabled] = useState<boolean>(
     DEFAULT_PERSISTED_STATE.multiVoiceEnabled
@@ -460,6 +474,7 @@ export function TinigStudioClient({ showLockButton }: TinigStudioClientProps) {
     setPronunciationRules(readPersistedLexicon());
     setExportFormat(saved.exportFormat);
     setPronunciationNotes(saved.pronunciationNotes);
+    setNarrationMode(saved.narrationMode);
     setMultiVoiceEnabled(saved.multiVoiceEnabled);
     setMultiVoiceMaleId(saved.multiVoiceMaleId);
     setMultiVoiceFemaleId(saved.multiVoiceFemaleId);
@@ -488,6 +503,7 @@ export function TinigStudioClient({ showLockButton }: TinigStudioClientProps) {
         autoPronunciationCoach,
         exportFormat,
         pronunciationNotes,
+        narrationMode,
         multiVoiceEnabled,
         multiVoiceMaleId,
         multiVoiceFemaleId,
@@ -518,6 +534,7 @@ export function TinigStudioClient({ showLockButton }: TinigStudioClientProps) {
     pronunciationRules,
     exportFormat,
     pronunciationNotes,
+    narrationMode,
     multiVoiceEnabled,
     multiVoiceMaleId,
     multiVoiceFemaleId,
@@ -769,7 +786,8 @@ export function TinigStudioClient({ showLockButton }: TinigStudioClientProps) {
             : voiceId;
 
         const useMultiVoice =
-          options.scope === "full" && multiVoiceEnabled;
+          options.scope === "full" &&
+          (narrationMode === "multi" || narrationMode === "auto");
         const dramaQueue = useMultiVoice
           ? buildMultiVoiceSynthesisQueue(
               parseMultiVoiceScript(trimmed, multiVoiceOverrides)
@@ -1273,6 +1291,7 @@ export function TinigStudioClient({ showLockButton }: TinigStudioClientProps) {
       autoPronunciationCoach,
       pronunciationRules,
       pronunciationNotes,
+      narrationMode,
       multiVoiceEnabled,
       multiVoiceMaleId,
       multiVoiceFemaleId,
@@ -1594,9 +1613,16 @@ export function TinigStudioClient({ showLockButton }: TinigStudioClientProps) {
                 onSeekToBeat={handleSeekToBeat}
                 onClearScript={handleClearScript}
                 onLoadSample={handleLoadSample}
-                multiVoiceEnabled={multiVoiceEnabled}
+                multiVoiceEnabled={
+                  narrationMode === "multi" ||
+                  (narrationMode === "auto" && hasDialogueForMultiVoice(scriptText))
+                }
                 hasDialogue={hasDialogueForMultiVoice(scriptText)}
-                onToggleMultiVoice={() => setMultiVoiceEnabled((prev) => !prev)}
+                onToggleMultiVoice={() => {
+                  const next = narrationMode === "multi" ? "single" : "multi";
+                  setNarrationMode(next);
+                  setMultiVoiceEnabled(next === "multi");
+                }}
               />
             </div>
 
@@ -1647,6 +1673,8 @@ export function TinigStudioClient({ showLockButton }: TinigStudioClientProps) {
                 elevenLabsTaglishMode={elevenLabsTaglishMode}
                 onChangeElevenLabsTaglishMode={setElevenLabsTaglishMode}
                 onRefreshElevenLabs={() => void loadElevenLabsVoices()}
+                narrationMode={narrationMode}
+                onChangeNarrationMode={setNarrationMode}
                 multiVoiceEnabled={multiVoiceEnabled}
                 onChangeMultiVoiceEnabled={setMultiVoiceEnabled}
                 multiVoiceMaleId={multiVoiceMaleId}

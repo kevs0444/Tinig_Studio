@@ -326,3 +326,81 @@ export function buildMultiVoiceSynthesisQueue(
 
   return merged;
 }
+
+const FIRST_PERSON_FEMALE_RE =
+  /\b(bilang (isang )?(ate|nanay|mama|ina|lola|tita|babae|asawa)|ako ay (babae|ate|nanay|mama|lola)|ang asawa kong lalaki|buntis ako|nanganak ako)\b/i;
+
+const FIRST_PERSON_MALE_RE =
+  /\b(bilang (isang )?(kuya|tatay|papa|ama|lolo|tito|lalaki)|ako ay (lalaki|kuya|tatay|papa|lolo)|ako si juan|ang asawa kong babae)\b/i;
+
+export interface CastDetectionSummary {
+  narratorGender: "male" | "female";
+  narratorReason: string;
+  recommendedNarratorVoiceId: string;
+  counts: { narrator: number; male: number; female: number };
+  rolesPresent: MultiVoiceRole[];
+  summaryLabel: string;
+  recommendedMode: "single" | "multi";
+}
+
+/**
+ * Inspects a script's narration and parsed dialogue segments to auto-detect
+ * narrator gender and which character roles (Narrator / Male / Female) appear.
+ */
+export function detectCastSummary(
+  rawScript: string,
+  segments?: DramaScriptSegment[]
+): CastDetectionSummary {
+  const parsed = segments ?? parseMultiVoiceScript(rawScript);
+  const counts = { narrator: 0, male: 0, female: 0 };
+  for (const seg of parsed) {
+    counts[seg.role] += 1;
+  }
+
+  const narrationText = parsed
+    .filter((s) => s.role === "narrator")
+    .map((s) => s.text)
+    .join(" ");
+
+  let narratorGender: "male" | "female" = "male";
+  let narratorReason = "Host narrator (Juan)";
+  let recommendedNarratorVoiceId = "fil-PH-Studio-Juan";
+
+  if (FIRST_PERSON_FEMALE_RE.test(narrationText)) {
+    narratorGender = "female";
+    narratorReason = "First-person female narrator detected";
+    recommendedNarratorVoiceId = "fil-PH-Female-Ate";
+  } else if (FIRST_PERSON_MALE_RE.test(narrationText)) {
+    narratorGender = "male";
+    narratorReason = "First-person male narrator detected";
+    recommendedNarratorVoiceId = "fil-PH-Studio-Juan";
+  }
+
+  const rolesPresent: MultiVoiceRole[] = [];
+  if (counts.narrator > 0) rolesPresent.push("narrator");
+  if (counts.male > 0) rolesPresent.push("male");
+  if (counts.female > 0) rolesPresent.push("female");
+
+  const hasDialogue = counts.male > 0 || counts.female > 0;
+  let summaryLabel = "No script yet";
+  if (parsed.length > 0) {
+    if (!hasDialogue) {
+      summaryLabel = `Narrator only (${narratorGender === "female" ? "Female" : "Male"})`;
+    } else {
+      const parts = rolesPresent.map((r) =>
+        r === "narrator" ? "Narrator" : r === "female" ? "Female" : "Male"
+      );
+      summaryLabel = parts.join(" + ");
+    }
+  }
+
+  return {
+    narratorGender,
+    narratorReason,
+    recommendedNarratorVoiceId,
+    counts,
+    rolesPresent,
+    summaryLabel,
+    recommendedMode: hasDialogue ? "multi" : "single",
+  };
+}

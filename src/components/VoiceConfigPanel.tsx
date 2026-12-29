@@ -28,12 +28,14 @@ import type {
   ElevenLabsTaglishMode,
   ElevenLabsVoiceItem,
   MultiVoiceRole,
+  NarrationMode,
   PronunciationCoachSuggestion,
   PronunciationRule,
   TtsProvider,
 } from "@/types";
 import { evaluateDurationFit, formatTimecode } from "@/utils/scriptUtils";
 import {
+  detectCastSummary,
   hasDialogueForMultiVoice,
   parseMultiVoiceScript,
 } from "@/utils/multiVoiceParser";
@@ -90,6 +92,8 @@ interface VoiceConfigPanelProps {
   onRefreshElevenLabs: () => void;
   // Shared metadata
   scriptText?: string;
+  narrationMode: NarrationMode;
+  onChangeNarrationMode: (mode: NarrationMode) => void;
   multiVoiceEnabled: boolean;
   onChangeMultiVoiceEnabled: (enabled: boolean) => void;
   multiVoiceMaleId: string;
@@ -156,6 +160,8 @@ export function VoiceConfigPanel({
   onChangeElevenLabsTaglishMode,
   onRefreshElevenLabs,
   scriptText = "",
+  narrationMode,
+  onChangeNarrationMode,
   multiVoiceEnabled,
   onChangeMultiVoiceEnabled,
   multiVoiceMaleId,
@@ -183,16 +189,22 @@ export function VoiceConfigPanel({
 
   const multiVoiceSegments = useMemo(
     () =>
-      multiVoiceEnabled && scriptText.trim()
+      scriptText.trim()
         ? parseMultiVoiceScript(scriptText, multiVoiceOverrides)
         : [],
-    [multiVoiceEnabled, scriptText, multiVoiceOverrides]
+    [scriptText, multiVoiceOverrides]
   );
 
-  const dialogueCount = useMemo(
-    () => multiVoiceSegments.filter((s) => s.role !== "narrator").length,
-    [multiVoiceSegments]
+  const castSummary = useMemo(
+    () => detectCastSummary(scriptText, multiVoiceSegments),
+    [scriptText, multiVoiceSegments]
   );
+
+  const showCastControls =
+    narrationMode === "multi" ||
+    (narrationMode === "auto" && castSummary.recommendedMode === "multi");
+
+  const dialogueCount = castSummary.counts.male + castSummary.counts.female;
 
   const scriptProfile = useMemo(
     () => (scriptText.trim() ? analyzeScriptProfile(scriptText) : null),
@@ -305,64 +317,109 @@ export function VoiceConfigPanel({
         </div>
       </div>
 
-      {/* Narration Mode Switcher: Single Voice vs Multi-Voice Drama */}
+      {/* Narration Mode Switcher: Auto-Detect vs Single Voice vs Multi-Voice Drama */}
       <div className="mb-4">
-        <div className="mb-1.5 flex items-center justify-between gap-2">
+        <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
           <span
             id="narration-mode-label"
             className="text-xs font-semibold text-[#171715] dark:text-[#F5F4EF]"
           >
             Narration Mode
           </span>
-          {!multiVoiceEnabled && scriptHasDialogue && (
-            <span className="rounded bg-[#FDF3F0] px-1.5 py-0.5 text-[10px] font-semibold text-[#D94826] dark:bg-[#2C1814] dark:text-[#E85D3B]">
-              Dialogue detected
-            </span>
-          )}
-          {multiVoiceEnabled && dialogueCount > 0 && (
-            <span className="rounded bg-[#EAF6EE] px-1.5 py-0.5 font-mono text-[10px] font-medium text-[#166534] dark:bg-[#16291D] dark:text-[#86EFAC]">
-              {dialogueCount} {dialogueCount === 1 ? "line" : "lines"}
+          {scriptText.trim() && (
+            <span
+              className={`rounded px-1.5 py-0.5 font-mono text-[10px] font-medium ${
+                castSummary.recommendedMode === "multi"
+                  ? "bg-[#EAF6EE] text-[#166534] dark:bg-[#16291D] dark:text-[#86EFAC]"
+                  : "bg-[#F2F0EA] text-[#5F5E5A] dark:bg-[#2A2925] dark:text-[#A3A199]"
+              }`}
+            >
+              Auto: {castSummary.summaryLabel}
             </span>
           )}
         </div>
         <div
           role="group"
           aria-labelledby="narration-mode-label"
-          className="grid grid-cols-2 gap-1 rounded-lg bg-[#F2F0EA] p-1 dark:bg-[#222220]"
+          className="grid grid-cols-3 gap-1 rounded-lg bg-[#F2F0EA] p-1 dark:bg-[#222220]"
         >
-          <button
-            type="button"
-            aria-pressed={!multiVoiceEnabled}
-            onClick={() => onChangeMultiVoiceEnabled(false)}
-            className={`rounded-md px-2.5 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap ${
-              !multiVoiceEnabled
-                ? "bg-white text-[#171715] shadow-xs dark:bg-[#1A1A18] dark:text-[#F5F4EF]"
-                : "text-[#5F5E5A] hover:text-[#171715] dark:text-[#A3A199] dark:hover:text-[#F5F4EF]"
-            }`}
-          >
-            Single Voice
-          </button>
-          <button
-            type="button"
-            aria-pressed={multiVoiceEnabled}
-            onClick={() => {
-              onChangeMultiVoiceEnabled(true);
-              setShowCastPreview(true);
-            }}
-            className={`rounded-md px-2.5 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap ${
-              multiVoiceEnabled
-                ? "bg-white text-[#D94826] shadow-xs dark:bg-[#1A1A18] dark:text-[#E85D3B]"
-                : "text-[#5F5E5A] hover:text-[#171715] dark:text-[#A3A199] dark:hover:text-[#F5F4EF]"
-            }`}
-          >
-            Multi-Voice
-          </button>
+          {(
+            [
+              { id: "auto", label: "Auto-Detect" },
+              { id: "single", label: "Single Voice" },
+              { id: "multi", label: "Multi-Voice" },
+            ] as const
+          ).map((opt) => {
+            const active = narrationMode === opt.id;
+            return (
+              <button
+                key={opt.id}
+                type="button"
+                aria-pressed={active}
+                onClick={() => {
+                  onChangeNarrationMode(opt.id);
+                  onChangeMultiVoiceEnabled(opt.id === "multi");
+                  if (opt.id === "multi" || (opt.id === "auto" && scriptHasDialogue)) {
+                    setShowCastPreview(true);
+                  }
+                }}
+                className={`rounded-md px-2 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap ${
+                  active
+                    ? opt.id === "multi"
+                      ? "bg-white text-[#D94826] shadow-xs dark:bg-[#1A1A18] dark:text-[#E85D3B]"
+                      : "bg-white text-[#171715] shadow-xs dark:bg-[#1A1A18] dark:text-[#F5F4EF]"
+                    : "text-[#5F5E5A] hover:text-[#171715] dark:text-[#A3A199] dark:hover:text-[#F5F4EF]"
+                }`}
+              >
+                {opt.label}
+              </button>
+            );
+          })}
         </div>
+
+        {scriptText.trim() && provider === "gemini" && castSummary.narratorGender === "female" && selectedVoiceId !== castSummary.recommendedNarratorVoiceId && (
+          <div className="mt-2 flex items-center justify-between gap-2 rounded-md border border-[#F2C6BE] bg-[#FDF9F8] px-2.5 py-1.5 text-[11px] dark:border-[#5C2B22] dark:bg-[#241614]">
+            <span className="text-[#5F5E5A] dark:text-[#C5B8B4]">
+              {castSummary.narratorReason}
+            </span>
+            <button
+              type="button"
+              onClick={() => onSelectVoice(castSummary.recommendedNarratorVoiceId)}
+              className="shrink-0 font-semibold text-[#D94826] hover:underline dark:text-[#E85D3B]"
+            >
+              Use Female Narrator
+            </button>
+          </div>
+        )}
       </div>
 
-      {/* Multi-Voice Drama Cast Config (shown right at top when Multi-Voice is active) */}
-      {multiVoiceEnabled && (
+      {/* Auto-Detect Summary when script is pure Narrator in Auto/Multi mode */}
+      {(narrationMode === "auto" || narrationMode === "multi") &&
+        scriptText.trim() &&
+        !showCastControls && (
+          <div className="mb-4 rounded-lg border border-[#E5E3DC] bg-[#FAF9F6] px-3 py-2 text-[11px] leading-snug text-[#5F5E5A] dark:border-[#2E2E2A] dark:bg-[#222220] dark:text-[#A3A199]">
+            <strong className="text-[#171715] dark:text-[#F5F4EF]">
+              {castSummary.summaryLabel}:
+            </strong>{" "}
+            no quoted dialogue or <code className="font-mono text-[10px]">Ate:</code> /{" "}
+            <code className="font-mono text-[10px]">Lalaki:</code> tags found, so your
+            main Voice Profile reads the whole script. Add quotes to trigger Male/Female actors.
+          </div>
+        )}
+
+      {/* Multi-Voice Drama Cast Config (shown automatically when dialogue is detected in Auto mode, or when Multi-Voice is selected) */}
+      {showCastControls && (
         <div className="mb-4 space-y-2.5 rounded-lg border border-[#F2C6BE] bg-[#FDF9F8] p-3 dark:border-[#5C2B22] dark:bg-[#241614]">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="text-[11px] font-semibold text-[#171715] dark:text-[#F5F4EF]">
+              Detected Cast: {castSummary.summaryLabel}
+            </span>
+            {dialogueCount > 0 && (
+              <span className="rounded bg-[#EAF6EE] px-1.5 py-0.5 font-mono text-[10px] font-medium text-[#166534] dark:bg-[#16291D] dark:text-[#86EFAC]">
+                {dialogueCount} {dialogueCount === 1 ? "quote" : "quotes"}
+              </span>
+            )}
+          </div>
           <p className="text-[11px] leading-snug text-[#5F5E5A] dark:text-[#C5B8B4]">
             Main voice below reads <strong>Narrator</strong> lines. Quoted dialogue (or{" "}
             <code className="font-mono text-[10px]">Ate:</code> /{" "}

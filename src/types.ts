@@ -11,6 +11,7 @@ export type ActiveTab = "studio" | "beats" | "takes" | "srt" | "topics" | "insig
 export type EditorMode = "beats" | "full";
 export type AudioExportFormat = "mp3" | "wav";
 export type TtsProvider = "gemini" | "elevenlabs";
+export type NarrationMode = "auto" | "single" | "multi";
 export type MultiVoiceRole = "narrator" | "male" | "female";
 
 export interface MultiVoiceCast {

@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   buildMultiVoiceSynthesisQueue,
+  detectCastSummary,
   hasDialogueForMultiVoice,
   parseMultiVoiceScript,
 } from "./multiVoiceParser";
@@ -102,4 +103,29 @@ test("buildMultiVoiceSynthesisQueue merges consecutive narration while keeping d
     ["male", "female", "female"]
   );
   assert.ok(queue.every((s) => s.text.length <= 650));
+});
+
+test("detectCastSummary identifies pure narrator explainers, multi-voice dramas, and female narrators", () => {
+  const explainer = `Paano kung paggising mo bukas… hindi na sumikat ang araw?
+
+Imagine mo, alas-dose na ng tanghali… pero parang hatinggabi pa rin!
+
+Kaya ngayon, isipin mo… paano ka mabubuhay sa mundong walang umaga?`;
+
+  const expSummary = detectCastSummary(explainer);
+  assert.equal(expSummary.recommendedMode, "single");
+  assert.equal(expSummary.summaryLabel, "Narrator only (Male)");
+  assert.deepEqual(expSummary.rolesPresent, ["narrator"]);
+
+  const ateSummary = detectCastSummary(ATE_STORY_SCRIPT);
+  assert.equal(ateSummary.recommendedMode, "multi");
+  assert.equal(ateSummary.summaryLabel, "Narrator + Male + Female");
+  assert.deepEqual(ateSummary.counts, { narrator: ateSummary.counts.narrator, male: 1, female: 2 });
+
+  const femaleNarrator = detectCastSummary(
+    "Bilang isang ate, ako ang nag-aalaga sa bunso naming kapatid."
+  );
+  assert.equal(femaleNarrator.narratorGender, "female");
+  assert.equal(femaleNarrator.recommendedNarratorVoiceId, "fil-PH-Female-Ate");
+  assert.equal(femaleNarrator.summaryLabel, "Narrator only (Female)");
 });
