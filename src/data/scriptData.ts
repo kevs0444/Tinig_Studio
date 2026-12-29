@@ -106,6 +106,42 @@ export const VOICE_PROFILES: VoiceProfile[] = [
       "Authoritative Filipino broadcast voice with poised Tagalog pacing and consistent Philippine accent on English terms.",
     defaultBroadcastWarmth: true,
   },
+  {
+    id: "fil-PH-Male-Kuya",
+    label: "fil-PH-Male-Kuya",
+    locale: "fil-PH",
+    gender: "Male",
+    role: "Character — Young Male",
+    description:
+      "Expressive younger Filipino male dialogue voice (Puck), distinct from Juan for drama scenes.",
+    defaultStyle:
+      "Speak as a natural young adult Filipino man in a realistic conversation—clear Metro Manila Tagalog, conversational cadence, expressive emotion, never theatrical or robotic.",
+    defaultBroadcastWarmth: false,
+  },
+  {
+    id: "fil-PH-Female-Ate",
+    label: "fil-PH-Female-Ate",
+    locale: "fil-PH",
+    gender: "Female",
+    role: "Character — Warm Ate / Nanay",
+    description:
+      "Gentle, sincere Filipino female voice (Kore) ideal for Ate, Nanay, Lola, and emotional letters.",
+    defaultStyle:
+      "Speak as a warm, gentle, caring Filipina (Ate/Nanay) with pure Metro Manila Tagalog vowels, soft intimate tone, and sincere heartfelt emotion.",
+    defaultBroadcastWarmth: true,
+  },
+  {
+    id: "fil-PH-Female-Tala",
+    label: "fil-PH-Female-Tala",
+    locale: "fil-PH",
+    gender: "Female",
+    role: "Character — Young Pinay",
+    description:
+      "Bright, youthful Filipina voice (Zephyr) for sisters, daughters, friends, and light dialogue.",
+    defaultStyle:
+      "Speak as a natural, expressive young Filipina with fluent Metro Manila Tagalog cadence and warm conversational clarity.",
+    defaultBroadcastWarmth: false,
+  },
 ];
 
 export const STYLE_PRESETS: StylePreset[] = [

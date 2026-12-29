@@ -27,11 +27,16 @@ import type {
   ElevenLabsSubscriptionInfo,
   ElevenLabsTaglishMode,
   ElevenLabsVoiceItem,
+  MultiVoiceRole,
   PronunciationCoachSuggestion,
   PronunciationRule,
   TtsProvider,
 } from "@/types";
 import { evaluateDurationFit, formatTimecode } from "@/utils/scriptUtils";
+import {
+  hasDialogueForMultiVoice,
+  parseMultiVoiceScript,
+} from "@/utils/multiVoiceParser";
 import {
   analyzeScriptProfile,
   normalizeTaglishForTtsDetailed,
@@ -85,6 +90,15 @@ interface VoiceConfigPanelProps {
   onRefreshElevenLabs: () => void;
   // Shared metadata
   scriptText?: string;
+  multiVoiceEnabled: boolean;
+  onChangeMultiVoiceEnabled: (enabled: boolean) => void;
+  multiVoiceMaleId: string;
+  onChangeMultiVoiceMaleId: (voiceId: string) => void;
+  multiVoiceFemaleId: string;
+  onChangeMultiVoiceFemaleId: (voiceId: string) => void;
+  multiVoiceOverrides: Record<number, MultiVoiceRole>;
+  onCycleMultiVoiceRole: (segmentIndex: number, currentRole: MultiVoiceRole) => void;
+  onResetMultiVoiceOverrides: () => void;
   estimatedSeconds: number;
   wordCount: number;
   isGenerating: boolean;
@@ -142,6 +156,15 @@ export function VoiceConfigPanel({
   onChangeElevenLabsTaglishMode,
   onRefreshElevenLabs,
   scriptText = "",
+  multiVoiceEnabled,
+  onChangeMultiVoiceEnabled,
+  multiVoiceMaleId,
+  onChangeMultiVoiceMaleId,
+  multiVoiceFemaleId,
+  onChangeMultiVoiceFemaleId,
+  multiVoiceOverrides,
+  onCycleMultiVoiceRole,
+  onResetMultiVoiceOverrides,
   estimatedSeconds,
   wordCount,
   isGenerating,
@@ -151,6 +174,25 @@ export function VoiceConfigPanel({
     Boolean(pronunciationNotes.trim())
   );
   const [showLivePreview, setShowLivePreview] = useState(false);
+  const [showCastPreview, setShowCastPreview] = useState(false);
+
+  const scriptHasDialogue = useMemo(
+    () => (scriptText.trim() ? hasDialogueForMultiVoice(scriptText) : false),
+    [scriptText]
+  );
+
+  const multiVoiceSegments = useMemo(
+    () =>
+      multiVoiceEnabled && scriptText.trim()
+        ? parseMultiVoiceScript(scriptText, multiVoiceOverrides)
+        : [],
+    [multiVoiceEnabled, scriptText, multiVoiceOverrides]
+  );
+
+  const dialogueCount = useMemo(
+    () => multiVoiceSegments.filter((s) => s.role !== "narrator").length,
+    [multiVoiceSegments]
+  );
 
   const scriptProfile = useMemo(
     () => (scriptText.trim() ? analyzeScriptProfile(scriptText) : null),
@@ -262,6 +304,200 @@ export function VoiceConfigPanel({
           </button>
         </div>
       </div>
+
+      {/* Narration Mode Switcher: Single Voice vs Multi-Voice Drama */}
+      <div className="mb-4">
+        <div className="mb-1.5 flex items-center justify-between gap-2">
+          <span
+            id="narration-mode-label"
+            className="text-xs font-semibold text-[#171715] dark:text-[#F5F4EF]"
+          >
+            Narration Mode
+          </span>
+          {!multiVoiceEnabled && scriptHasDialogue && (
+            <span className="rounded bg-[#FDF3F0] px-1.5 py-0.5 text-[10px] font-semibold text-[#D94826] dark:bg-[#2C1814] dark:text-[#E85D3B]">
+              Dialogue detected
+            </span>
+          )}
+          {multiVoiceEnabled && dialogueCount > 0 && (
+            <span className="rounded bg-[#EAF6EE] px-1.5 py-0.5 font-mono text-[10px] font-medium text-[#166534] dark:bg-[#16291D] dark:text-[#86EFAC]">
+              {dialogueCount} {dialogueCount === 1 ? "line" : "lines"}
+            </span>
+          )}
+        </div>
+        <div
+          role="group"
+          aria-labelledby="narration-mode-label"
+          className="grid grid-cols-2 gap-1 rounded-lg bg-[#F2F0EA] p-1 dark:bg-[#222220]"
+        >
+          <button
+            type="button"
+            aria-pressed={!multiVoiceEnabled}
+            onClick={() => onChangeMultiVoiceEnabled(false)}
+            className={`rounded-md px-2.5 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap ${
+              !multiVoiceEnabled
+                ? "bg-white text-[#171715] shadow-xs dark:bg-[#1A1A18] dark:text-[#F5F4EF]"
+                : "text-[#5F5E5A] hover:text-[#171715] dark:text-[#A3A199] dark:hover:text-[#F5F4EF]"
+            }`}
+          >
+            Single Voice
+          </button>
+          <button
+            type="button"
+            aria-pressed={multiVoiceEnabled}
+            onClick={() => {
+              onChangeMultiVoiceEnabled(true);
+              setShowCastPreview(true);
+            }}
+            className={`rounded-md px-2.5 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap ${
+              multiVoiceEnabled
+                ? "bg-white text-[#D94826] shadow-xs dark:bg-[#1A1A18] dark:text-[#E85D3B]"
+                : "text-[#5F5E5A] hover:text-[#171715] dark:text-[#A3A199] dark:hover:text-[#F5F4EF]"
+            }`}
+          >
+            Multi-Voice
+          </button>
+        </div>
+      </div>
+
+      {/* Multi-Voice Drama Cast Config (shown right at top when Multi-Voice is active) */}
+      {multiVoiceEnabled && (
+        <div className="mb-4 space-y-2.5 rounded-lg border border-[#F2C6BE] bg-[#FDF9F8] p-3 dark:border-[#5C2B22] dark:bg-[#241614]">
+          <p className="text-[11px] leading-snug text-[#5F5E5A] dark:text-[#C5B8B4]">
+            Main voice below reads <strong>Narrator</strong> lines. Quoted dialogue (or{" "}
+            <code className="font-mono text-[10px]">Ate:</code> /{" "}
+            <code className="font-mono text-[10px]">Lalaki:</code>) uses the cast below:
+          </p>
+          <div className="grid grid-cols-1 gap-2">
+            <label className="block">
+              <span className="mb-1 block text-[11px] font-medium text-[#5F5E5A] dark:text-[#C5B8B4]">
+                Male Character (Kapatid / Kuya / Tatay)
+              </span>
+              <select
+                value={
+                  provider === "elevenlabs"
+                    ? elevenLabsVoices.some((v) => v.id === multiVoiceMaleId)
+                      ? multiVoiceMaleId
+                      : elevenLabsVoiceId
+                    : VOICE_PROFILES.some((v) => v.id === multiVoiceMaleId)
+                      ? multiVoiceMaleId
+                      : "fil-PH-Male-Kuya"
+                }
+                onChange={(e) => onChangeMultiVoiceMaleId(e.target.value)}
+                className="w-full rounded-md border border-[#E5E3DC] bg-white px-2.5 py-1.5 text-xs text-[#171715] focus:border-[#D94826] focus:outline-none dark:border-[#3A3934] dark:bg-[#1A1A18] dark:text-[#F5F4EF]"
+              >
+                {provider === "elevenlabs"
+                  ? elevenLabsVoices.map((v) => (
+                      <option key={v.id} value={v.id}>
+                        {v.name} {v.gender ? `(${v.gender})` : ""}
+                      </option>
+                    ))
+                  : VOICE_PROFILES.map((v) => (
+                      <option key={v.id} value={v.id}>
+                        {v.label} — {v.gender} · {v.role}
+                      </option>
+                    ))}
+              </select>
+            </label>
+
+            <label className="block">
+              <span className="mb-1 block text-[11px] font-medium text-[#5F5E5A] dark:text-[#C5B8B4]">
+                Female Character (Ate / Nanay / Lola)
+              </span>
+              <select
+                value={
+                  provider === "elevenlabs"
+                    ? elevenLabsVoices.some((v) => v.id === multiVoiceFemaleId)
+                      ? multiVoiceFemaleId
+                      : elevenLabsVoiceId
+                    : VOICE_PROFILES.some((v) => v.id === multiVoiceFemaleId)
+                      ? multiVoiceFemaleId
+                      : "fil-PH-Female-Ate"
+                }
+                onChange={(e) => onChangeMultiVoiceFemaleId(e.target.value)}
+                className="w-full rounded-md border border-[#E5E3DC] bg-white px-2.5 py-1.5 text-xs text-[#171715] focus:border-[#D94826] focus:outline-none dark:border-[#3A3934] dark:bg-[#1A1A18] dark:text-[#F5F4EF]"
+              >
+                {provider === "elevenlabs"
+                  ? elevenLabsVoices.map((v) => (
+                      <option key={v.id} value={v.id}>
+                        {v.name} {v.gender ? `(${v.gender})` : ""}
+                      </option>
+                    ))
+                  : VOICE_PROFILES.map((v) => (
+                      <option key={v.id} value={v.id}>
+                        {v.label} — {v.gender} · {v.role}
+                      </option>
+                    ))}
+              </select>
+            </label>
+          </div>
+
+          {multiVoiceSegments.length > 0 && (
+            <div>
+              <div className="flex items-center justify-between gap-2">
+                <button
+                  type="button"
+                  onClick={() => setShowCastPreview((v) => !v)}
+                  className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#171715] hover:text-[#D94826] dark:text-[#F5F4EF] dark:hover:text-[#E85D3B]"
+                >
+                  {showCastPreview ? (
+                    <ChevronUp className="h-3.5 w-3.5" aria-hidden="true" />
+                  ) : (
+                    <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
+                  )}
+                  <span>Preview Cast ({multiVoiceSegments.length} segments)</span>
+                </button>
+                {Object.keys(multiVoiceOverrides).length > 0 && (
+                  <button
+                    type="button"
+                    onClick={onResetMultiVoiceOverrides}
+                    className="text-[11px] text-[#5F5E5A] underline hover:text-[#D94826] dark:text-[#A3A199]"
+                  >
+                    Reset
+                  </button>
+                )}
+              </div>
+
+              {showCastPreview && (
+                <div className="mt-2 max-h-52 space-y-1.5 overflow-y-auto rounded-md border border-[#E5E3DC] bg-white p-2 dark:border-[#2E2E2A] dark:bg-[#1A1A18]">
+                  {multiVoiceSegments.map((seg, idx) => {
+                    const badgeCls =
+                      seg.role === "female"
+                        ? "bg-[#FCE7F3] text-[#9D174D] dark:bg-[#3A192A] dark:text-[#F9A8D4]"
+                        : seg.role === "male"
+                          ? "bg-[#DBEAFE] text-[#1E40AF] dark:bg-[#172544] dark:text-[#93C5FD]"
+                          : "bg-[#F2F0EA] text-[#44423D] dark:bg-[#2A2925] dark:text-[#D6D3CB]";
+                    const badgeLabel =
+                      seg.role === "female"
+                        ? "Female"
+                        : seg.role === "male"
+                          ? "Male"
+                          : "Narrator";
+                    return (
+                      <div
+                        key={seg.id}
+                        className="flex items-start gap-2 text-[11px] leading-snug"
+                      >
+                        <button
+                          type="button"
+                          onClick={() => onCycleMultiVoiceRole(idx, seg.role)}
+                          title="Click to switch speaker role"
+                          className={`mt-0.5 shrink-0 rounded px-1.5 py-0.5 font-mono text-[10px] font-semibold transition-opacity hover:opacity-80 ${badgeCls}`}
+                        >
+                          {badgeLabel}
+                        </button>
+                        <span className="line-clamp-2 min-w-0 flex-1 text-[#171715] dark:text-[#E7E5DE]">
+                          {seg.isQuote ? `“${seg.text}”` : seg.text}
+                        </span>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+      )}
 
       {provider === "gemini" ? (
         <>

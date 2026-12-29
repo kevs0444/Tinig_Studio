@@ -25,6 +25,7 @@ import type {
   ElevenLabsSubscriptionInfo,
   ElevenLabsTaglishMode,
   ElevenLabsVoiceItem,
+  MultiVoiceRole,
   PixelCortexTab,
   PronunciationCoachResponse,
   PronunciationCoachSuggestion,
@@ -53,6 +54,11 @@ import {
   type ChunkBreakType,
 } from "@/utils/ttsChunker";
 import { stitchAudioChunks } from "@/utils/audioStitcher";
+import {
+  buildMultiVoiceSynthesisQueue,
+  hasDialogueForMultiVoice,
+  parseMultiVoiceScript,
+} from "@/utils/multiVoiceParser";
 import {
   convertAudioBlobUrlToWav,
   createAudioBlobUrl,
@@ -117,6 +123,9 @@ interface PersistedState {
   autoPronunciationCoach: boolean;
   exportFormat: AudioExportFormat;
   pronunciationNotes: string;
+  multiVoiceEnabled: boolean;
+  multiVoiceMaleId: string;
+  multiVoiceFemaleId: string;
 }
 
 const DEFAULT_STYLE = STYLE_PRESETS[0];
@@ -138,6 +147,9 @@ const DEFAULT_PERSISTED_STATE: PersistedState = {
   autoPronunciationCoach: false,
   exportFormat: "mp3",
   pronunciationNotes: "",
+  multiVoiceEnabled: false,
+  multiVoiceMaleId: "fil-PH-Male-Kuya",
+  multiVoiceFemaleId: "fil-PH-Female-Ate",
 };
 
 function readPersistedState(): PersistedState {
@@ -247,6 +259,15 @@ function readPersistedState(): PersistedState {
         typeof parsed.pronunciationNotes === "string"
           ? parsed.pronunciationNotes
           : DEFAULT_PERSISTED_STATE.pronunciationNotes,
+      multiVoiceEnabled: Boolean(parsed.multiVoiceEnabled),
+      multiVoiceMaleId:
+        typeof parsed.multiVoiceMaleId === "string" && parsed.multiVoiceMaleId.trim()
+          ? parsed.multiVoiceMaleId
+          : DEFAULT_PERSISTED_STATE.multiVoiceMaleId,
+      multiVoiceFemaleId:
+        typeof parsed.multiVoiceFemaleId === "string" && parsed.multiVoiceFemaleId.trim()
+          ? parsed.multiVoiceFemaleId
+          : DEFAULT_PERSISTED_STATE.multiVoiceFemaleId,
     };
   } catch {
     return DEFAULT_PERSISTED_STATE;
@@ -329,6 +350,18 @@ export function TinigStudioClient({ showLockButton }: TinigStudioClientProps) {
   const [pronunciationNotes, setPronunciationNotes] = useState(
     DEFAULT_PERSISTED_STATE.pronunciationNotes
   );
+  const [multiVoiceEnabled, setMultiVoiceEnabled] = useState<boolean>(
+    DEFAULT_PERSISTED_STATE.multiVoiceEnabled
+  );
+  const [multiVoiceMaleId, setMultiVoiceMaleId] = useState<string>(
+    DEFAULT_PERSISTED_STATE.multiVoiceMaleId
+  );
+  const [multiVoiceFemaleId, setMultiVoiceFemaleId] = useState<string>(
+    DEFAULT_PERSISTED_STATE.multiVoiceFemaleId
+  );
+  const [multiVoiceOverrides, setMultiVoiceOverrides] = useState<
+    Record<number, MultiVoiceRole>
+  >({});
 
   // ElevenLabs catalog + quota state
   const [elevenLabsConfigured, setElevenLabsConfigured] = useState<boolean | null>(null);
@@ -427,6 +460,9 @@ export function TinigStudioClient({ showLockButton }: TinigStudioClientProps) {
     setPronunciationRules(readPersistedLexicon());
     setExportFormat(saved.exportFormat);
     setPronunciationNotes(saved.pronunciationNotes);
+    setMultiVoiceEnabled(saved.multiVoiceEnabled);
+    setMultiVoiceMaleId(saved.multiVoiceMaleId);
+    setMultiVoiceFemaleId(saved.multiVoiceFemaleId);
     hasHydratedRef.current = true;
     void loadElevenLabsVoices();
   }, [loadElevenLabsVoices]);
@@ -452,6 +488,9 @@ export function TinigStudioClient({ showLockButton }: TinigStudioClientProps) {
         autoPronunciationCoach,
         exportFormat,
         pronunciationNotes,
+        multiVoiceEnabled,
+        multiVoiceMaleId,
+        multiVoiceFemaleId,
       };
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
       window.localStorage.setItem(
@@ -479,6 +518,9 @@ export function TinigStudioClient({ showLockButton }: TinigStudioClientProps) {
     pronunciationRules,
     exportFormat,
     pronunciationNotes,
+    multiVoiceEnabled,
+    multiVoiceMaleId,
+    multiVoiceFemaleId,
   ]);
 
   // Revoke object URLs on unmount
@@ -726,20 +768,47 @@ export function TinigStudioClient({ showLockButton }: TinigStudioClientProps) {
             ? activeElevenLabsVoice?.name || elevenLabsVoiceId
             : voiceId;
 
-        const baseChunks = chunkScriptForSynthesis(trimmed);
-        const isMultiChunkInitial = baseChunks.length > 1;
-        const makeFreshQueue = () =>
-          baseChunks.map((chunk) => ({
-            ...chunk,
-            splitDepth: 0,
-            retried: false,
-          }));
-        let chunkQueue: Array<{
+        const useMultiVoice =
+          options.scope === "full" && multiVoiceEnabled;
+        const dramaQueue = useMultiVoice
+          ? buildMultiVoiceSynthesisQueue(
+              parseMultiVoiceScript(trimmed, multiVoiceOverrides)
+            )
+          : [];
+        const hasMultipleCastRoles =
+          useMultiVoice && dramaQueue.some((seg) => seg.role !== "narrator");
+
+        type QueueItem = {
           text: string;
           breakAfter: ChunkBreakType;
+          pauseAfterMsOverride?: number;
+          role: MultiVoiceRole;
+          cue?: string;
           splitDepth: number;
           retried: boolean;
-        }> = makeFreshQueue();
+        };
+
+        const baseChunks: QueueItem[] = hasMultipleCastRoles
+          ? dramaQueue.map((seg) => ({
+              text: seg.text,
+              breakAfter: "none",
+              pauseAfterMsOverride: seg.pauseAfterMs,
+              role: seg.role,
+              cue: seg.cue,
+              splitDepth: 0,
+              retried: false,
+            }))
+          : chunkScriptForSynthesis(trimmed).map((chunk) => ({
+              ...chunk,
+              role: "narrator",
+              splitDepth: 0,
+              retried: false,
+            }));
+
+        const isMultiChunkInitial = baseChunks.length > 1;
+        const makeFreshQueue = (): QueueItem[] =>
+          baseChunks.map((chunk) => ({ ...chunk }));
+        let chunkQueue: QueueItem[] = makeFreshQueue();
 
         // For multi-chunk full takes, keep consistent WPM pacing across chunks via style instruction
         const effectiveStyle =
@@ -749,13 +818,42 @@ export function TinigStudioClient({ showLockButton }: TinigStudioClientProps) {
                 .join(" ")
             : customStylePrompt;
 
+        const resolveVoiceForRole = (role: MultiVoiceRole, targetProvider: TtsProvider) => {
+          if (targetProvider === "elevenlabs") {
+            const pickedId =
+              role === "female"
+                ? elevenLabsVoices.some((v) => v.id === multiVoiceFemaleId)
+                  ? multiVoiceFemaleId
+                  : elevenLabsVoiceId
+                : role === "male"
+                  ? elevenLabsVoices.some((v) => v.id === multiVoiceMaleId)
+                    ? multiVoiceMaleId
+                    : elevenLabsVoiceId
+                  : elevenLabsVoiceId;
+            const label =
+              elevenLabsVoices.find((v) => v.id === pickedId)?.name || pickedId;
+            return { voiceId: pickedId, voiceLabel: label };
+          }
+          const pickedGeminiId =
+            role === "female"
+              ? VOICE_PROFILES.some((v) => v.id === multiVoiceFemaleId)
+                ? multiVoiceFemaleId
+                : "fil-PH-Female-Ate"
+              : role === "male"
+                ? VOICE_PROFILES.some((v) => v.id === multiVoiceMaleId)
+                  ? multiVoiceMaleId
+                  : "fil-PH-Male-Kuya"
+                : voiceId;
+          return { voiceId: pickedGeminiId, voiceLabel: pickedGeminiId };
+        };
+
         let lockedProvider: TtsProvider = provider;
         let lockedModel: string | null = null;
         const excludedModels = new Set<string>();
         const takeSwitchedFrom: string[] = [];
 
         const callTtsApi = async (
-          chunkText: string,
+          chunkItem: QueueItem,
           allowServerTargetDuration: boolean
         ): Promise<
           | { ok: true; data: TtsApiResponse }
@@ -770,6 +868,13 @@ export function TinigStudioClient({ showLockButton }: TinigStudioClientProps) {
         > => {
           const controller = new AbortController();
           const timer = window.setTimeout(() => controller.abort(), 65_000);
+          const roleVoice = resolveVoiceForRole(chunkItem.role, lockedProvider);
+          const chunkStyle =
+            chunkItem.role === "narrator"
+              ? effectiveStyle
+              : [chunkItem.cue || "", chunkItem.role === "female" ? "Distinct Filipino female character voice." : "Distinct Filipino male character voice."]
+                  .filter(Boolean)
+                  .join(" ");
           try {
             const response = await fetch("/api/tts", {
               method: "POST",
@@ -777,13 +882,10 @@ export function TinigStudioClient({ showLockButton }: TinigStudioClientProps) {
               signal: controller.signal,
               body: JSON.stringify({
                 provider: lockedProvider,
-                text: chunkText,
-                voiceId: lockedProvider === "elevenlabs" ? elevenLabsVoiceId : voiceId,
-                voiceLabel:
-                  lockedProvider === "elevenlabs"
-                    ? activeElevenLabsVoice?.name || elevenLabsVoiceId
-                    : voiceId,
-                style: effectiveStyle,
+                text: chunkItem.text,
+                voiceId: roleVoice.voiceId,
+                voiceLabel: roleVoice.voiceLabel,
+                style: chunkStyle,
                 pace,
                 targetDurationSeconds:
                   allowServerTargetDuration &&
@@ -895,15 +997,23 @@ export function TinigStudioClient({ showLockButton }: TinigStudioClientProps) {
           totalPlanned = totalDisplay;
 
           if (totalDisplay > 1) {
+            const roleTag =
+              hasMultipleCastRoles
+                ? item.role === "female"
+                  ? " (Female)"
+                  : item.role === "male"
+                    ? " (Male)"
+                    : " (Narrator)"
+                : "";
             const modelTag = lockedModel ? ` [${lockedModel}]` : "";
             setGeneratingLabel(
-              `${options.label} — part ${partNum} of ${totalDisplay}${modelTag}...`
+              `${options.label} — part ${partNum} of ${totalDisplay}${roleTag}${modelTag}...`
             );
           } else {
             setGeneratingLabel(options.label);
           }
 
-          const result = await callTtsApi(item.text, !isMultiChunkInitial && item.splitDepth === 0);
+          const result = await callTtsApi(item, !isMultiChunkInitial && item.splitDepth === 0);
 
           if (!result.ok) {
             // If our locked Gemini model hit a rate limit or became unavailable mid-take,
@@ -936,12 +1046,18 @@ export function TinigStudioClient({ showLockButton }: TinigStudioClientProps) {
                   {
                     text: halves[0],
                     breakAfter: "sentence",
+                    pauseAfterMsOverride: 110,
+                    role: item.role,
+                    cue: item.cue,
                     splitDepth: item.splitDepth + 1,
                     retried: false,
                   },
                   {
                     text: halves[1],
                     breakAfter: item.breakAfter,
+                    pauseAfterMsOverride: item.pauseAfterMsOverride,
+                    role: item.role,
+                    cue: item.cue,
                     splitDepth: item.splitDepth + 1,
                     retried: false,
                   }
@@ -986,7 +1102,10 @@ export function TinigStudioClient({ showLockButton }: TinigStudioClientProps) {
 
           completedChunks.push({
             data,
-            pauseAfterMs: getPauseMsForBreak(item.breakAfter),
+            pauseAfterMs:
+              typeof item.pauseAfterMsOverride === "number"
+                ? item.pauseAfterMsOverride
+                : getPauseMsForBreak(item.breakAfter),
           });
 
           if (Array.isArray(data.appliedPronunciationFixes)) {
@@ -1095,12 +1214,16 @@ export function TinigStudioClient({ showLockButton }: TinigStudioClientProps) {
           scope: options.scope,
           beatIndex: options.beatIndex,
           provider: resolvedProvider,
-          voiceId: primaryData.voiceId || requestVoiceId,
-          voiceLabel: primaryData.voiceLabel || requestVoiceLabel,
+          voiceId: hasMultipleCastRoles ? "multi-voice-cast" : primaryData.voiceId || requestVoiceId,
+          voiceLabel: hasMultipleCastRoles
+            ? "Multi-Voice Cast"
+            : primaryData.voiceLabel || requestVoiceLabel,
           styleLabel:
-            resolvedProvider === "elevenlabs"
-              ? `${elevenLabsModel === "eleven_v3" ? "v3" : "v2"} · ${elevenLabsTaglishMode}`
-              : stylePreset?.label || "Custom",
+            hasMultipleCastRoles
+              ? `Drama Cast · ${completedChunks.length} parts`
+              : resolvedProvider === "elevenlabs"
+                ? `${elevenLabsModel === "eleven_v3" ? "v3" : "v2"} · ${elevenLabsTaglishMode}`
+                : stylePreset?.label || "Custom",
           pace,
           audioUrl: mp3Url,
           mp3Url,
@@ -1150,6 +1273,11 @@ export function TinigStudioClient({ showLockButton }: TinigStudioClientProps) {
       autoPronunciationCoach,
       pronunciationRules,
       pronunciationNotes,
+      multiVoiceEnabled,
+      multiVoiceMaleId,
+      multiVoiceFemaleId,
+      multiVoiceOverrides,
+      elevenLabsVoices,
       styleId,
       playTakeImmediately,
       loadElevenLabsVoices,
@@ -1327,6 +1455,7 @@ export function TinigStudioClient({ showLockButton }: TinigStudioClientProps) {
   const handleClearScript = () => {
     setScriptText("");
     setProjectTitle("");
+    setMultiVoiceOverrides({});
     setErrorMessage(null);
   };
 
@@ -1465,6 +1594,9 @@ export function TinigStudioClient({ showLockButton }: TinigStudioClientProps) {
                 onSeekToBeat={handleSeekToBeat}
                 onClearScript={handleClearScript}
                 onLoadSample={handleLoadSample}
+                multiVoiceEnabled={multiVoiceEnabled}
+                hasDialogue={hasDialogueForMultiVoice(scriptText)}
+                onToggleMultiVoice={() => setMultiVoiceEnabled((prev) => !prev)}
               />
             </div>
 
@@ -1515,6 +1647,26 @@ export function TinigStudioClient({ showLockButton }: TinigStudioClientProps) {
                 elevenLabsTaglishMode={elevenLabsTaglishMode}
                 onChangeElevenLabsTaglishMode={setElevenLabsTaglishMode}
                 onRefreshElevenLabs={() => void loadElevenLabsVoices()}
+                multiVoiceEnabled={multiVoiceEnabled}
+                onChangeMultiVoiceEnabled={setMultiVoiceEnabled}
+                multiVoiceMaleId={multiVoiceMaleId}
+                onChangeMultiVoiceMaleId={setMultiVoiceMaleId}
+                multiVoiceFemaleId={multiVoiceFemaleId}
+                onChangeMultiVoiceFemaleId={setMultiVoiceFemaleId}
+                multiVoiceOverrides={multiVoiceOverrides}
+                onCycleMultiVoiceRole={(segmentIndex, currentRole) => {
+                  const nextRole: MultiVoiceRole =
+                    currentRole === "narrator"
+                      ? "male"
+                      : currentRole === "male"
+                        ? "female"
+                        : "narrator";
+                  setMultiVoiceOverrides((prev) => ({
+                    ...prev,
+                    [segmentIndex]: nextRole,
+                  }));
+                }}
+                onResetMultiVoiceOverrides={() => setMultiVoiceOverrides({})}
                 estimatedSeconds={stats.estimatedSeconds}
                 wordCount={stats.wordCount}
                 isGenerating={isSynthesizingAny}

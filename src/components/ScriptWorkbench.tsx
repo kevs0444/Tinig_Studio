@@ -12,6 +12,7 @@ import {
   Plus,
   Trash2,
   Upload,
+  Users,
 } from "lucide-react";
 import type { EditorMode } from "@/types";
 import {
@@ -82,6 +83,9 @@ interface ScriptWorkbenchProps {
   onClearScript: () => void;
   onLoadSample: () => void;
   showFullHeaderControls?: boolean;
+  multiVoiceEnabled?: boolean;
+  hasDialogue?: boolean;
+  onToggleMultiVoice?: () => void;
 }
 
 export function ScriptWorkbench({
@@ -105,6 +109,9 @@ export function ScriptWorkbench({
   onClearScript,
   onLoadSample,
   showFullHeaderControls = true,
+  multiVoiceEnabled = false,
+  hasDialogue = false,
+  onToggleMultiVoice,
 }: ScriptWorkbenchProps) {
   const [copied, setCopied] = useState(false);
   const [pasteHint, setPasteHint] = useState<string | null>(null);
@@ -246,6 +253,31 @@ export function ScriptWorkbench({
                   Beat Breakdown
                 </button>
               </div>
+            )}
+
+            {onToggleMultiVoice && (
+              <button
+                type="button"
+                aria-pressed={multiVoiceEnabled}
+                onClick={onToggleMultiVoice}
+                title="Switch between single narrator and multi-voice drama cast"
+                className={`inline-flex h-8 items-center gap-1.5 rounded-lg border px-3 text-xs font-semibold transition-colors whitespace-nowrap ${
+                  multiVoiceEnabled
+                    ? "border-[#D94826] bg-[#FDF3F0] text-[#D94826] dark:border-[#E85D3B] dark:bg-[#2C1814] dark:text-[#E85D3B]"
+                    : hasDialogue
+                      ? "border-[#F2C6BE] bg-[#FEF4F2] text-[#B8391B] hover:border-[#D94826] dark:border-[#5C2B22] dark:bg-[#2A1612] dark:text-[#FCA5A5]"
+                      : "border-[#E5E3DC] bg-white text-[#171715] hover:bg-[#FAF9F6] dark:border-[#2E2E2A] dark:bg-[#222220] dark:text-[#F5F4EF] dark:hover:bg-[#2A2925]"
+                }`}
+              >
+                <Users className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>
+                  {multiVoiceEnabled
+                    ? "Multi-Voice: On"
+                    : hasDialogue
+                      ? "Enable Multi-Voice"
+                      : "Multi-Voice"}
+                </span>
+              </button>
             )}
 
             <button

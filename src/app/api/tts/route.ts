@@ -79,6 +79,21 @@ const VOICE_MAP: Record<string, ServerVoiceMapping> = {
     defaultBroadcastWarmth: true,
     baseStyle: `${TAGALOG_PHONETICS_BASE} Deliver with a deep, authoritative, resonant male broadcast anchor voice with crisp articulation and poised pacing.`,
   },
+  "fil-PH-Male-Kuya": {
+    prebuiltVoice: "Puck",
+    defaultBroadcastWarmth: false,
+    baseStyle: `${TAGALOG_PHONETICS_BASE} Deliver as a distinct young adult Filipino male character speaking realistic everyday Metro Manila Tagalog dialogue—natural emotion, grounded pacing, crisp clarity.`,
+  },
+  "fil-PH-Female-Ate": {
+    prebuiltVoice: "Kore",
+    defaultBroadcastWarmth: true,
+    baseStyle: `${TAGALOG_PHONETICS_BASE} Deliver as a warm, gentle, caring Filipina (Ate, Nanay, or heartfelt letter reader)—pure native Tagalog vowels, soft tender resonance, sincere emotional depth.`,
+  },
+  "fil-PH-Female-Tala": {
+    prebuiltVoice: "Zephyr",
+    defaultBroadcastWarmth: false,
+    baseStyle: `${TAGALOG_PHONETICS_BASE} Deliver as a bright, youthful Filipina character speaking clear, natural Metro Manila Tagalog dialogue with authentic warmth.`,
+  },
 };
 
 const PACE_INSTRUCTIONS: Record<PaceOption, string> = {

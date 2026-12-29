@@ -101,6 +101,8 @@ const SERIES_BADGE_STYLES: Record<TopicSeriesCategory, string> = {
     "bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-200 dark:border-emerald-800/50",
   "Kultura ng Mundo":
     "bg-cyan-50 text-cyan-800 border-cyan-200 dark:bg-cyan-950/40 dark:text-cyan-200 dark:border-cyan-800/50",
+  "What If":
+    "bg-rose-50 text-rose-800 border-rose-200 dark:bg-rose-950/40 dark:text-rose-200 dark:border-rose-800/50",
   "Channel Intro":
     "bg-[#FDF3F0] text-[#B8391B] border-[#F2CFC5] dark:bg-[#2F1D18] dark:text-[#F49A83] dark:border-[#5C3126]",
 };

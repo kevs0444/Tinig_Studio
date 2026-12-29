@@ -11,6 +11,21 @@ export type ActiveTab = "studio" | "beats" | "takes" | "srt" | "topics" | "insig
 export type EditorMode = "beats" | "full";
 export type AudioExportFormat = "mp3" | "wav";
 export type TtsProvider = "gemini" | "elevenlabs";
+export type MultiVoiceRole = "narrator" | "male" | "female";
+
+export interface MultiVoiceCast {
+  maleVoiceId: string;
+  femaleVoiceId: string;
+}
+
+export interface DramaScriptSegment {
+  id: string;
+  role: MultiVoiceRole;
+  text: string;
+  cue?: string;
+  pauseAfterMs: number;
+  isQuote: boolean;
+}
 export type ElevenLabsModelId = "eleven_v3" | "eleven_multilingual_v2";
 export type ElevenLabsLanguageCode = "tl" | "en" | "auto";
 export type ElevenLabsTaglishMode = "taglish" | "tagalog" | "english_ph" | "auto";
