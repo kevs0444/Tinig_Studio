@@ -68,6 +68,35 @@ export interface StudioTopicItem {
 
 export const SEEDED_TOPICS: StudioTopicItem[] = [
   {
+    "id": "ep082-ang-dragon-fruit-cactus-pala",
+    "title": "Ang Dragon Fruit, Cactus Pala?!",
+    "series": "Kultura ng Pilipinas",
+    "durationLabel": "49s",
+    "voiceFile": "uy-alam-mo-ba-na-ang-kinakain-mong-dragon-fruit-fil-ph-pinoy-deep.mp3",
+    "status": "rendered",
+    "gdriveBackedUp": true,
+    "gdriveUrl": "https://drive.google.com/drive/folders/1Ii3VZpMICdR4g6BuQdGikD9-y93rtLTo",
+    "fbStatus": "PENDING_HUMAN_APPROVAL",
+    "fbVideoId": "",
+    "fbScheduledAtMs": 0,
+    "fbScheduledLabel": "",
+    "fbCaption": "Alam mo ba na ang paborito mong dragon fruit ay hindi pala galing sa ordinaryong puno?",
+    "fbDescription": "",
+    "fbHashtags": [
+      "#Pinoy",
+      "#ReelsViral",
+      "#Animation",
+      "#Agriculture",
+      "#AlamMoBa"
+    ],
+    "qaOverall": null,
+    "qaHook": null,
+    "notes": "Drive backup verified",
+    "isSeeded": true,
+    "createdAtMs": 1798654020000,
+    "updatedAtMs": 1798655404000
+  },
+  {
     "id": "ep080-karera-ng-2-magsasaka-todo-abono-vs-seed-priming",
     "title": "Todo-Abono Shortcut vs. Seed Priming at Compost",
     "series": "Kultura ng Pilipinas",
@@ -94,7 +123,7 @@ export const SEEDED_TOPICS: StudioTopicItem[] = [
     "notes": "Drive backup verified",
     "isSeeded": true,
     "createdAtMs": 1798646820000,
-    "updatedAtMs": 1798654261000
+    "updatedAtMs": 1798654660000
   },
   {
     "id": "ep081-bakit-mahilig-magputik-ang-kalabaw",
@@ -123,7 +152,7 @@ export const SEEDED_TOPICS: StudioTopicItem[] = [
     "notes": "Drive backup verified",
     "isSeeded": true,
     "createdAtMs": 1798646520000,
-    "updatedAtMs": 1798654020000
+    "updatedAtMs": 1798654977000
   },
   {
     "id": "ep079-karera-ng-2-magsasaka-lupa-vs-tubig",
