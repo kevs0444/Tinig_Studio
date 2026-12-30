@@ -68,6 +68,58 @@ export interface StudioTopicItem {
 
 export const SEEDED_TOPICS: StudioTopicItem[] = [
   {
+    "id": "ep081-bakit-mahilig-magputik-ang-kalabaw",
+    "title": "Bakit Mahilig Magputik ang Kalabaw?",
+    "series": "Kultura ng Pilipinas",
+    "durationLabel": "44s",
+    "voiceFile": "bakit-parang-mas-masipag-pang-magpa-spa-ang-kala-fil-ph-pinoy-deep.mp3",
+    "status": "rendered",
+    "gdriveBackedUp": false,
+    "gdriveUrl": "",
+    "fbStatus": "PENDING_HUMAN_APPROVAL",
+    "fbVideoId": "",
+    "fbScheduledAtMs": 0,
+    "fbScheduledLabel": "",
+    "fbCaption": "",
+    "fbDescription": "",
+    "fbHashtags": [],
+    "qaOverall": null,
+    "qaHook": null,
+    "notes": "Pending Drive backup",
+    "isSeeded": true,
+    "createdAtMs": 1798646520000,
+    "updatedAtMs": 1798646520000
+  },
+  {
+    "id": "ep079-karera-ng-2-magsasaka-lupa-vs-tubig",
+    "title": "Karera ng 2 Magsasaka: Lupa vs. Tubig — Sino Mas Mabilis Magpatubo ng Pechay?",
+    "series": "Kultura ng Pilipinas",
+    "durationLabel": "54s",
+    "voiceFile": "karera-ng-dalawang-magsasakang-pinoy-sino-mas-ma-fil-ph-pinoy-deep.mp3",
+    "status": "rendered",
+    "gdriveBackedUp": true,
+    "gdriveUrl": "https://drive.google.com/drive/folders/1Ii3VZpMICdR4g6BuQdGikD9-y93rtLTo",
+    "fbStatus": "PENDING_HUMAN_APPROVAL",
+    "fbVideoId": "",
+    "fbScheduledAtMs": 0,
+    "fbScheduledLabel": "",
+    "fbCaption": "Sino kaya ang unang makakapag-ani ng pechay—ang magsasakang may lupa o ang gumamit lang ng tubig at styrobox?",
+    "fbDescription": "",
+    "fbHashtags": [
+      "#Pinoy",
+      "#ReelsViral",
+      "#Animation",
+      "#Agriculture",
+      "#AlamMoBa"
+    ],
+    "qaOverall": null,
+    "qaHook": null,
+    "notes": "Drive backup verified",
+    "isSeeded": true,
+    "createdAtMs": 1798646160000,
+    "updatedAtMs": 1798647864000
+  },
+  {
     "id": "ep078-bakit-mahalaga-ang-palaka-sa-palayan",
     "title": "Bakit Mahalaga ang Palaka sa Palayan?",
     "series": "Kultura ng Pilipinas",
@@ -94,7 +146,7 @@ export const SEEDED_TOPICS: StudioTopicItem[] = [
     "notes": "Drive backup verified",
     "isSeeded": true,
     "createdAtMs": 1798639980000,
-    "updatedAtMs": 1798640827000
+    "updatedAtMs": 1798644143000
   },
   {
     "id": "ep077-bakit-mahalaga-ang-bulate-sa-lupa",
