@@ -89,12 +89,12 @@ export const SEEDED_TOPICS: StudioTopicItem[] = [
       "#PamilyangPinoy",
       "#fyp"
     ],
-    "qaOverall": 5.8,
-    "qaHook": 5.8,
+    "qaOverall": 5.5,
+    "qaHook": 5.6,
     "notes": "Drive backup verified",
     "isSeeded": true,
     "createdAtMs": 1798556520000,
-    "updatedAtMs": 1798558472000
+    "updatedAtMs": 1798604412000
   },
   {
     "id": "ep073-bukas-na-lang",
