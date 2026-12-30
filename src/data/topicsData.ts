@@ -69,7 +69,7 @@ export interface StudioTopicItem {
 export const SEEDED_TOPICS: StudioTopicItem[] = [
   {
     "id": "ep080-karera-ng-2-magsasaka-todo-abono-vs-seed-priming",
-    "title": "Karera ng Magsasaka: Todo-Abono vs. Seed Priming at Compost",
+    "title": "Todo-Abono Shortcut vs. Seed Priming at Compost",
     "series": "Kultura ng Pilipinas",
     "durationLabel": "56s",
     "voiceFile": "ep080-karera-ng-2-magsasaka-todo-abono-vs-seed-priming-fil-ph-pinoy-deep.mp3",
@@ -80,7 +80,7 @@ export const SEEDED_TOPICS: StudioTopicItem[] = [
     "fbVideoId": "",
     "fbScheduledAtMs": 0,
     "fbScheduledLabel": "",
-    "fbCaption": "Sino kaya kina Mang Lito at Mang Selo ang mas maganda ang tubo ng pananim sa karerang ito?",
+    "fbCaption": "Sino kaya ang mananalo sa karera, ang todo sa kemikal na abono o ang binabad muna sa tubig?",
     "fbDescription": "",
     "fbHashtags": [
       "#Pinoy",
@@ -94,7 +94,7 @@ export const SEEDED_TOPICS: StudioTopicItem[] = [
     "notes": "Drive backup verified",
     "isSeeded": true,
     "createdAtMs": 1798646820000,
-    "updatedAtMs": 1798648310000
+    "updatedAtMs": 1798654261000
   },
   {
     "id": "ep081-bakit-mahilig-magputik-ang-kalabaw",
@@ -103,21 +103,27 @@ export const SEEDED_TOPICS: StudioTopicItem[] = [
     "durationLabel": "44s",
     "voiceFile": "bakit-parang-mas-masipag-pang-magpa-spa-ang-kala-fil-ph-pinoy-deep.mp3",
     "status": "rendered",
-    "gdriveBackedUp": false,
-    "gdriveUrl": "",
+    "gdriveBackedUp": true,
+    "gdriveUrl": "https://drive.google.com/drive/folders/1Ii3VZpMICdR4g6BuQdGikD9-y93rtLTo",
     "fbStatus": "PENDING_HUMAN_APPROVAL",
     "fbVideoId": "",
     "fbScheduledAtMs": 0,
     "fbScheduledLabel": "",
-    "fbCaption": "",
+    "fbCaption": "Bakit parang mas masipag pang magpa-spa sa putikan ang kalabaw kaysa mag-araro? 🐃",
     "fbDescription": "",
-    "fbHashtags": [],
+    "fbHashtags": [
+      "#Pinoy",
+      "#ReelsViral",
+      "#Animation",
+      "#Animals",
+      "#KwentongPinoy"
+    ],
     "qaOverall": null,
     "qaHook": null,
-    "notes": "Pending Drive backup",
+    "notes": "Drive backup verified",
     "isSeeded": true,
     "createdAtMs": 1798646520000,
-    "updatedAtMs": 1798646520000
+    "updatedAtMs": 1798654020000
   },
   {
     "id": "ep079-karera-ng-2-magsasaka-lupa-vs-tubig",
