@@ -68,6 +68,35 @@ export interface StudioTopicItem {
 
 export const SEEDED_TOPICS: StudioTopicItem[] = [
   {
+    "id": "ep080-karera-ng-2-magsasaka-todo-abono-vs-seed-priming",
+    "title": "Karera ng Magsasaka: Todo-Abono vs. Seed Priming at Compost",
+    "series": "Kultura ng Pilipinas",
+    "durationLabel": "56s",
+    "voiceFile": "ep080-karera-ng-2-magsasaka-todo-abono-vs-seed-priming-fil-ph-pinoy-deep.mp3",
+    "status": "rendered",
+    "gdriveBackedUp": true,
+    "gdriveUrl": "https://drive.google.com/drive/folders/1Ii3VZpMICdR4g6BuQdGikD9-y93rtLTo",
+    "fbStatus": "PENDING_HUMAN_APPROVAL",
+    "fbVideoId": "",
+    "fbScheduledAtMs": 0,
+    "fbScheduledLabel": "",
+    "fbCaption": "Sino kaya kina Mang Lito at Mang Selo ang mas maganda ang tubo ng pananim sa karerang ito?",
+    "fbDescription": "",
+    "fbHashtags": [
+      "#Pinoy",
+      "#ReelsViral",
+      "#Animation",
+      "#Agriculture",
+      "#Farming"
+    ],
+    "qaOverall": null,
+    "qaHook": null,
+    "notes": "Drive backup verified",
+    "isSeeded": true,
+    "createdAtMs": 1798646820000,
+    "updatedAtMs": 1798648310000
+  },
+  {
     "id": "ep081-bakit-mahilig-magputik-ang-kalabaw",
     "title": "Bakit Mahilig Magputik ang Kalabaw?",
     "series": "Kultura ng Pilipinas",
