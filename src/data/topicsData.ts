@@ -68,6 +68,35 @@ export interface StudioTopicItem {
 
 export const SEEDED_TOPICS: StudioTopicItem[] = [
   {
+    "id": "ep078-bakit-mahalaga-ang-palaka-sa-palayan",
+    "title": "Bakit Mahalaga ang Palaka sa Palayan?",
+    "series": "Kultura ng Pilipinas",
+    "durationLabel": "42s",
+    "voiceFile": "juan-uy-alam-mo-bang-kung-wala-ang-mga-palaka-sa-fil-ph-pinoy-deep.mp3",
+    "status": "rendered",
+    "gdriveBackedUp": true,
+    "gdriveUrl": "https://drive.google.com/drive/folders/1Ii3VZpMICdR4g6BuQdGikD9-y93rtLTo",
+    "fbStatus": "PENDING_HUMAN_APPROVAL",
+    "fbVideoId": "",
+    "fbScheduledAtMs": 0,
+    "fbScheduledLabel": "",
+    "fbCaption": "Alam mo ba kung bakit muntik ka nang maubusan ng unli-rice kung wala ang mga palaka sa palayan?",
+    "fbDescription": "",
+    "fbHashtags": [
+      "#Pinoy",
+      "#ReelsViral",
+      "#Animation",
+      "#Agriculture",
+      "#AlamMoBa"
+    ],
+    "qaOverall": null,
+    "qaHook": null,
+    "notes": "Drive backup verified",
+    "isSeeded": true,
+    "createdAtMs": 1798639980000,
+    "updatedAtMs": 1798640827000
+  },
+  {
     "id": "ep077-bakit-mahalaga-ang-bulate-sa-lupa",
     "title": "Bakit Mahalaga ang Bulate sa Lupa?",
     "series": "Kultura ng Pilipinas",
