@@ -68,6 +68,35 @@ export interface StudioTopicItem {
 
 export const SEEDED_TOPICS: StudioTopicItem[] = [
   {
+    "id": "ep077-bakit-mahalaga-ang-bulate-sa-lupa",
+    "title": "Bakit Mahalaga ang Bulate sa Lupa?",
+    "series": "Kultura ng Pilipinas",
+    "durationLabel": "50s",
+    "voiceFile": "juan-uy-alam-mo-bang-kung-wala-ang-mga-bulate-sa-fil-ph-pinoy-deep.mp3",
+    "status": "rendered",
+    "gdriveBackedUp": true,
+    "gdriveUrl": "https://drive.google.com/drive/folders/1Ii3VZpMICdR4g6BuQdGikD9-y93rtLTo",
+    "fbStatus": "PENDING_HUMAN_APPROVAL",
+    "fbVideoId": "",
+    "fbScheduledAtMs": 0,
+    "fbScheduledLabel": "",
+    "fbCaption": "Alam mo ba kung bakit hindi dapat apakan ang mga bulate na nakikita mo sa lupa?",
+    "fbDescription": "",
+    "fbHashtags": [
+      "#Pinoy",
+      "#ReelsViral",
+      "#Animation",
+      "#Agriculture",
+      "#Nature"
+    ],
+    "qaOverall": null,
+    "qaHook": null,
+    "notes": "Drive backup verified",
+    "isSeeded": true,
+    "createdAtMs": 1798639680000,
+    "updatedAtMs": 1798640597000
+  },
+  {
     "id": "ep076-bakit-mahalaga-ang-bubuyog",
     "title": "Bakit Mahalaga ang mga Bubuyog?",
     "series": "Kultura ng Pilipinas",
