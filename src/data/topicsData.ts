@@ -69,7 +69,7 @@ export interface StudioTopicItem {
 export const SEEDED_TOPICS: StudioTopicItem[] = [
   {
     "id": "ep088-paano-protektahan-ang-bahay-laban-sa-anay",
-    "title": "EP088 — Paano Protektahan ang Bahay Laban sa Anay?",
+    "title": "Paano Protektahan ang Bahay Laban sa Anay?",
     "series": "Kultura ng Pilipinas",
     "durationLabel": "60s",
     "voiceFile": "",
@@ -80,15 +80,21 @@ export const SEEDED_TOPICS: StudioTopicItem[] = [
     "fbVideoId": "",
     "fbScheduledAtMs": 0,
     "fbScheduledLabel": "",
-    "fbCaption": "",
+    "fbCaption": "Alam mo bang puwedeng tahimik na kinakain na ng anay ang bahay mo nang hindi mo namamalayan?",
     "fbDescription": "",
-    "fbHashtags": [],
-    "qaOverall": 4.6,
-    "qaHook": 5.2,
+    "fbHashtags": [
+      "#Pinoy",
+      "#ReelsViral",
+      "#Animation",
+      "#Science",
+      "#AlamMoBa"
+    ],
+    "qaOverall": null,
+    "qaHook": null,
     "notes": "Pending Drive backup",
     "isSeeded": true,
     "createdAtMs": 1798707360000,
-    "updatedAtMs": 1798707360000
+    "updatedAtMs": 1798709456000
   },
   {
     "id": "ep087-bakit-magkasama-ang-mais-sitaw-at-kalabasa",
@@ -117,7 +123,7 @@ export const SEEDED_TOPICS: StudioTopicItem[] = [
     "notes": "Drive backup verified",
     "isSeeded": true,
     "createdAtMs": 1798707000000,
-    "updatedAtMs": 1798708832000
+    "updatedAtMs": 1798709226000
   },
   {
     "id": "ep086-bakit-naglagay-si-juan-ng-100-pato-sa-palaisdaan",
