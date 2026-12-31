@@ -98,32 +98,32 @@ export const SEEDED_TOPICS: StudioTopicItem[] = [
   },
   {
     "id": "ep084-babuyang-walang-amoy-deep-litter-system",
-    "title": "Ep084 Babuyang Walang Amoy Deep Litter System",
+    "title": "EP084 — Babuyang Walang Amoy: Deep Litter System",
     "series": "Kultura ng Pilipinas",
     "durationLabel": "64s",
     "voiceFile": "",
     "status": "rendered",
-    "gdriveBackedUp": false,
-    "gdriveUrl": "",
+    "gdriveBackedUp": true,
+    "gdriveUrl": "https://drive.google.com/drive/folders/1Ii3VZpMICdR4g6BuQdGikD9-y93rtLTo",
     "fbStatus": "PENDING_HUMAN_APPROVAL",
     "fbVideoId": "",
     "fbScheduledAtMs": 0,
     "fbScheduledLabel": "",
-    "fbCaption": "Alam mo ba ang totoong kwento sa likod ng Ep084 Babuyang Walang Amoy Deep Litter System?",
+    "fbCaption": "Bakit parang kama ang kulungan ng baboy sa sistemang ito, at paano pa ito nagiging pataba sa bukid?",
     "fbDescription": "",
     "fbHashtags": [
       "#Pinoy",
       "#ReelsViral",
       "#Animation",
       "#Agriculture",
-      "#Astronomy"
+      "#AlamMoBa"
     ],
     "qaOverall": null,
     "qaHook": null,
-    "notes": "Pending Drive backup",
+    "notes": "Drive backup verified",
     "isSeeded": true,
     "createdAtMs": 1798693857000,
-    "updatedAtMs": 1798695063000
+    "updatedAtMs": 1798695989000
   },
   {
     "id": "ep083-huwag-magpakain-kapag-malakas-ang-ulan",
