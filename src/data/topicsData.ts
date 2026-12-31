@@ -68,6 +68,29 @@ export interface StudioTopicItem {
 
 export const SEEDED_TOPICS: StudioTopicItem[] = [
   {
+    "id": "ep088-paano-protektahan-ang-bahay-laban-sa-anay",
+    "title": "EP088 — Paano Protektahan ang Bahay Laban sa Anay?",
+    "series": "Kultura ng Pilipinas",
+    "durationLabel": "60s",
+    "voiceFile": "",
+    "status": "rendered",
+    "gdriveBackedUp": false,
+    "gdriveUrl": "",
+    "fbStatus": "PENDING_HUMAN_APPROVAL",
+    "fbVideoId": "",
+    "fbScheduledAtMs": 0,
+    "fbScheduledLabel": "",
+    "fbCaption": "",
+    "fbDescription": "",
+    "fbHashtags": [],
+    "qaOverall": 4.6,
+    "qaHook": 5.2,
+    "notes": "Pending Drive backup",
+    "isSeeded": true,
+    "createdAtMs": 1798707360000,
+    "updatedAtMs": 1798707360000
+  },
+  {
     "id": "ep087-bakit-magkasama-ang-mais-sitaw-at-kalabasa",
     "title": "Bakit Magkasama ang Mais, Sitaw at Kalabasa?",
     "series": "Kultura ng Pilipinas",
@@ -80,7 +103,7 @@ export const SEEDED_TOPICS: StudioTopicItem[] = [
     "fbVideoId": "",
     "fbScheduledAtMs": 0,
     "fbScheduledLabel": "",
-    "fbCaption": "Bakit kaya pinagsasabay itanim ang mais, sitaw, at kalabasa nang hindi sila nag-aagawan sa lupa?",
+    "fbCaption": "Alam mo ba kung bakit hindi nag-aagawan sa lupa ang mais, sitaw, at kalabasa kapag magkatabi silang itinanim?",
     "fbDescription": "",
     "fbHashtags": [
       "#Pinoy",
@@ -94,7 +117,7 @@ export const SEEDED_TOPICS: StudioTopicItem[] = [
     "notes": "Drive backup verified",
     "isSeeded": true,
     "createdAtMs": 1798707000000,
-    "updatedAtMs": 1798708211000
+    "updatedAtMs": 1798708832000
   },
   {
     "id": "ep086-bakit-naglagay-si-juan-ng-100-pato-sa-palaisdaan",
