@@ -74,8 +74,8 @@ export const SEEDED_TOPICS: StudioTopicItem[] = [
     "durationLabel": "60s",
     "voiceFile": "",
     "status": "rendered",
-    "gdriveBackedUp": false,
-    "gdriveUrl": "",
+    "gdriveBackedUp": true,
+    "gdriveUrl": "https://drive.google.com/drive/folders/1Ii3VZpMICdR4g6BuQdGikD9-y93rtLTo",
     "fbStatus": "PENDING_HUMAN_APPROVAL",
     "fbVideoId": "",
     "fbScheduledAtMs": 0,
@@ -91,10 +91,10 @@ export const SEEDED_TOPICS: StudioTopicItem[] = [
     ],
     "qaOverall": null,
     "qaHook": null,
-    "notes": "Pending Drive backup",
+    "notes": "Drive backup verified",
     "isSeeded": true,
     "createdAtMs": 1798707360000,
-    "updatedAtMs": 1798709456000
+    "updatedAtMs": 1798709522000
   },
   {
     "id": "ep087-bakit-magkasama-ang-mais-sitaw-at-kalabasa",
@@ -123,7 +123,7 @@ export const SEEDED_TOPICS: StudioTopicItem[] = [
     "notes": "Drive backup verified",
     "isSeeded": true,
     "createdAtMs": 1798707000000,
-    "updatedAtMs": 1798709226000
+    "updatedAtMs": 1798710004000
   },
   {
     "id": "ep086-bakit-naglagay-si-juan-ng-100-pato-sa-palaisdaan",
