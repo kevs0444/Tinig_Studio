@@ -68,6 +68,35 @@ export interface StudioTopicItem {
 
 export const SEEDED_TOPICS: StudioTopicItem[] = [
   {
+    "id": "ep087-bakit-magkasama-ang-mais-sitaw-at-kalabasa",
+    "title": "Bakit Magkasama ang Mais, Sitaw at Kalabasa?",
+    "series": "Kultura ng Pilipinas",
+    "durationLabel": "52s",
+    "voiceFile": "bakit-pinagsasabay-ang-mais-sitaw-at-kalabasa-sa-fil-ph-pinoy-deep.mp3",
+    "status": "rendered",
+    "gdriveBackedUp": true,
+    "gdriveUrl": "https://drive.google.com/drive/folders/1Ii3VZpMICdR4g6BuQdGikD9-y93rtLTo",
+    "fbStatus": "PENDING_HUMAN_APPROVAL",
+    "fbVideoId": "",
+    "fbScheduledAtMs": 0,
+    "fbScheduledLabel": "",
+    "fbCaption": "Bakit kaya pinagsasabay itanim ang mais, sitaw, at kalabasa nang hindi sila nag-aagawan sa lupa?",
+    "fbDescription": "",
+    "fbHashtags": [
+      "#Pinoy",
+      "#ReelsViral",
+      "#Animation",
+      "#Agriculture",
+      "#AlamMoBa"
+    ],
+    "qaOverall": null,
+    "qaHook": null,
+    "notes": "Drive backup verified",
+    "isSeeded": true,
+    "createdAtMs": 1798707000000,
+    "updatedAtMs": 1798708211000
+  },
+  {
     "id": "ep086-bakit-naglagay-si-juan-ng-100-pato-sa-palaisdaan",
     "title": "EP086 — Bakit Naglagay si Juan ng 100 Pato sa Palaisdaan?",
     "series": "Kultura ng Pilipinas",
