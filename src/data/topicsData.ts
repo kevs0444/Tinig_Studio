@@ -68,6 +68,35 @@ export interface StudioTopicItem {
 
 export const SEEDED_TOPICS: StudioTopicItem[] = [
   {
+    "id": "ep086-bakit-naglagay-si-juan-ng-100-pato-sa-palaisdaan",
+    "title": "EP086 — Bakit Naglagay si Juan ng 100 Pato sa Palaisdaan?",
+    "series": "Kultura ng Pilipinas",
+    "durationLabel": "50s",
+    "voiceFile": "bakit-ako-naglagay-ng-100-pato-sa-palaisdaan-hin-fil-ph-pinoy-deep.mp3",
+    "status": "rendered",
+    "gdriveBackedUp": true,
+    "gdriveUrl": "https://drive.google.com/drive/folders/1Ii3VZpMICdR4g6BuQdGikD9-y93rtLTo",
+    "fbStatus": "PENDING_HUMAN_APPROVAL",
+    "fbVideoId": "",
+    "fbScheduledAtMs": 0,
+    "fbScheduledLabel": "",
+    "fbCaption": "Bakit nga ba naglagay si Juan ng 100 pato sa palaisdaan—at ano ang sikreto nila sa ilalim ng tubig?",
+    "fbDescription": "",
+    "fbHashtags": [
+      "#Pinoy",
+      "#ReelsViral",
+      "#Animation",
+      "#Agriculture",
+      "#Animals"
+    ],
+    "qaOverall": null,
+    "qaHook": null,
+    "notes": "Drive backup verified",
+    "isSeeded": true,
+    "createdAtMs": 1798703520000,
+    "updatedAtMs": 1798705110000
+  },
+  {
     "id": "ep085-kasya-ba-ang-manukan-sa-100-sqm",
     "title": "Kasya Ba Ang Manukan Sa 100 Sqm?",
     "series": "Kultura ng Pilipinas",
