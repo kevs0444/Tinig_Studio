@@ -87,14 +87,14 @@ export const SEEDED_TOPICS: StudioTopicItem[] = [
       "#ReelsViral",
       "#Animation",
       "#Agriculture",
-      "#GeographyPH"
+      "#PoultryFarming"
     ],
     "qaOverall": null,
     "qaHook": null,
     "notes": "Drive backup verified",
     "isSeeded": true,
     "createdAtMs": 1798694014000,
-    "updatedAtMs": 1798695545000
+    "updatedAtMs": 1798696275000
   },
   {
     "id": "ep084-babuyang-walang-amoy-deep-litter-system",
