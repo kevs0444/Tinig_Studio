@@ -3240,6 +3240,80 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
       ],
       "altHook": "Why laughing hard can make happy tears spill over."
     }
+  },
+  {
+    "episodeId": "ep035_loud_chewing",
+    "title": "Why Does Chewing Sound So Loud with Earplugs?",
+    "status": "PENDING_REVIEW",
+    "durationSec": 22,
+    "renderMode": "pure_pixel_only",
+    "voiceoverAllowed": false,
+    "audioSummary": "Retro score + DSP SFX · Zero Voiceover",
+    "outputPath": "Pixel Productions/EP035 - Why Does Chewing Sound So Loud with Earplugs/final.mp4",
+    "gdriveBackedUp": true,
+    "gdriveUrl": "https://drive.google.com/drive/folders/1v1naRjCd5oK2jwHypDaEr8vltx8AAb7Z",
+    "sourceBackupZip": "source-backup.zip",
+    "backupNotes": "Drive backup verified",
+    "beats": [
+      {
+        "id": "scene_01",
+        "timeRange": "00:00–00:06",
+        "sceneTitle": "Scene 1",
+        "subtitle": "WHY IS MY CHEWING SO LOUD?!",
+        "keywords": [
+          "CHEWING"
+        ],
+        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
+        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
+      },
+      {
+        "id": "scene_02",
+        "timeRange": "00:06–00:11",
+        "sceneTitle": "Scene 2",
+        "subtitle": "Your earplugs change the sound!",
+        "keywords": [
+          "earplugs",
+          "change"
+        ],
+        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
+        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
+      },
+      {
+        "id": "scene_03",
+        "timeRange": "00:11–00:16",
+        "sceneTitle": "Scene 3",
+        "subtitle": "That's the occlusion effect!",
+        "keywords": [
+          "That's",
+          "occlusion"
+        ],
+        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
+        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
+      },
+      {
+        "id": "scene_04",
+        "timeRange": "00:16–00:22",
+        "sceneTitle": "Scene 4",
+        "subtitle": "CRUNCH BOSS BATTLE!",
+        "keywords": [
+          "CRUNCH",
+          "BATTLE"
+        ],
+        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
+        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
+      }
+    ],
+    "fbCopy": {
+      "hookCaption": "Put in earplugs and one tiny chip suddenly sounds like a final boss battle—here's why.",
+      "hashtags": [
+        "#PixelArt",
+        "#ReelsViral",
+        "#Animation",
+        "#ScienceFacts",
+        "#HowItWorks"
+      ],
+      "altHook": "Why wearing earplugs turns quiet chewing into a loud boss battle."
+    }
   }
 ];
 
