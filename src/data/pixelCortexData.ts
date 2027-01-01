@@ -2950,6 +2950,77 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
       ],
       "altHook": "What happens inside your lungs with every single breath?"
     }
+  },
+  {
+    "episodeId": "ep031_funny_bone",
+    "title": "Why Does Hitting Your Funny Bone Feel Like an Electric Shock?",
+    "status": "PENDING_REVIEW",
+    "durationSec": 22,
+    "renderMode": "pure_pixel_only",
+    "voiceoverAllowed": false,
+    "audioSummary": "Retro score + DSP SFX · Zero Voiceover",
+    "outputPath": "Pixel Productions/EP031 - Why Does Hitting Your Funny Bone Feel Like an Electric Shock/final.mp4",
+    "gdriveBackedUp": true,
+    "gdriveUrl": "https://drive.google.com/drive/folders/1v1naRjCd5oK2jwHypDaEr8vltx8AAb7Z",
+    "sourceBackupZip": "source-backup.zip",
+    "backupNotes": "Drive backup verified",
+    "beats": [
+      {
+        "id": "scene_01",
+        "timeRange": "00:00–00:06",
+        "sceneTitle": "Scene 1",
+        "subtitle": "OUCH! MY FUNNY BONE!",
+        "keywords": [
+          "OUCH"
+        ],
+        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
+        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
+      },
+      {
+        "id": "scene_02",
+        "timeRange": "00:06–00:11",
+        "sceneTitle": "Scene 2",
+        "subtitle": "Meet the ulnar nerve!",
+        "keywords": [
+          "Meet"
+        ],
+        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
+        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
+      },
+      {
+        "id": "scene_03",
+        "timeRange": "00:11–00:16",
+        "sceneTitle": "Scene 3",
+        "subtitle": "That's why it feels like a shock!",
+        "keywords": [
+          "That's"
+        ],
+        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
+        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
+      },
+      {
+        "id": "scene_04",
+        "timeRange": "00:16–00:22",
+        "sceneTitle": "Scene 4",
+        "subtitle": "Funny bone? It's a nerve!",
+        "keywords": [
+          "Funny"
+        ],
+        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
+        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
+      }
+    ],
+    "fbCopy": {
+      "hookCaption": "That electric zap in your elbow isn't even a bone—meet the exposed nerve hiding right behind it.",
+      "hashtags": [
+        "#PixelArt",
+        "#ReelsViral",
+        "#Animation",
+        "#Biomechanics",
+        "#Neuroscience"
+      ],
+      "altHook": "Why one tiny elbow bump feels like an instant electric shock."
+    }
   }
 ];
 
