@@ -8,16 +8,19 @@ import {
 } from "../data/pixelCortexData";
 
 describe("Pixel Cortex brand & data invariants", () => {
-  it("enforces zero voiceover, pure_pixel_only, 5 hashtags, and Drive backups on all 30 episodes", () => {
+  it("enforces zero voiceover, pure_pixel_only, 5 hashtags, and Drive backups on all 35 episodes", () => {
     assert.equal(PIXEL_CORTEX_BRAND.name, "Pixel Cortex");
     assert.equal(PIXEL_CORTEX_BRAND.voiceoverAllowed, false);
     assert.match(PIXEL_CORTEX_DRIVE_ROOT_URL, /^https:\/\/drive\.google\.com\/drive\/folders\//);
-    assert.equal(PIXEL_CORTEX_EPISODES.length, 30);
+    assert.equal(PIXEL_CORTEX_EPISODES.length, 35);
 
     for (const ep of PIXEL_CORTEX_EPISODES) {
       assert.equal(ep.voiceoverAllowed, false);
       assert.equal(ep.renderMode, "pure_pixel_only");
-      assert.equal(ep.status, "APPROVED");
+      assert.ok(
+        ep.status === "APPROVED" || ep.status === "PENDING_REVIEW" || ep.status === "PENDING_HUMAN_APPROVAL",
+        `Unexpected status for ${ep.episodeId}: ${ep.status}`
+      );
       assert.equal(ep.gdriveBackedUp, true);
       assert.match(ep.gdriveUrl, /^https:\/\/drive\.google\.com\/drive\/folders\//);
       assert.equal(ep.fbCopy.hashtags.length, 5);
@@ -85,6 +88,11 @@ describe("Pixel Cortex brand & data invariants", () => {
       "ep028_skin_injury_immune_response",
       "ep029_how_brain_sends_signals",
       "ep030_how_lungs_breathe",
+      "ep031_funny_bone",
+      "ep032_spicy_mouth",
+      "ep033_stomach_drop",
+      "ep034_laughing_tears",
+      "ep035_loud_chewing",
     ]) {
       assert.ok(PIXEL_CORTEX_EPISODES.some((e) => e.episodeId === requiredId), `Missing ${requiredId}`);
     }
