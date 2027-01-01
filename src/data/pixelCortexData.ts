@@ -3021,6 +3021,79 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
       ],
       "altHook": "Why one tiny elbow bump feels like an instant electric shock."
     }
+  },
+  {
+    "episodeId": "ep032_spicy_mouth",
+    "title": "Why Does Spicy Food Feel Like Fire?",
+    "status": "PENDING_REVIEW",
+    "durationSec": 22,
+    "renderMode": "pure_pixel_only",
+    "voiceoverAllowed": false,
+    "audioSummary": "Retro score + DSP SFX · Zero Voiceover",
+    "outputPath": "Pixel Productions/EP032 - Why Does Spicy Food Feel Like Fire/final.mp4",
+    "gdriveBackedUp": true,
+    "gdriveUrl": "https://drive.google.com/drive/folders/1v1naRjCd5oK2jwHypDaEr8vltx8AAb7Z",
+    "sourceBackupZip": "source-backup.zip",
+    "backupNotes": "Drive backup verified",
+    "beats": [
+      {
+        "id": "scene_01",
+        "timeRange": "00:00–00:06",
+        "sceneTitle": "Scene 1",
+        "subtitle": "YOU SAID IT WASN'T SPICY!",
+        "keywords": [
+          "WASN'T"
+        ],
+        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
+        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
+      },
+      {
+        "id": "scene_02",
+        "timeRange": "00:06–00:11",
+        "sceneTitle": "Scene 2",
+        "subtitle": "Chili contains capsaicin.",
+        "keywords": [
+          "contains",
+          "capsaicin"
+        ],
+        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
+        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
+      },
+      {
+        "id": "scene_03",
+        "timeRange": "00:11–00:16",
+        "sceneTitle": "Scene 3",
+        "subtitle": "It activates heat-sensitive receptors!",
+        "keywords": [
+          "activates",
+          "heat-sensitive"
+        ],
+        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
+        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
+      },
+      {
+        "id": "scene_04",
+        "timeRange": "00:16–00:22",
+        "sceneTitle": "Scene 4",
+        "subtitle": "Feels hot, even without fire!",
+        "keywords": [
+          "without"
+        ],
+        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
+        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
+      }
+    ],
+    "fbCopy": {
+      "hookCaption": "Spicy food isn't actually burning your tongue—a sneaky chili molecule is tricking your heat sensors.",
+      "hashtags": [
+        "#PixelArt",
+        "#ReelsViral",
+        "#Animation",
+        "#ScienceExplained",
+        "#TasteScience"
+      ],
+      "altHook": "Why spicy noodles feel like fire without actually burning you."
+    }
   }
 ];
 
