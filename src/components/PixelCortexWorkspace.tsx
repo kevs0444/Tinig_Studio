@@ -100,7 +100,7 @@ function mergeStoredEpisodes(raw: unknown): PixelCortexEpisode[] {
           ? candidate.fbCopy
           : {
               hookCaption: `Ever wondered what really happens inside your body during ${title.toLowerCase().replace(/\?+$/, "")}?`,
-              hashtags: ["#PixelCortex", "#ScienceInPixels", "#HumanBody", "#HowItWorks", "#fyp"],
+              hashtags: ["#PixelArt", "#ReelsViral", "#Animation", "#HumanAnatomy", "#ScienceFacts"],
               altHook: title,
             },
       });

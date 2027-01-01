@@ -21,7 +21,9 @@ describe("Pixel Cortex brand & data invariants", () => {
       assert.equal(ep.gdriveBackedUp, true);
       assert.match(ep.gdriveUrl, /^https:\/\/drive\.google\.com\/drive\/folders\//);
       assert.equal(ep.fbCopy.hashtags.length, 5);
-      assert.equal(ep.fbCopy.hashtags[4], "#fyp");
+      assert.equal(new Set(ep.fbCopy.hashtags.map((t) => t.toLowerCase())).size, 5);
+      assert.ok(!ep.fbCopy.hashtags.includes("#PixelCortex"));
+      assert.ok(!ep.fbCopy.hashtags.includes("#ScienceInPixels"));
       assert.doesNotMatch(ep.fbCopy.hookCaption, /\n/);
       assert.doesNotMatch(ep.fbCopy.hookCaption, /^\s*(Caption|Hashtags)\s*:/im);
     }

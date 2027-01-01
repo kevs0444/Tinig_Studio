@@ -158,11 +158,11 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
     "fbCopy": {
       "hookCaption": "You scrape your knee—and in seconds, an emergency crew wakes up inside your skin.",
       "hashtags": [
-        "#PixelCortex",
-        "#ScienceInPixels",
-        "#HumanBody",
-        "#HowItWorks",
-        "#fyp"
+        "#PixelArt",
+        "#ReelsViral",
+        "#Animation",
+        "#ImmuneSystem",
+        "#SkinScience"
       ],
       "altHook": "What really happens 1 second after you scrape your knee?"
     }
@@ -254,11 +254,11 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
     "fbCopy": {
       "hookCaption": "Your fingers wrinkle in water—but it's not soaking!",
       "hashtags": [
-        "#PixelCortex",
-        "#ScienceInPixels",
-        "#HumanBody",
-        "#PruneyFingers",
-        "#fyp"
+        "#PixelArt",
+        "#ReelsViral",
+        "#Animation",
+        "#SkinScience",
+        "#ScienceExplained"
       ],
       "altHook": "Your fingers don't wrinkle because they soak up water."
     }
@@ -350,11 +350,11 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
     "fbCopy": {
       "hookCaption": "Why does cold ice cream make your forehead hurt?",
       "hashtags": [
-        "#PixelCortex",
-        "#ScienceInPixels",
-        "#BrainFreeze",
-        "#HumanBody",
-        "#fyp"
+        "#PixelArt",
+        "#ReelsViral",
+        "#Animation",
+        "#Neuroscience",
+        "#ScienceExplained"
       ],
       "altHook": "Your brain isn't actually freezing when you eat ice cream."
     }
@@ -447,11 +447,11 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
     "fbCopy": {
       "hookCaption": "Why does your skin get bumpy when you're cold or scared?",
       "hashtags": [
-        "#PixelCortex",
-        "#ScienceInPixels",
-        "#Goosebumps",
-        "#HumanBody",
-        "#fyp"
+        "#PixelArt",
+        "#ReelsViral",
+        "#Animation",
+        "#SkinScience",
+        "#ScienceFacts"
       ],
       "altHook": "Tiny muscles under your skin cause every goosebump."
     }
@@ -546,11 +546,11 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
     "fbCopy": {
       "hookCaption": "Ever felt your eyelid suddenly flutter out of nowhere?",
       "hashtags": [
-        "#PixelCortex",
-        "#ScienceInPixels",
-        "#EyelidTwitch",
-        "#HumanBody",
-        "#fyp"
+        "#PixelArt",
+        "#ReelsViral",
+        "#Animation",
+        "#EyeAnatomy",
+        "#Biomechanics"
       ],
       "altHook": "Your eyeball isn't twitching—this tiny muscle around it is."
     }
@@ -642,11 +642,11 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
     "fbCopy": {
       "hookCaption": "Ever wondered what actually makes that sudden \"hic\" sound?",
       "hashtags": [
-        "#PixelCortex",
-        "#ScienceInPixels",
-        "#HumanBody",
-        "#Hiccups",
-        "#fyp"
+        "#PixelArt",
+        "#ReelsViral",
+        "#Animation",
+        "#RespiratorySystem",
+        "#Biomechanics"
       ],
       "altHook": "Your lungs aren't what makes the hiccup sound."
     }
@@ -741,11 +741,11 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
     "fbCopy": {
       "hookCaption": "Ever stood up and felt strange tingling needles in your leg?",
       "hashtags": [
-        "#PixelCortex",
-        "#ScienceInPixels",
-        "#NervousSystem",
-        "#Paresthesia",
-        "#fyp"
+        "#PixelArt",
+        "#ReelsViral",
+        "#Animation",
+        "#Neuroscience",
+        "#ScienceFacts"
       ],
       "altHook": "Your leg didn't actually fall asleep—your nerves did this."
     }
@@ -839,11 +839,11 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
     "fbCopy": {
       "hookCaption": "Ever look away from a bright lamp and see glowing spots?",
       "hashtags": [
-        "#PixelCortex",
-        "#ScienceInPixels",
-        "#VisionScience",
-        "#Afterimage",
-        "#fyp"
+        "#PixelArt",
+        "#ReelsViral",
+        "#Animation",
+        "#EyeAnatomy",
+        "#Microbiology"
       ],
       "altHook": "Those glowing spots aren't floating in the room—your eye is adjusting."
     }
@@ -938,11 +938,11 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
     "fbCopy": {
       "hookCaption": "Ever woken up at night with your calf suddenly locking tight?",
       "hashtags": [
-        "#PixelCortex",
-        "#ScienceInPixels",
-        "#MuscleCramp",
-        "#HumanBody",
-        "#fyp"
+        "#PixelArt",
+        "#ReelsViral",
+        "#Animation",
+        "#Biomechanics",
+        "#ScienceFacts"
       ],
       "altHook": "Your calf isn't tearing during a cramp—this is happening instead."
     }
@@ -1036,11 +1036,11 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
     "fbCopy": {
       "hookCaption": "Ever felt that unstoppable tickle right before a sneeze?",
       "hashtags": [
-        "#PixelCortex",
-        "#ScienceInPixels",
-        "#SneezeReflex",
-        "#NervousSystem",
-        "#fyp"
+        "#PixelArt",
+        "#ReelsViral",
+        "#Animation",
+        "#Neuroscience",
+        "#RespiratorySystem"
       ],
       "altHook": "Once your nose sends this signal, you can't stop the sneeze."
     }
@@ -1135,11 +1135,11 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
     "fbCopy": {
       "hookCaption": "Ever heard your stomach rumble in a totally quiet room?",
       "hashtags": [
-        "#PixelCortex",
-        "#ScienceInPixels",
+        "#PixelArt",
+        "#ReelsViral",
+        "#Animation",
         "#DigestiveSystem",
-        "#HumanBody",
-        "#fyp"
+        "#Biomechanics"
       ],
       "altHook": "Your stomach growling doesn't always mean you're hungry."
     }
@@ -1233,11 +1233,11 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
     "fbCopy": {
       "hookCaption": "Ever wondered why chopping one onion makes your eyes instantly water?",
       "hashtags": [
-        "#PixelCortex",
-        "#ScienceInPixels",
-        "#FoodScience",
-        "#HumanBody",
-        "#fyp"
+        "#PixelArt",
+        "#ReelsViral",
+        "#Animation",
+        "#EyeAnatomy",
+        "#ScienceExplained"
       ],
       "altHook": "It's not the smell of onions making you cry—this reaction is."
     }
@@ -1330,11 +1330,11 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
     "fbCopy": {
       "hookCaption": "Ever stood up too fast and felt the room spin for a second?",
       "hashtags": [
-        "#PixelCortex",
-        "#ScienceInPixels",
-        "#CirculatorySystem",
-        "#HumanBody",
-        "#fyp"
+        "#PixelArt",
+        "#ReelsViral",
+        "#Animation",
+        "#HeartHealth",
+        "#ScienceFacts"
       ],
       "altHook": "That dizzy head rush when you stand up has a real medical name."
     }
@@ -1428,11 +1428,11 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
     "fbCopy": {
       "hookCaption": "Did just reading the word 'yawn' make you want to yawn?",
       "hashtags": [
-        "#PixelCortex",
-        "#ScienceInPixels",
-        "#BrainScience",
-        "#HumanBehavior",
-        "#fyp"
+        "#PixelArt",
+        "#ReelsViral",
+        "#Animation",
+        "#SleepScience",
+        "#Neuroscience"
       ],
       "altHook": "Try watching this whole clip without yawning once."
     }
@@ -1526,11 +1526,11 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
     "fbCopy": {
       "hookCaption": "Ever felt a sudden sharp pain in your side mid-run?",
       "hashtags": [
-        "#PixelCortex",
-        "#ScienceInPixels",
-        "#ExerciseScience",
-        "#SideStitch",
-        "#fyp"
+        "#PixelArt",
+        "#ReelsViral",
+        "#Animation",
+        "#RespiratorySystem",
+        "#Biomechanics"
       ],
       "altHook": "That sharp pain in your side when running has a scientific name."
     }
@@ -1624,11 +1624,11 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
     "fbCopy": {
       "hookCaption": "Ever felt your heart suddenly pound out of nowhere when something startles you?",
       "hashtags": [
-        "#PixelCortex",
-        "#ScienceInPixels",
-        "#HeartScience",
-        "#FightOrFlight",
-        "#fyp"
+        "#PixelArt",
+        "#ReelsViral",
+        "#Animation",
+        "#Neuroscience",
+        "#HumanAnatomy"
       ],
       "altHook": "Your brain doesn't release adrenaline—here's where it actually comes from."
     }
@@ -1723,11 +1723,11 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
     "fbCopy": {
       "hookCaption": "You just blinked without even noticing—and your eyes depend on it!",
       "hashtags": [
-        "#PixelCortex",
-        "#ScienceInPixels",
-        "#VisionScience",
+        "#PixelArt",
+        "#ReelsViral",
+        "#Animation",
         "#EyeAnatomy",
-        "#fyp"
+        "#Biomechanics"
       ],
       "altHook": "Every time you blink, your eyelids spread a microscopic shield across your cornea."
     }
@@ -1821,11 +1821,11 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
     "fbCopy": {
       "hookCaption": "That sudden muffled pop in your ears during takeoff is pure physics inside your head!",
       "hashtags": [
-        "#PixelCortex",
-        "#ScienceInPixels",
+        "#PixelArt",
+        "#ReelsViral",
+        "#Animation",
         "#EarAnatomy",
-        "#TravelScience",
-        "#fyp"
+        "#HeartHealth"
       ],
       "altHook": "Your eardrum isn't popping from sound—a hidden pressure tube just opened."
     }
@@ -1917,11 +1917,11 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
     "fbCopy": {
       "hookCaption": "Step outside into freezing air and your nose instantly starts running—even when you aren't sick!",
       "hashtags": [
-        "#PixelCortex",
-        "#ScienceInPixels",
-        "#RespiratoryScience",
-        "#ColdWeather",
-        "#fyp"
+        "#PixelArt",
+        "#ReelsViral",
+        "#Animation",
+        "#ImmuneSystem",
+        "#ScienceExplained"
       ],
       "altHook": "A cold-weather runny nose usually isn't a cold—it's your built-in air heater."
     }
@@ -2016,11 +2016,11 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
     "fbCopy": {
       "hookCaption": "Ever wondered what actually makes that popping sound when you move a joint?",
       "hashtags": [
-        "#PixelCortex",
-        "#ScienceInPixels",
-        "#JointScience",
-        "#HumanBody",
-        "#fyp"
+        "#PixelArt",
+        "#ReelsViral",
+        "#Animation",
+        "#Biomechanics",
+        "#EarAnatomy"
       ],
       "altHook": "That popping sound in your knuckles isn't your bones cracking."
     }
@@ -2114,11 +2114,11 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
     "fbCopy": {
       "hookCaption": "Why does your skin turn red after time in the sun?",
       "hashtags": [
-        "#PixelCortex",
-        "#ScienceInPixels",
-        "#SunburnScience",
-        "#SkinBiology",
-        "#fyp"
+        "#PixelArt",
+        "#ReelsViral",
+        "#Animation",
+        "#SkinScience",
+        "#ScienceFacts"
       ],
       "altHook": "That sunburn redness isn't heat—it's your immune system rushing blood to your skin."
     }
@@ -2212,11 +2212,11 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
     "fbCopy": {
       "hookCaption": "Why does your body shake the moment you feel freezing cold?",
       "hashtags": [
-        "#PixelCortex",
-        "#ScienceInPixels",
-        "#ShiveringScience",
-        "#HumanBody",
-        "#fyp"
+        "#PixelArt",
+        "#ReelsViral",
+        "#Animation",
+        "#ScienceExplained",
+        "#ScienceFacts"
       ],
       "altHook": "Shivering is your brain turning your muscles into an instant heater."
     }
@@ -2310,11 +2310,11 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
     "fbCopy": {
       "hookCaption": "How does your tongue tell sweet from sour in a single bite?",
       "hashtags": [
-        "#PixelCortex",
-        "#ScienceInPixels",
+        "#PixelArt",
+        "#ReelsViral",
+        "#Animation",
         "#TasteScience",
-        "#HumanBody",
-        "#fyp"
+        "#Neuroscience"
       ],
       "altHook": "Your tongue isn't a taste map—microscopic receptors decode flavor together."
     }
@@ -2409,11 +2409,11 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
     "fbCopy": {
       "hookCaption": "Ever finish a tough workout and feel fine—until stairs hurt the next day?",
       "hashtags": [
-        "#PixelCortex",
-        "#ScienceInPixels",
-        "#MuscleScience",
-        "#DOMS",
-        "#fyp"
+        "#PixelArt",
+        "#ReelsViral",
+        "#Animation",
+        "#Biomechanics",
+        "#PsychologyFacts"
       ],
       "altHook": "That next-day muscle soreness isn't lactic acid—it's delayed tissue repair."
     }
@@ -2508,11 +2508,11 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
     "fbCopy": {
       "hookCaption": "Why do your eyelids suddenly feel heavy as soon as night arrives?",
       "hashtags": [
-        "#PixelCortex",
-        "#ScienceInPixels",
+        "#PixelArt",
+        "#ReelsViral",
+        "#Animation",
         "#SleepScience",
-        "#CircadianRhythm",
-        "#fyp"
+        "#Neuroscience"
       ],
       "altHook": "Melatonin isn't a sleep switch—two hidden body systems guide your sleep."
     }
@@ -2595,11 +2595,11 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
     "fbCopy": {
       "hookCaption": "One push-up turns your entire body into a living machine.",
       "hashtags": [
-        "#PixelCortex",
-        "#ScienceInPixels",
-        "#PushUpScience",
-        "#MuscleAnatomy",
-        "#fyp"
+        "#PixelArt",
+        "#ReelsViral",
+        "#Animation",
+        "#HumanAnatomy",
+        "#Biomechanics"
       ],
       "altHook": "What really happens inside your muscles during a single push-up?"
     }
@@ -2681,11 +2681,11 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
     "fbCopy": {
       "hookCaption": "Your heart beats 100,000 times a day without ever resting.",
       "hashtags": [
-        "#PixelCortex",
-        "#ScienceInPixels",
-        "#HeartAnatomy",
-        "#HumanBody",
-        "#fyp"
+        "#PixelArt",
+        "#ReelsViral",
+        "#Animation",
+        "#HeartHealth",
+        "#RespiratorySystem"
       ],
       "altHook": "How does one fist-sized muscle power your entire body?"
     }
@@ -2768,11 +2768,11 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
     "fbCopy": {
       "hookCaption": "One tiny skin scrape sparks an instant microscopic rescue mission.",
       "hashtags": [
-        "#PixelCortex",
-        "#ScienceInPixels",
+        "#PixelArt",
+        "#ReelsViral",
+        "#Animation",
         "#ImmuneSystem",
-        "#SkinHealing",
-        "#fyp"
+        "#Microbiology"
       ],
       "altHook": "What wakes up beneath your skin seconds after injury?"
     }
@@ -2855,11 +2855,11 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
     "fbCopy": {
       "hookCaption": "How does a single thought race through your brain?",
       "hashtags": [
-        "#PixelCortex",
-        "#ScienceInPixels",
-        "#BrainScience",
+        "#PixelArt",
+        "#ReelsViral",
+        "#Animation",
         "#Neuroscience",
-        "#fyp"
+        "#ScienceExplained"
       ],
       "altHook": "Not lightning—here is how brain signals really travel."
     }
@@ -2942,11 +2942,11 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
     "fbCopy": {
       "hookCaption": "Every quiet breath sends air deep through a hidden tree.",
       "hashtags": [
-        "#PixelCortex",
-        "#ScienceInPixels",
-        "#LungAnatomy",
+        "#PixelArt",
+        "#ReelsViral",
+        "#Animation",
         "#RespiratorySystem",
-        "#fyp"
+        "#HeartHealth"
       ],
       "altHook": "What happens inside your lungs with every single breath?"
     }
