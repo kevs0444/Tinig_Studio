@@ -3094,6 +3094,79 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
       ],
       "altHook": "Why spicy noodles feel like fire without actually burning you."
     }
+  },
+  {
+    "episodeId": "ep033_stomach_drop",
+    "title": "Why Does Your Stomach Drop on a Roller Coaster?",
+    "status": "PENDING_REVIEW",
+    "durationSec": 22,
+    "renderMode": "pure_pixel_only",
+    "voiceoverAllowed": false,
+    "audioSummary": "Retro score + DSP SFX · Zero Voiceover",
+    "outputPath": "Pixel Productions/EP033 - Why Does Your Stomach Drop on a Roller Coaster/final.mp4",
+    "gdriveBackedUp": true,
+    "gdriveUrl": "https://drive.google.com/drive/folders/1v1naRjCd5oK2jwHypDaEr8vltx8AAb7Z",
+    "sourceBackupZip": "source-backup.zip",
+    "backupNotes": "Drive backup verified",
+    "beats": [
+      {
+        "id": "scene_01",
+        "timeRange": "00:00–00:06",
+        "sceneTitle": "Scene 1",
+        "subtitle": "WAIT... HERE WE GO!",
+        "keywords": [
+          "WAIT"
+        ],
+        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
+        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
+      },
+      {
+        "id": "scene_02",
+        "timeRange": "00:06–00:11",
+        "sceneTitle": "Scene 2",
+        "subtitle": "Why does your stomach feel weird?",
+        "keywords": [
+          "stomach"
+        ],
+        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
+        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
+      },
+      {
+        "id": "scene_03",
+        "timeRange": "00:11–00:16",
+        "sceneTitle": "Scene 3",
+        "subtitle": "Your body senses sudden motion!",
+        "keywords": [
+          "senses",
+          "sudden"
+        ],
+        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
+        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
+      },
+      {
+        "id": "scene_04",
+        "timeRange": "00:16–00:22",
+        "sceneTitle": "Scene 4",
+        "subtitle": "I thought my stomach stayed behind!",
+        "keywords": [
+          "thought",
+          "stomach"
+        ],
+        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
+        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
+      }
+    ],
+    "fbCopy": {
+      "hookCaption": "Your stomach doesn't actually float away on a roller coaster—your balance sensors are reacting to sudden motion.",
+      "hashtags": [
+        "#PixelArt",
+        "#ReelsViral",
+        "#Animation",
+        "#DigestiveSystem",
+        "#ScienceFacts"
+      ],
+      "altHook": "Why your stomach feels weightless during a roller coaster drop."
+    }
   }
 ];
 
