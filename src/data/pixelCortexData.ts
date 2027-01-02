@@ -2955,7 +2955,7 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
     "episodeId": "ep031_funny_bone",
     "title": "Why Does Hitting Your Funny Bone Feel Like an Electric Shock?",
     "status": "PENDING_REVIEW",
-    "durationSec": 22,
+    "durationSec": 30,
     "renderMode": "pure_pixel_only",
     "voiceoverAllowed": false,
     "audioSummary": "Retro score + DSP SFX · Zero Voiceover",
@@ -2967,7 +2967,7 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
     "beats": [
       {
         "id": "scene_01",
-        "timeRange": "00:00–00:06",
+        "timeRange": "00:00–00:10",
         "sceneTitle": "Scene 1",
         "subtitle": "OUCH! MY FUNNY BONE!",
         "keywords": [
@@ -2978,30 +2978,19 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
       },
       {
         "id": "scene_02",
-        "timeRange": "00:06–00:11",
+        "timeRange": "00:10–00:20",
         "sceneTitle": "Scene 2",
-        "subtitle": "Meet the ulnar nerve!",
+        "subtitle": "It's the ulnar nerve sending a shock!",
         "keywords": [
-          "Meet"
+          "sending"
         ],
         "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
         "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
       },
       {
         "id": "scene_03",
-        "timeRange": "00:11–00:16",
+        "timeRange": "00:20–00:30",
         "sceneTitle": "Scene 3",
-        "subtitle": "That's why it feels like a shock!",
-        "keywords": [
-          "That's"
-        ],
-        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
-        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
-      },
-      {
-        "id": "scene_04",
-        "timeRange": "00:16–00:22",
-        "sceneTitle": "Scene 4",
         "subtitle": "Funny bone? It's a nerve!",
         "keywords": [
           "Funny"
