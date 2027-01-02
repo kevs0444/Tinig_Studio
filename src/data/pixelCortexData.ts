@@ -3138,7 +3138,7 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
     "episodeId": "ep034_laughing_tears",
     "title": "Why Do You Cry When You Laugh?",
     "status": "PENDING_REVIEW",
-    "durationSec": 22,
+    "durationSec": 30,
     "renderMode": "pure_pixel_only",
     "voiceoverAllowed": false,
     "audioSummary": "Retro score + DSP SFX · Zero Voiceover",
@@ -3150,30 +3150,20 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
     "beats": [
       {
         "id": "scene_01",
-        "timeRange": "00:00–00:06",
+        "timeRange": "00:00–00:10",
         "sceneTitle": "Scene 1",
-        "subtitle": "I'M JUST LAUGHING!",
+        "subtitle": "I'M LAUGHING! WHY AM I CRYING?!",
         "keywords": [
-          "LAUGHING"
+          "LAUGHING",
+          "CRYING"
         ],
         "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
         "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
       },
       {
         "id": "scene_02",
-        "timeRange": "00:06–00:11",
+        "timeRange": "00:10–00:20",
         "sceneTitle": "Scene 2",
-        "subtitle": "Then why am I crying?!",
-        "keywords": [
-          "crying"
-        ],
-        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
-        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
-      },
-      {
-        "id": "scene_03",
-        "timeRange": "00:11–00:16",
-        "sceneTitle": "Scene 3",
         "subtitle": "Your eyelids can affect tear drainage.",
         "keywords": [
           "eyelids",
@@ -3183,9 +3173,9 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
         "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
       },
       {
-        "id": "scene_04",
-        "timeRange": "00:16–00:22",
-        "sceneTitle": "Scene 4",
+        "id": "scene_03",
+        "timeRange": "00:20–00:30",
+        "sceneTitle": "Scene 3",
         "subtitle": "Laughing so hard, I'm leaking!",
         "keywords": [
           "Laughing",
