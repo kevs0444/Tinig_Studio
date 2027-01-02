@@ -3076,7 +3076,7 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
     "episodeId": "ep033_stomach_drop",
     "title": "Why Does Your Stomach Drop on a Roller Coaster?",
     "status": "PENDING_REVIEW",
-    "durationSec": 22,
+    "durationSec": 30,
     "renderMode": "pure_pixel_only",
     "voiceoverAllowed": false,
     "audioSummary": "Retro score + DSP SFX · Zero Voiceover",
@@ -3088,7 +3088,7 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
     "beats": [
       {
         "id": "scene_01",
-        "timeRange": "00:00–00:06",
+        "timeRange": "00:00–00:10",
         "sceneTitle": "Scene 1",
         "subtitle": "WAIT... HERE WE GO!",
         "keywords": [
@@ -3099,19 +3099,8 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
       },
       {
         "id": "scene_02",
-        "timeRange": "00:06–00:11",
+        "timeRange": "00:10–00:20",
         "sceneTitle": "Scene 2",
-        "subtitle": "Why does your stomach feel weird?",
-        "keywords": [
-          "stomach"
-        ],
-        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
-        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
-      },
-      {
-        "id": "scene_03",
-        "timeRange": "00:11–00:16",
-        "sceneTitle": "Scene 3",
         "subtitle": "Your body senses sudden motion!",
         "keywords": [
           "senses",
@@ -3121,9 +3110,9 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
         "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
       },
       {
-        "id": "scene_04",
-        "timeRange": "00:16–00:22",
-        "sceneTitle": "Scene 4",
+        "id": "scene_03",
+        "timeRange": "00:20–00:30",
+        "sceneTitle": "Scene 3",
         "subtitle": "I thought my stomach stayed behind!",
         "keywords": [
           "thought",
@@ -3140,7 +3129,7 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
         "#ReelsViral",
         "#Animation",
         "#DigestiveSystem",
-        "#ScienceFacts"
+        "#HumanAnatomy"
       ],
       "altHook": "Why your stomach feels weightless during a roller coaster drop."
     }
