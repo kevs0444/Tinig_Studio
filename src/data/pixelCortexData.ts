@@ -3201,7 +3201,7 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
     "episodeId": "ep035_loud_chewing",
     "title": "Why Does Chewing Sound So Loud with Earplugs?",
     "status": "PENDING_REVIEW",
-    "durationSec": 22,
+    "durationSec": 30,
     "renderMode": "pure_pixel_only",
     "voiceoverAllowed": false,
     "audioSummary": "Retro score + DSP SFX · Zero Voiceover",
@@ -3213,7 +3213,7 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
     "beats": [
       {
         "id": "scene_01",
-        "timeRange": "00:00–00:06",
+        "timeRange": "00:00–00:10",
         "sceneTitle": "Scene 1",
         "subtitle": "WHY IS MY CHEWING SO LOUD?!",
         "keywords": [
@@ -3224,32 +3224,20 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
       },
       {
         "id": "scene_02",
-        "timeRange": "00:06–00:11",
+        "timeRange": "00:10–00:20",
         "sceneTitle": "Scene 2",
-        "subtitle": "Your earplugs change the sound!",
+        "subtitle": "Your earplugs trigger the occlusion effect!",
         "keywords": [
           "earplugs",
-          "change"
+          "trigger"
         ],
         "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
         "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
       },
       {
         "id": "scene_03",
-        "timeRange": "00:11–00:16",
+        "timeRange": "00:20–00:30",
         "sceneTitle": "Scene 3",
-        "subtitle": "That's the occlusion effect!",
-        "keywords": [
-          "That's",
-          "occlusion"
-        ],
-        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
-        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
-      },
-      {
-        "id": "scene_04",
-        "timeRange": "00:16–00:22",
-        "sceneTitle": "Scene 4",
         "subtitle": "CRUNCH BOSS BATTLE!",
         "keywords": [
           "CRUNCH",
@@ -3265,8 +3253,8 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
         "#PixelArt",
         "#ReelsViral",
         "#Animation",
-        "#ScienceFacts",
-        "#HowItWorks"
+        "#Biomechanics",
+        "#ScienceFacts"
       ],
       "altHook": "Why wearing earplugs turns quiet chewing into a loud boss battle."
     }
