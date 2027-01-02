@@ -3015,7 +3015,7 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
     "episodeId": "ep032_spicy_mouth",
     "title": "Why Does Spicy Food Feel Like Fire?",
     "status": "PENDING_REVIEW",
-    "durationSec": 22,
+    "durationSec": 30,
     "renderMode": "pure_pixel_only",
     "voiceoverAllowed": false,
     "audioSummary": "Retro score + DSP SFX · Zero Voiceover",
@@ -3027,7 +3027,7 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
     "beats": [
       {
         "id": "scene_01",
-        "timeRange": "00:00–00:06",
+        "timeRange": "00:00–00:10",
         "sceneTitle": "Scene 1",
         "subtitle": "YOU SAID IT WASN'T SPICY!",
         "keywords": [
@@ -3038,32 +3038,20 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
       },
       {
         "id": "scene_02",
-        "timeRange": "00:06–00:11",
+        "timeRange": "00:10–00:20",
         "sceneTitle": "Scene 2",
-        "subtitle": "Chili contains capsaicin.",
+        "subtitle": "Capsaicin activates heat-sensitive receptors!",
         "keywords": [
-          "contains",
-          "capsaicin"
+          "Capsaicin",
+          "activates"
         ],
         "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
         "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
       },
       {
         "id": "scene_03",
-        "timeRange": "00:11–00:16",
+        "timeRange": "00:20–00:30",
         "sceneTitle": "Scene 3",
-        "subtitle": "It activates heat-sensitive receptors!",
-        "keywords": [
-          "activates",
-          "heat-sensitive"
-        ],
-        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
-        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
-      },
-      {
-        "id": "scene_04",
-        "timeRange": "00:16–00:22",
-        "sceneTitle": "Scene 4",
         "subtitle": "Feels hot, even without fire!",
         "keywords": [
           "without"
