@@ -76,17 +76,18 @@ function mergeStoredEpisodes(raw: unknown): PixelCortexEpisode[] {
       merged.push({
         episodeId: id,
         title,
+        category: typeof candidate.category === "string" ? candidate.category : "Science & Physics",
         status,
         durationSec:
           typeof candidate.durationSec === "number" && Number.isFinite(candidate.durationSec) && candidate.durationSec > 0
             ? Math.round(candidate.durationSec)
-            : 45,
-        renderMode: "pure_pixel_only",
-        voiceoverAllowed: false,
+            : 30,
+        renderMode: candidate.renderMode === "pure_pixel_only" ? "pure_pixel_only" : "omni_flash_8bit",
+        voiceoverAllowed: typeof candidate.voiceoverAllowed === "boolean" ? candidate.voiceoverAllowed : true,
         audioSummary:
           typeof candidate.audioSummary === "string" && candidate.audioSummary.trim()
             ? candidate.audioSummary.trim()
-            : "Planned retro score + DSP SFX · Zero Voiceover",
+            : "30s 8-Bit Chiptune BGM + Locked Single-Voice VO (mastered)",
         outputPath:
           typeof candidate.outputPath === "string" && candidate.outputPath.trim()
             ? candidate.outputPath.trim()
@@ -99,8 +100,8 @@ function mergeStoredEpisodes(raw: unknown): PixelCortexEpisode[] {
         fbCopy: candidate.fbCopy && Array.isArray(candidate.fbCopy.hashtags) && candidate.fbCopy.hashtags.length === 5
           ? candidate.fbCopy
           : {
-              hookCaption: `Ever wondered what really happens inside your body during ${title.toLowerCase().replace(/\?+$/, "")}?`,
-              hashtags: ["#PixelArt", "#ReelsViral", "#Animation", "#HumanAnatomy", "#ScienceFacts"],
+              hookCaption: `Ever wondered how ${title.toLowerCase().replace(/\?+$/, "")} actually works?`,
+              hashtags: ["#PixelArt", "#ReelsViral", "#Animation", "#HowItWorks", "#ScienceFacts"],
               altHook: title,
             },
       });
@@ -141,7 +142,7 @@ export function PixelCortexWorkspace({
   const [statusFilter, setStatusFilter] = useState<"ALL" | PixelCortexEpisodeStatus>("ALL");
   const [showAddForm, setShowAddForm] = useState(false);
   const [newTitle, setNewTitle] = useState("");
-  const [newDuration, setNewDuration] = useState("45");
+  const [newDuration, setNewDuration] = useState("30");
   const [newEpisodeId, setNewEpisodeId] = useState("");
   const [assetQuery, setAssetQuery] = useState<string>("");
   const [categoryFilter, setCategoryFilter] = useState<string>("all");
@@ -297,31 +298,32 @@ export function PixelCortexWorkspace({
     const idea: PixelCortexEpisode = {
       episodeId: id,
       title: trimmedTitle,
+      category: "Science & Physics",
       status: "QUEUED",
-      durationSec,
-      renderMode: "pure_pixel_only",
-      voiceoverAllowed: false,
-      audioSummary: "Planned retro score + DSP SFX · Zero Voiceover",
+      durationSec: 30,
+      renderMode: "omni_flash_8bit",
+      voiceoverAllowed: true,
+      audioSummary: "30s 8-Bit Chiptune BGM + Locked Single-Voice VO (mastered)",
       outputPath: `Pixel Productions/EP${nextNum} - ${trimmedTitle.replace(/[\\/:*?"<>|]/g, "")}/final.mp4`,
       gdriveBackedUp: false,
       gdriveUrl: "",
       backupNotes: "Pending Drive backup",
       beats: [],
       fbCopy: {
-        hookCaption: `Ever wondered what really happens inside your body during ${trimmedTitle.toLowerCase().replace(/\?+$/, "")}?`,
+        hookCaption: `Ever wondered how ${trimmedTitle.toLowerCase().replace(/\?+$/, "")} actually works?`,
         hashtags: [
-          "#PixelCortex",
-          "#ScienceInPixels",
-          "#HumanBody",
+          "#PixelArt",
+          "#ReelsViral",
+          "#Animation",
           "#HowItWorks",
-          "#fyp",
+          "#ScienceFacts",
         ],
         altHook: trimmedTitle,
       },
     };
     setEpisodes((prev) => [...prev, idea]);
     setNewTitle("");
-    setNewDuration("45");
+    setNewDuration("30");
     setNewEpisodeId("");
     setShowAddForm(false);
   };
@@ -338,7 +340,7 @@ export function PixelCortexWorkspace({
                 {PIXEL_CORTEX_BRAND.name}
               </span>
               <span className="rounded-full bg-[#F3F2EE] px-2.5 py-0.5 font-mono text-[11px] font-medium text-[#5F5E5A] dark:bg-[#272336] dark:text-[#C5C2D4]">
-                PURE PIXEL · ZERO VOICEOVER
+                8-BIT OMNI FLASH · 3×10s
               </span>
               <span className="rounded-full bg-[#F3F2EE] px-2.5 py-0.5 font-mono text-[11px] font-medium text-[#5F5E5A] dark:bg-[#272336] dark:text-[#C5C2D4]">
                 {PIXEL_CORTEX_BRAND.resolution}
@@ -529,8 +531,18 @@ export function PixelCortexWorkspace({
                     <h2 className="text-base font-semibold text-[#171715] dark:text-[#F5F4EF]">
                       {ep.title}
                     </h2>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="rounded bg-[#EDE9FE] px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[#6D28D9] dark:bg-[#2E1F54] dark:text-[#C4B5FD]">
+                        {ep.renderMode === "omni_flash_8bit" ? "v2 Omni Flash 8-Bit" : "v1 Pure Pixel"}
+                      </span>
+                      {ep.category && (
+                        <span className="rounded bg-[#F3F2EE] px-1.5 py-0.5 text-[10px] font-medium text-[#5F5E5A] dark:bg-[#272336] dark:text-[#C5C2D4]">
+                          {ep.category}
+                        </span>
+                      )}
+                    </div>
                     <p className="text-xs text-[#5F5E5A] dark:text-[#A3A199]">
-                      {ep.durationSec}s · {ep.renderMode} · {ep.audioSummary}
+                      {ep.durationSec}s · {ep.audioSummary}
                     </p>
                     <p className="font-mono text-[11px] text-[#7A7872] dark:text-[#8E8C84]">
                       {ep.outputPath}
@@ -677,6 +689,79 @@ export function PixelCortexWorkspace({
               </tbody>
             </table>
           </div>
+          {selectedEp.renderMode === "omni_flash_8bit" && (
+            <div className="mt-5 flex flex-col gap-3 border-t border-[#E5E3DC] pt-4 dark:border-[#2E2E2A]">
+              <h3 className="text-sm font-semibold text-[#171715] dark:text-[#F5F4EF]">
+                Google Omni Flash 8-Bit Prompts &amp; Identity Locks (3 × 10s · 9:16)
+              </h3>
+              {(selectedEp.visualIdentityRef || selectedEp.audioIdentityRef) && (
+                <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+                  {selectedEp.visualIdentityRef && (
+                    <div className="rounded-lg border border-[#E5E3DC] bg-[#F7F6F2] p-3 text-xs dark:border-[#2E2E2A] dark:bg-[#222220]">
+                      <div className="mb-1 font-mono text-[11px] font-semibold uppercase text-[#6D28D9] dark:text-[#C4B5FD]">
+                        Visual Identity Reference
+                      </div>
+                      <p className="text-[#3C3B37] dark:text-[#D5D3CA]">{selectedEp.visualIdentityRef}</p>
+                    </div>
+                  )}
+                  {selectedEp.audioIdentityRef && (
+                    <div className="rounded-lg border border-[#E5E3DC] bg-[#F7F6F2] p-3 text-xs dark:border-[#2E2E2A] dark:bg-[#222220]">
+                      <div className="mb-1 font-mono text-[11px] font-semibold uppercase text-[#6D28D9] dark:text-[#C4B5FD]">
+                        Audio Identity Reference
+                      </div>
+                      <p className="text-[#3C3B37] dark:text-[#D5D3CA]">{selectedEp.audioIdentityRef}</p>
+                    </div>
+                  )}
+                </div>
+              )}
+              <div className="grid grid-cols-1 gap-3">
+                {selectedEp.beats.map((b) => (
+                  <div
+                    key={`${b.id}_prompts`}
+                    className="rounded-lg border border-[#E5E3DC] bg-[#FAF9F6] p-3 dark:border-[#2E2E2A] dark:bg-[#1E1D1B]"
+                  >
+                    <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+                      <span className="font-mono text-xs font-semibold text-[#6D28D9] dark:text-[#C4B5FD]">
+                        {b.sceneTitle} ({b.timeRange})
+                      </span>
+                      <div className="flex gap-2">
+                        {b.imagePrompt && (
+                          <button
+                            type="button"
+                            onClick={() => handleCopy(`${b.id}_img`, b.imagePrompt || "")}
+                            className="inline-flex items-center gap-1 rounded border border-[#E5E3DC] bg-white px-2 py-1 text-[11px] font-semibold text-[#171715] hover:border-[#7C3AED] dark:border-[#2E2E2A] dark:bg-[#262522] dark:text-[#F5F4EF]"
+                          >
+                            {copiedId === `${b.id}_img` ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
+                            Image Prompt
+                          </button>
+                        )}
+                        {b.videoPrompt && (
+                          <button
+                            type="button"
+                            onClick={() => handleCopy(`${b.id}_vid`, b.videoPrompt || "")}
+                            className="inline-flex items-center gap-1 rounded bg-[#7C3AED] px-2 py-1 text-[11px] font-semibold text-white hover:bg-[#6D28D9]"
+                          >
+                            {copiedId === `${b.id}_vid` ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
+                            Omni Video Prompt
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                    {b.imagePrompt && (
+                      <p className="mb-1.5 text-xs text-[#3C3B37] dark:text-[#D5D3CA]">
+                        <strong className="font-mono text-[11px]">IMAGE:</strong> {b.imagePrompt}
+                      </p>
+                    )}
+                    {b.videoPrompt && (
+                      <p className="text-xs text-[#3C3B37] dark:text-[#D5D3CA]">
+                        <strong className="font-mono text-[11px]">VIDEO:</strong> {b.videoPrompt}
+                      </p>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
         </section>
       )}
 

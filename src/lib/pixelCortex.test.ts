@@ -7,22 +7,33 @@ import {
   PIXEL_CORTEX_EPISODES,
 } from "../data/pixelCortexData";
 
-describe("Pixel Cortex brand & data invariants", () => {
-  it("enforces zero voiceover, pure_pixel_only, 5 hashtags, and Drive backups on all 35 episodes", () => {
+describe("Pixel Cortex brand & data invariants (v1 legacy + v2 Omni Flash)", () => {
+  it("preserves legacy v1 EP001–EP035 invariants and enforces v2 Omni Flash invariants", () => {
     assert.equal(PIXEL_CORTEX_BRAND.name, "Pixel Cortex");
-    assert.equal(PIXEL_CORTEX_BRAND.voiceoverAllowed, false);
     assert.match(PIXEL_CORTEX_DRIVE_ROOT_URL, /^https:\/\/drive\.google\.com\/drive\/folders\//);
-    assert.equal(PIXEL_CORTEX_EPISODES.length, 35);
+    assert.ok(PIXEL_CORTEX_EPISODES.length >= 35, `Expected at least 35 episodes, got ${PIXEL_CORTEX_EPISODES.length}`);
 
     for (const ep of PIXEL_CORTEX_EPISODES) {
-      assert.equal(ep.voiceoverAllowed, false);
-      assert.equal(ep.renderMode, "pure_pixel_only");
       assert.ok(
-        ep.status === "APPROVED" || ep.status === "PENDING_REVIEW" || ep.status === "PENDING_HUMAN_APPROVAL",
+        ep.renderMode === "pure_pixel_only" || ep.renderMode === "omni_flash_8bit",
+        `Unexpected renderMode for ${ep.episodeId}: ${ep.renderMode}`
+      );
+      if (ep.renderMode === "pure_pixel_only") {
+        assert.equal(ep.voiceoverAllowed, false);
+        assert.equal(ep.gdriveBackedUp, true);
+        assert.match(ep.gdriveUrl, /^https:\/\/drive\.google\.com\/drive\/folders\//);
+      } else {
+        // v2 Google Omni Flash 8-Bit invariants
+        assert.equal(ep.durationSec, 30);
+        assert.equal(ep.beats.length, 3);
+      }
+      assert.ok(
+        ep.status === "QUEUED" ||
+          ep.status === "APPROVED" ||
+          ep.status === "PENDING_REVIEW" ||
+          ep.status === "PUBLISHED",
         `Unexpected status for ${ep.episodeId}: ${ep.status}`
       );
-      assert.equal(ep.gdriveBackedUp, true);
-      assert.match(ep.gdriveUrl, /^https:\/\/drive\.google\.com\/drive\/folders\//);
       assert.equal(ep.fbCopy.hashtags.length, 5);
       assert.equal(new Set(ep.fbCopy.hashtags.map((t) => t.toLowerCase())).size, 5);
       assert.ok(!ep.fbCopy.hashtags.includes("#PixelCortex"));

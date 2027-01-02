@@ -6,6 +6,8 @@ export interface PixelCortexBeat {
   keywords: string[];
   sfxCue: string;
   visualFocus: string;
+  imagePrompt?: string;
+  videoPrompt?: string;
 }
 
 export interface PixelCortexFbCopy {
@@ -20,6 +22,8 @@ export type PixelCortexEpisodeStatus =
   | "APPROVED"
   | "PUBLISHED";
 
+export type PixelCortexRenderMode = "pure_pixel_only" | "omni_flash_8bit";
+
 export const PIXEL_CORTEX_STATUS_OPTIONS: {
   value: PixelCortexEpisodeStatus;
   label: string;
@@ -33,11 +37,14 @@ export const PIXEL_CORTEX_STATUS_OPTIONS: {
 export interface PixelCortexEpisode {
   episodeId: string;
   title: string;
+  category?: string;
   status: PixelCortexEpisodeStatus;
   durationSec: number;
-  renderMode: "pure_pixel_only";
-  voiceoverAllowed: false;
+  renderMode: PixelCortexRenderMode;
+  voiceoverAllowed: boolean;
   audioSummary: string;
+  visualIdentityRef?: string;
+  audioIdentityRef?: string;
   outputPath: string;
   gdriveBackedUp: boolean;
   gdriveUrl: string;
@@ -62,16 +69,17 @@ export const PIXEL_CORTEX_DRIVE_ROOT_URL =
 export const PIXEL_CORTEX_BRAND = {
   id: "pixel_cortex",
   name: "Pixel Cortex",
-  engine: "PIXEL ENGINE (pure_pixel_only)",
-  language: "English (Subtitles Only)",
-  resolution: "1080x1920 @ 30 FPS",
-  voiceoverAllowed: false as const,
+  engine: "PIXEL ENGINE v2 (Google Omni Flash 8-Bit · 3x10s)",
+  language: "English (8-Bit BGM + Locked VO / Optional --no-vo)",
+  resolution: "1080x1920 @ 30 FPS (30s · 9:16)",
+  voiceoverAllowed: true as const,
 } as const;
 
 export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
   {
     "episodeId": "ep001_scraped_knee",
     "title": "What Happens Inside Your Body When You Get a Scraped Knee?",
+    "category": "Human Body & Anatomy",
     "status": "APPROVED",
     "durationSec": 30,
     "renderMode": "pure_pixel_only",
@@ -161,8 +169,8 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
         "#PixelArt",
         "#ReelsViral",
         "#Animation",
-        "#ImmuneSystem",
-        "#SkinScience"
+        "#HumanAnatomy",
+        "#HumanBody"
       ],
       "altHook": "What really happens 1 second after you scrape your knee?"
     }
@@ -170,6 +178,7 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
   {
     "episodeId": "ep002_wrinkled_fingers",
     "title": "Why Do Your Fingers Wrinkle in Water?",
+    "category": "Human Body & Anatomy",
     "status": "APPROVED",
     "durationSec": 35,
     "renderMode": "pure_pixel_only",
@@ -257,8 +266,8 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
         "#PixelArt",
         "#ReelsViral",
         "#Animation",
-        "#SkinScience",
-        "#ScienceExplained"
+        "#HumanAnatomy",
+        "#HumanBody"
       ],
       "altHook": "Your fingers don't wrinkle because they soak up water."
     }
@@ -266,6 +275,7 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
   {
     "episodeId": "ep003_brain_freeze",
     "title": "Why Does Eating Ice Cream Give You Brain Freeze?",
+    "category": "Human Body & Anatomy",
     "status": "APPROVED",
     "durationSec": 35,
     "renderMode": "pure_pixel_only",
@@ -353,8 +363,8 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
         "#PixelArt",
         "#ReelsViral",
         "#Animation",
-        "#Neuroscience",
-        "#ScienceExplained"
+        "#HumanAnatomy",
+        "#HumanBody"
       ],
       "altHook": "Your brain isn't actually freezing when you eat ice cream."
     }
@@ -362,6 +372,7 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
   {
     "episodeId": "ep004_goosebumps",
     "title": "Why Do We Get Goosebumps?",
+    "category": "Human Body & Anatomy",
     "status": "APPROVED",
     "durationSec": 35,
     "renderMode": "pure_pixel_only",
@@ -450,8 +461,8 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
         "#PixelArt",
         "#ReelsViral",
         "#Animation",
-        "#SkinScience",
-        "#ScienceFacts"
+        "#HumanAnatomy",
+        "#TechHistory"
       ],
       "altHook": "Tiny muscles under your skin cause every goosebump."
     }
@@ -459,6 +470,7 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
   {
     "episodeId": "ep005_eyelid_twitch",
     "title": "Why Does Your Eyelid Twitch?",
+    "category": "Human Body & Anatomy",
     "status": "APPROVED",
     "durationSec": 35,
     "renderMode": "pure_pixel_only",
@@ -549,8 +561,8 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
         "#PixelArt",
         "#ReelsViral",
         "#Animation",
-        "#EyeAnatomy",
-        "#Biomechanics"
+        "#HumanAnatomy",
+        "#HumanBody"
       ],
       "altHook": "Your eyeball isn't twitching—this tiny muscle around it is."
     }
@@ -558,6 +570,7 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
   {
     "episodeId": "ep006_why_do_we_get_hiccups",
     "title": "Why Do We Get Hiccups?",
+    "category": "Human Body & Anatomy",
     "status": "APPROVED",
     "durationSec": 35,
     "renderMode": "pure_pixel_only",
@@ -645,8 +658,8 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
         "#PixelArt",
         "#ReelsViral",
         "#Animation",
-        "#RespiratorySystem",
-        "#Biomechanics"
+        "#HumanAnatomy",
+        "#HumanBody"
       ],
       "altHook": "Your lungs aren't what makes the hiccup sound."
     }
@@ -654,6 +667,7 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
   {
     "episodeId": "ep007_pins_and_needles",
     "title": "Why Do You Get Pins and Needles?",
+    "category": "Human Body & Anatomy",
     "status": "APPROVED",
     "durationSec": 35,
     "renderMode": "pure_pixel_only",
@@ -744,8 +758,8 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
         "#PixelArt",
         "#ReelsViral",
         "#Animation",
-        "#Neuroscience",
-        "#ScienceFacts"
+        "#HumanAnatomy",
+        "#PhysicsFacts"
       ],
       "altHook": "Your leg didn't actually fall asleep—your nerves did this."
     }
@@ -753,6 +767,7 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
   {
     "episodeId": "ep008_seeing_stars",
     "title": "Why Do You See Spots After Looking at a Bright Light?",
+    "category": "Human Body & Anatomy",
     "status": "APPROVED",
     "durationSec": 35,
     "renderMode": "pure_pixel_only",
@@ -842,8 +857,8 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
         "#PixelArt",
         "#ReelsViral",
         "#Animation",
-        "#EyeAnatomy",
-        "#Microbiology"
+        "#HumanAnatomy",
+        "#PhysicsFacts"
       ],
       "altHook": "Those glowing spots aren't floating in the room—your eye is adjusting."
     }
@@ -851,6 +866,7 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
   {
     "episodeId": "ep009_muscle_cramps",
     "title": "Why Do Your Muscles Suddenly Cramp?",
+    "category": "Human Body & Anatomy",
     "status": "APPROVED",
     "durationSec": 35,
     "renderMode": "pure_pixel_only",
@@ -941,8 +957,8 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
         "#PixelArt",
         "#ReelsViral",
         "#Animation",
-        "#Biomechanics",
-        "#ScienceFacts"
+        "#HumanAnatomy",
+        "#HumanBody"
       ],
       "altHook": "Your calf isn't tearing during a cramp—this is happening instead."
     }
@@ -950,6 +966,7 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
   {
     "episodeId": "ep010_sneeze_reflex",
     "title": "Why Can't You Stop a Sneeze?",
+    "category": "Human Body & Anatomy",
     "status": "APPROVED",
     "durationSec": 35,
     "renderMode": "pure_pixel_only",
@@ -1039,8 +1056,8 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
         "#PixelArt",
         "#ReelsViral",
         "#Animation",
-        "#Neuroscience",
-        "#RespiratorySystem"
+        "#HumanAnatomy",
+        "#PhysicsFacts"
       ],
       "altHook": "Once your nose sends this signal, you can't stop the sneeze."
     }
@@ -1048,6 +1065,7 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
   {
     "episodeId": "ep011_stomach_growling",
     "title": "Why Does Your Stomach Make Strange Noises?",
+    "category": "Human Body & Anatomy",
     "status": "APPROVED",
     "durationSec": 35,
     "renderMode": "pure_pixel_only",
@@ -1138,8 +1156,8 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
         "#PixelArt",
         "#ReelsViral",
         "#Animation",
-        "#DigestiveSystem",
-        "#Biomechanics"
+        "#HumanAnatomy",
+        "#HumanBody"
       ],
       "altHook": "Your stomach growling doesn't always mean you're hungry."
     }
@@ -1147,6 +1165,7 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
   {
     "episodeId": "ep012_onion_tears",
     "title": "Why Do Onions Make You Cry?",
+    "category": "Human Body & Anatomy",
     "status": "APPROVED",
     "durationSec": 35,
     "renderMode": "pure_pixel_only",
@@ -1236,8 +1255,8 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
         "#PixelArt",
         "#ReelsViral",
         "#Animation",
-        "#EyeAnatomy",
-        "#ScienceExplained"
+        "#HumanAnatomy",
+        "#HumanBody"
       ],
       "altHook": "It's not the smell of onions making you cry—this reaction is."
     }
@@ -1245,6 +1264,7 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
   {
     "episodeId": "ep013_standing_dizziness",
     "title": "Why Do You Feel Dizzy When You Stand Up Too Fast?",
+    "category": "Human Body & Anatomy",
     "status": "APPROVED",
     "durationSec": 35,
     "renderMode": "pure_pixel_only",
@@ -1333,8 +1353,8 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
         "#PixelArt",
         "#ReelsViral",
         "#Animation",
-        "#HeartHealth",
-        "#ScienceFacts"
+        "#HumanAnatomy",
+        "#PhysicsFacts"
       ],
       "altHook": "That dizzy head rush when you stand up has a real medical name."
     }
@@ -1342,6 +1362,7 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
   {
     "episodeId": "ep014_why_we_yawn",
     "title": "Why Can't You Stop Yourself From Yawning?",
+    "category": "Human Body & Anatomy",
     "status": "APPROVED",
     "durationSec": 35,
     "renderMode": "pure_pixel_only",
@@ -1431,8 +1452,8 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
         "#PixelArt",
         "#ReelsViral",
         "#Animation",
-        "#SleepScience",
-        "#Neuroscience"
+        "#HumanAnatomy",
+        "#HumanBody"
       ],
       "altHook": "Try watching this whole clip without yawning once."
     }
@@ -1440,6 +1461,7 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
   {
     "episodeId": "ep015_running_side_stitch",
     "title": "Why Does Your Side Hurt When You Run?",
+    "category": "Human Body & Anatomy",
     "status": "APPROVED",
     "durationSec": 35,
     "renderMode": "pure_pixel_only",
@@ -1529,8 +1551,8 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
         "#PixelArt",
         "#ReelsViral",
         "#Animation",
-        "#RespiratorySystem",
-        "#Biomechanics"
+        "#HumanAnatomy",
+        "#HumanBody"
       ],
       "altHook": "That sharp pain in your side when running has a scientific name."
     }
@@ -1538,6 +1560,7 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
   {
     "episodeId": "ep016_heart_racing_fear",
     "title": "Why Does Your Heart Race When You're Scared?",
+    "category": "Human Body & Anatomy",
     "status": "APPROVED",
     "durationSec": 35,
     "renderMode": "pure_pixel_only",
@@ -1627,8 +1650,8 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
         "#PixelArt",
         "#ReelsViral",
         "#Animation",
-        "#Neuroscience",
-        "#HumanAnatomy"
+        "#HumanAnatomy",
+        "#HumanBody"
       ],
       "altHook": "Your brain doesn't release adrenaline—here's where it actually comes from."
     }
@@ -1636,6 +1659,7 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
   {
     "episodeId": "ep017_automatic_blinking",
     "title": "Why Do You Blink Without Thinking?",
+    "category": "Human Body & Anatomy",
     "status": "APPROVED",
     "durationSec": 35,
     "renderMode": "pure_pixel_only",
@@ -1726,8 +1750,8 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
         "#PixelArt",
         "#ReelsViral",
         "#Animation",
-        "#EyeAnatomy",
-        "#Biomechanics"
+        "#HumanAnatomy",
+        "#HumanBody"
       ],
       "altHook": "Every time you blink, your eyelids spread a microscopic shield across your cornea."
     }
@@ -1735,6 +1759,7 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
   {
     "episodeId": "ep018_ears_popping",
     "title": "Why Do Your Ears Pop on an Airplane?",
+    "category": "Human Body & Anatomy",
     "status": "APPROVED",
     "durationSec": 35,
     "renderMode": "pure_pixel_only",
@@ -1824,8 +1849,8 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
         "#PixelArt",
         "#ReelsViral",
         "#Animation",
-        "#EarAnatomy",
-        "#HeartHealth"
+        "#PhysicsFacts",
+        "#Aerospace"
       ],
       "altHook": "Your eardrum isn't popping from sound—a hidden pressure tube just opened."
     }
@@ -1833,6 +1858,7 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
   {
     "episodeId": "ep019_cold_weather_runny_nose",
     "title": "Why Does Your Nose Run When It's Cold?",
+    "category": "Human Body & Anatomy",
     "status": "APPROVED",
     "durationSec": 35,
     "renderMode": "pure_pixel_only",
@@ -1920,8 +1946,8 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
         "#PixelArt",
         "#ReelsViral",
         "#Animation",
-        "#ImmuneSystem",
-        "#ScienceExplained"
+        "#HumanAnatomy",
+        "#HumanBody"
       ],
       "altHook": "A cold-weather runny nose usually isn't a cold—it's your built-in air heater."
     }
@@ -1929,6 +1955,7 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
   {
     "episodeId": "ep020_joint_cracking",
     "title": "Why Do Your Joints Make Popping Sounds?",
+    "category": "Human Body & Anatomy",
     "status": "APPROVED",
     "durationSec": 35,
     "renderMode": "pure_pixel_only",
@@ -2019,8 +2046,8 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
         "#PixelArt",
         "#ReelsViral",
         "#Animation",
-        "#Biomechanics",
-        "#EarAnatomy"
+        "#HumanAnatomy",
+        "#PhysicsFacts"
       ],
       "altHook": "That popping sound in your knuckles isn't your bones cracking."
     }
@@ -2028,6 +2055,7 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
   {
     "episodeId": "ep021_sunburn_skin",
     "title": "Why Does Your Skin Turn Red After Sun Exposure?",
+    "category": "Human Body & Anatomy",
     "status": "APPROVED",
     "durationSec": 35,
     "renderMode": "pure_pixel_only",
@@ -2117,8 +2145,8 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
         "#PixelArt",
         "#ReelsViral",
         "#Animation",
-        "#SkinScience",
-        "#ScienceFacts"
+        "#HumanAnatomy",
+        "#HumanBody"
       ],
       "altHook": "That sunburn redness isn't heat—it's your immune system rushing blood to your skin."
     }
@@ -2126,6 +2154,7 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
   {
     "episodeId": "ep022_goosebumps_cold",
     "title": "Why Do We Shiver When We're Cold?",
+    "category": "Human Body & Anatomy",
     "status": "APPROVED",
     "durationSec": 35,
     "renderMode": "pure_pixel_only",
@@ -2215,8 +2244,8 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
         "#PixelArt",
         "#ReelsViral",
         "#Animation",
-        "#ScienceExplained",
-        "#ScienceFacts"
+        "#HumanAnatomy",
+        "#PhysicsFacts"
       ],
       "altHook": "Shivering is your brain turning your muscles into an instant heater."
     }
@@ -2224,6 +2253,7 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
   {
     "episodeId": "ep023_tongue_taste",
     "title": "How Does Your Tongue Know What You're Eating?",
+    "category": "Human Body & Anatomy",
     "status": "APPROVED",
     "durationSec": 35,
     "renderMode": "pure_pixel_only",
@@ -2313,8 +2343,8 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
         "#PixelArt",
         "#ReelsViral",
         "#Animation",
-        "#TasteScience",
-        "#Neuroscience"
+        "#HumanAnatomy",
+        "#HumanBody"
       ],
       "altHook": "Your tongue isn't a taste map—microscopic receptors decode flavor together."
     }
@@ -2322,6 +2352,7 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
   {
     "episodeId": "ep024_sore_muscles",
     "title": "Why Do Your Muscles Hurt After Exercise?",
+    "category": "Human Body & Anatomy",
     "status": "APPROVED",
     "durationSec": 35,
     "renderMode": "pure_pixel_only",
@@ -2412,8 +2443,8 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
         "#PixelArt",
         "#ReelsViral",
         "#Animation",
-        "#Biomechanics",
-        "#PsychologyFacts"
+        "#HumanAnatomy",
+        "#HumanBody"
       ],
       "altHook": "That next-day muscle soreness isn't lactic acid—it's delayed tissue repair."
     }
@@ -2421,6 +2452,7 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
   {
     "episodeId": "ep025_why_we_get_sleepy",
     "title": "Why Do You Get Sleepy at Night?",
+    "category": "Human Body & Anatomy",
     "status": "APPROVED",
     "durationSec": 35,
     "renderMode": "pure_pixel_only",
@@ -2511,8 +2543,8 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
         "#PixelArt",
         "#ReelsViral",
         "#Animation",
-        "#SleepScience",
-        "#Neuroscience"
+        "#HumanAnatomy",
+        "#PhysicsFacts"
       ],
       "altHook": "Melatonin isn't a sleep switch—two hidden body systems guide your sleep."
     }
@@ -2520,6 +2552,7 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
   {
     "episodeId": "ep026_pushup_biomechanics",
     "title": "What Happens Inside Your Body During a Push-Up?",
+    "category": "Human Body & Anatomy",
     "status": "APPROVED",
     "durationSec": 22,
     "renderMode": "pure_pixel_only",
@@ -2599,7 +2632,7 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
         "#ReelsViral",
         "#Animation",
         "#HumanAnatomy",
-        "#Biomechanics"
+        "#Engineering"
       ],
       "altHook": "What really happens inside your muscles during a single push-up?"
     }
@@ -2607,6 +2640,7 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
   {
     "episodeId": "ep027_how_heart_pumps_blood",
     "title": "How Does Your Heart Pump Blood?",
+    "category": "Human Body & Anatomy",
     "status": "APPROVED",
     "durationSec": 22,
     "renderMode": "pure_pixel_only",
@@ -2684,8 +2718,8 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
         "#PixelArt",
         "#ReelsViral",
         "#Animation",
-        "#HeartHealth",
-        "#RespiratorySystem"
+        "#HumanAnatomy",
+        "#Engineering"
       ],
       "altHook": "How does one fist-sized muscle power your entire body?"
     }
@@ -2693,6 +2727,7 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
   {
     "episodeId": "ep028_skin_injury_immune_response",
     "title": "What Happens When Your Skin Gets Injured?",
+    "category": "Human Body & Anatomy",
     "status": "APPROVED",
     "durationSec": 22,
     "renderMode": "pure_pixel_only",
@@ -2771,8 +2806,8 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
         "#PixelArt",
         "#ReelsViral",
         "#Animation",
-        "#ImmuneSystem",
-        "#Microbiology"
+        "#HumanAnatomy",
+        "#HumanBody"
       ],
       "altHook": "What wakes up beneath your skin seconds after injury?"
     }
@@ -2780,6 +2815,7 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
   {
     "episodeId": "ep029_how_brain_sends_signals",
     "title": "How Does Your Brain Send Signals?",
+    "category": "Human Body & Anatomy",
     "status": "APPROVED",
     "durationSec": 22,
     "renderMode": "pure_pixel_only",
@@ -2858,8 +2894,8 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
         "#PixelArt",
         "#ReelsViral",
         "#Animation",
-        "#Neuroscience",
-        "#ScienceExplained"
+        "#HumanAnatomy",
+        "#PhysicsFacts"
       ],
       "altHook": "Not lightning—here is how brain signals really travel."
     }
@@ -2867,6 +2903,7 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
   {
     "episodeId": "ep030_how_lungs_breathe",
     "title": "What Happens Inside Your Lungs When You Breathe?",
+    "category": "Human Body & Anatomy",
     "status": "APPROVED",
     "durationSec": 22,
     "renderMode": "pure_pixel_only",
@@ -2945,8 +2982,8 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
         "#PixelArt",
         "#ReelsViral",
         "#Animation",
-        "#RespiratorySystem",
-        "#HeartHealth"
+        "#HumanAnatomy",
+        "#NatureScience"
       ],
       "altHook": "What happens inside your lungs with every single breath?"
     }
@@ -2954,309 +2991,316 @@ export const PIXEL_CORTEX_EPISODES: PixelCortexEpisode[] = [
   {
     "episodeId": "ep031_funny_bone",
     "title": "Why Does Hitting Your Funny Bone Feel Like an Electric Shock?",
+    "category": "Human Body & Anatomy",
     "status": "PENDING_REVIEW",
     "durationSec": 30,
-    "renderMode": "pure_pixel_only",
-    "voiceoverAllowed": false,
-    "audioSummary": "Retro score + DSP SFX · Zero Voiceover",
-    "outputPath": "Pixel Productions/EP031 - Why Does Hitting Your Funny Bone Feel Like an Electric Shock/final.mp4",
-    "gdriveBackedUp": true,
-    "gdriveUrl": "https://drive.google.com/drive/folders/1v1naRjCd5oK2jwHypDaEr8vltx8AAb7Z",
-    "sourceBackupZip": "source-backup.zip",
-    "backupNotes": "Drive backup verified",
+    "renderMode": "omni_flash_8bit",
+    "voiceoverAllowed": true,
+    "audioSummary": "30s 8-Bit Chiptune BGM + Locked Single-Voice VO (mastered)",
+    "visualIdentityRef": "Authentic 8-bit retro video-game pixel art (NES/SNES educational cartridge style) with clearly visible chunky square pixels, crisp 1px dark navy-black outlines (#0b1021), stepped pixel shading, and consistent pixel density across all 3 scenes. Main Character (Protagonist): 8-bit stylized young adult with short messy dark-brown pixel hair (#3a261d), warm peach skin tone (#f0b68c), expressive square pixel eyes, wearing a crisp teal short-sleeve retro crewneck t-shirt (#2aa198) with white collar trim and dark slate trousers (#2b3348), exact same head-to-body 1:4.5 retro proportions across Scenes 1–3. Environment & Props: Cozy dark midnight-indigo study backdrop (#0f172a) with subtle tiled pixel laboratory grid (#1c2947) and a sturdy warm-oak pixel wooden desk (#9c6135 with #6b3f1f edge shading) on the lower-right side. Anatomical Cutaway Identity: Semi-translucent glowing 8-bit elbow cross-section showing ivory-white humerus/ulna bones (#edf2f7), warm coral-pink muscle padding (#d65a6e), and a bright electric-cyan ulnar nerve cord (#36e2f8) pulsing with vivid amber signal pixels (#ffbe2e). Fixed 10-color limited retro palette; strictly 8-bit pixel art throughout.",
+    "audioIdentityRef": "Background Music: Continuous 30-second Upbeat, curious 8-bit chiptune educational soundtrack (NES / Game Boy inspired) at 112 BPM (C major / A minor), featuring Warm 25% pulse-wave lead melody, bouncy triangle-wave bassline, subtle 12.5% pulse arpeggio chords, soft crisp 8-bit noise percussion. Mood: Playful, inquisitive, rhythmic, clean, never overpowering narration or sound effects. Same unbroken soundtrack across Scenes 1, 2, and 3 (no track changes, no tempo drift, no instrument swaps). Voiceover: Single locked Male narrator throughout all 3 scenes — Warm, curious, clear, engaging science-educator tone, Neutral standard American English, Steady, crisp, conversational explainer pace (~145 WPM, exact 10-second beats). Clean studio condenser mic, dry warm midrange, consistent energy and cadence from 0s to 30s with zero speaker drift. Same speaker, gender, pitch, and vocal personality from 0:00 to 0:30.",
+    "outputPath": "Pixel Productions/EP031 - Why Does Hitting Your Funny Bone Feel Like an Electric Shock?/final.mp4",
+    "gdriveBackedUp": false,
+    "gdriveUrl": "",
+    "sourceBackupZip": "",
+    "backupNotes": "Local v2 Omni Flash build — pending Drive backup",
     "beats": [
       {
         "id": "scene_01",
-        "timeRange": "00:00–00:10",
-        "sceneTitle": "Scene 1",
-        "subtitle": "OUCH! MY FUNNY BONE!",
-        "keywords": [
-          "OUCH"
-        ],
-        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
-        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
+        "timeRange": "0:00–0:10",
+        "sceneTitle": "Scene 1 — HOOK",
+        "subtitle": "Ouch! Why does bumping your elbow feel like an electric shock when there is no electricity in your arm?",
+        "keywords": [],
+        "sfxCue": "Retro 8-bit wood knock, crisp pixel zap chime, subtle cutaway scan blip.",
+        "visualFocus": "Centered 9:16 close-up 8-bit cutaway of the protagonist's teal-sleeved arm and elbow revealing ivory humerus bone and glowing cyan ulnar nerve.",
+        "imagePrompt": "9:16 vertical authentic 8-bit retro video-game pixel art starting frame (Scene 1 Hook). Protagonist from Visual Identity Reference (short messy dark-brown pixel hair #3a261d, warm peach skin #f0b68c, teal short-sleeve crewneck t-shirt #2aa198 with white collar trim, 1:4.5 retro proportions) sitting beside the warm-oak pixel wooden desk (#9c6135) against the midnight-indigo grid study background (#0f172a, #1c2947). The character leans back with their inner right elbow poised right beside the wooden desk corner, crisp 1px dark navy-black outlines, stepped pixel lighting, clearly visible square pixels, centered readable 9:16 vertical framing, clean retro pixel callout reticle near the elbow.",
+        "videoPrompt": "Google Omni Flash 10-second 9:16 vertical 8-bit retro pixel-art educational animation (Scene 1: 0–10s HOOK) animating directly from the Scene 1 starting image. Strictly preserve the exact Visual Identity Reference (same character face, dark-brown pixel hair, teal t-shirt, proportions, warm-oak desk, midnight-indigo grid background, chunky square pixels). [0–3s] The character accidentally bumps their inner elbow sharply against the wooden desk corner; a crisp retro 8-bit amber-and-cyan pixel starburst flashes at the impact point as the character freezes wide-eyed. [3–7s] The character grabs their elbow and shakes their forearm as animated cyan-yellow pixel spark indicators ripple down toward their ring and pinky fingers. [7–10s] Smooth intentional pixel-art camera zoom moves cleanly into the inner elbow, fading a crisp glowing 8-bit anatomical cutaway window open right over the elbow joint. Audio: Continuous unbroken Upbeat, curious 8-bit chiptune educational soundtrack (NES / Game Boy inspired) at 112 BPM (Warm 25% pulse-wave lead melody, bouncy triangle-wave bassline, subtle 12.5% pulse arpeggio chords, soft crisp 8-bit noise percussion), identical melody, instruments, tempo, and balanced volume throughout. Single locked Male narrator (Warm, curious, clear, engaging science-educator tone, Neutral standard American English) speaks clearly: \"Ouch! Why does bumping your elbow feel like an electric shock when there is no electricity in your arm?\" Crisp 8-bit wooden knock, retro zap blip, and soft zoom-in interface chime balanced neatly under speech. Final Frame Continuity: Close-up 9:16 8-bit elbow cutaway centered cleanly showing the ivory elbow bone and bright cyan ulnar nerve ready for Scene 2."
       },
       {
         "id": "scene_02",
-        "timeRange": "00:10–00:20",
-        "sceneTitle": "Scene 2",
-        "subtitle": "It's the ulnar nerve sending a shock!",
-        "keywords": [
-          "sending"
-        ],
-        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
-        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
+        "timeRange": "0:10–0:20",
+        "sceneTitle": "Scene 2 — EXPLANATION",
+        "subtitle": "Your funny bone is actually the ulnar nerve. With almost no padding at your elbow, bumping it fires tingling signals straight to your fingers.",
+        "keywords": [],
+        "sfxCue": "Soft 8-bit squeeze tick, rapid retro pulse dots, light finger-tingle sparkle chimes.",
+        "visualFocus": "Glowing cyan ulnar nerve illuminating the protagonist's 8-bit ring and pinky fingers with amber tingling pixels against the midnight-indigo grid.",
+        "imagePrompt": "9:16 vertical authentic 8-bit retro video-game pixel art starting frame (Scene 2 Explanation), continuing directly from the exact final frame of Scene 1. Strictly preserve the exact Visual Identity Reference from Scene 1 (identical teal short-sleeve cuff #2aa198, warm peach forearm skin #f0b68c, midnight-indigo pixel grid backdrop #0f172a, 1px dark outlines, same chunky square pixel density). Centered 8-bit anatomical cross-section of the inner elbow showing the ivory-white humerus and ulna bones (#edf2f7), thin coral-pink tissue layer (#d65a6e), and the bright electric-cyan ulnar nerve (#36e2f8) tucked right behind the bone groove with a crisp 8-bit pixel label arrow pointing to 'ULNAR NERVE'.",
+        "videoPrompt": "Google Omni Flash 10-second 9:16 vertical 8-bit retro pixel-art continuation (Scene 2: 10–20s EXPLANATION) animating directly from the Scene 2 starting image. Preserve identical Visual Identity Reference, limited 10-color 8-bit palette, square pixel size, elbow proportions, and midnight-indigo grid backdrop from Scene 1. [0–4s] A retro pixel pressure arrow presses the outer skin right against the bone groove, visibly pinching the bright cyan ulnar nerve against the ivory medial epicondyle bone while highlighting how thin the protective padding is. [4–8s] Bright amber 8-bit nerve impulse dots race rapidly in both directions along the cyan nerve pathway—upward toward a small glowing pixel brain icon and downward into the forearm. [8–10s] The view glides smoothly down the same forearm cutaway to the protagonist's pixel hand, lighting up specifically the ring finger and pinky finger with rhythmic amber-cyan tingling pixels. Audio: Continue the exact same Continuous unbroken Upbeat, curious 8-bit chiptune educational soundtrack (NES / Game Boy inspired) at 112 BPM (Warm 25% pulse-wave lead melody, bouncy triangle-wave bassline, subtle 12.5% pulse arpeggio chords, soft crisp 8-bit noise percussion), identical melody, instruments, tempo, and balanced volume throughout. Exact same locked Male narrator from Scene 1 continues seamlessly with identical tone, accent, and steady pace: \"Your funny bone is actually the ulnar nerve. With almost no padding at your elbow, bumping it fires tingling signals straight to your fingers.\" Rhythmic 8-bit nerve-pulse ticks and soft retro signal chimes never overpowering voiceover or music. Final Frame Continuity: Hold the glowing cyan nerve tracing down into the protagonist's ring and pinky fingers, ready to pull back in Scene 3."
       },
       {
         "id": "scene_03",
-        "timeRange": "00:20–00:30",
-        "sceneTitle": "Scene 3",
-        "subtitle": "Funny bone? It's a nerve!",
-        "keywords": [
-          "Funny"
-        ],
-        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
-        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
+        "timeRange": "0:20–0:30",
+        "sceneTitle": "Scene 3 — REVEAL / TAKEAWAY",
+        "subtitle": "So that weird jolt is your exposed nerve firing a false alarm—not a broken bone. Your funny bone is really a funny nerve!",
+        "keywords": [],
+        "sfxCue": "Soft cutaway fade chime, retro pixel chair scoot, warm 8-bit completion chord.",
+        "visualFocus": "Smiling 8-bit protagonist safely seated clear of the wooden desk with crisp 'ULNAR NERVE' retro game completion badge.",
+        "imagePrompt": "9:16 vertical authentic 8-bit retro video-game pixel art starting frame (Scene 3 Reveal / Takeaway), continuing seamlessly from Scene 2's final state. Strictly preserve the exact Visual Identity Reference established in Scenes 1 and 2 (exact same protagonist with short dark-brown pixel hair #3a261d, warm peach skin #f0b68c, teal crewneck t-shirt #2aa198, same warm-oak wooden desk #9c6135, midnight-indigo tiled grid background #0f172a, identical 1px outlines and chunky square pixels). The cutaway glow fades back onto the protagonist's forearm as they shake their tingling ring and pinky fingers, while a crisp retro pixel callout badge beside the elbow reads 'ULNAR NERVE'.",
+        "videoPrompt": "Google Omni Flash 10-second 9:16 vertical 8-bit retro pixel-art final scene (Scene 3: 20–30s REVEAL / TAKEAWAY) animating directly from the Scene 3 starting image. Strictly preserve the exact protagonist appearance, teal t-shirt, wooden desk, limited retro color palette, and square pixel density established in Scenes 1 and 2. [0–5s] The glowing cyan cutaway overlay smoothly retracts as the tingling amber pixels around the ring and pinky fingers fade away, showing the bone completely intact with a crisp green 8-bit check icon. [5–10s] The character gives the motionless wooden desk corner a humorous suspicious glare, carefully scoots their pixel chair two inches away, and smiles knowingly in a clean centered retro game ending frame. Audio: Continue the exact same Continuous unbroken Upbeat, curious 8-bit chiptune educational soundtrack (NES / Game Boy inspired) at 112 BPM (Warm 25% pulse-wave lead melody, bouncy triangle-wave bassline, subtle 12.5% pulse arpeggio chords, soft crisp 8-bit noise percussion), identical melody, instruments, tempo, and balanced volume throughout, resolving smoothly on a cheerful final 8-bit cadence. Exact same locked Male narrator from Scene 1 continues seamlessly with identical tone, accent, and steady pace: \"So that weird jolt is your exposed nerve firing a false alarm—not a broken bone. Your funny bone is really a funny nerve!\" Warm 8-bit achievement chime and soft wooden chair-scoot pixel sound. Final Frame Continuity: Clean centered 9:16 retro game hero frame of the smiling protagonist safely clear of the desk with crisp pixel badge 'ULNAR NERVE'."
       }
     ],
     "fbCopy": {
-      "hookCaption": "That electric zap in your elbow isn't even a bone—meet the exposed nerve hiding right behind it.",
+      "hookCaption": "Ouch!",
       "hashtags": [
         "#PixelArt",
         "#ReelsViral",
         "#Animation",
-        "#Biomechanics",
-        "#Neuroscience"
+        "#ElectricalEngineering",
+        "#HumanAnatomy"
       ],
-      "altHook": "Why one tiny elbow bump feels like an instant electric shock."
+      "altHook": "Why Does Hitting Your Funny Bone Feel Like an Electric Shock?"
     }
   },
   {
     "episodeId": "ep032_spicy_mouth",
     "title": "Why Does Spicy Food Feel Like Fire?",
+    "category": "Human Body & Anatomy",
     "status": "PENDING_REVIEW",
     "durationSec": 30,
-    "renderMode": "pure_pixel_only",
-    "voiceoverAllowed": false,
-    "audioSummary": "Retro score + DSP SFX · Zero Voiceover",
-    "outputPath": "Pixel Productions/EP032 - Why Does Spicy Food Feel Like Fire/final.mp4",
-    "gdriveBackedUp": true,
-    "gdriveUrl": "https://drive.google.com/drive/folders/1v1naRjCd5oK2jwHypDaEr8vltx8AAb7Z",
-    "sourceBackupZip": "source-backup.zip",
-    "backupNotes": "Drive backup verified",
+    "renderMode": "omni_flash_8bit",
+    "voiceoverAllowed": true,
+    "audioSummary": "30s 8-Bit Chiptune BGM + Locked Single-Voice VO (mastered)",
+    "visualIdentityRef": "Authentic 8-bit retro video-game pixel art (NES/SNES educational cartridge style) with clearly visible chunky square pixels, crisp 1px dark navy-black outlines (#0b1021), stepped pixel shading, and consistent pixel density across all 3 scenes. Main Character (Protagonist): 8-bit stylized young adult with curly black pixel hair (#1e1b24), medium-tan skin tone (#d99968), expressive pixel eyes, wearing a crisp mustard-yellow retro raglan shirt (#e5a93c) with dark navy sleeves (#233054), exact 1:4.5 retro proportions across Scenes 1–3. Hero Objects: Chunky glossy crimson-red 8-bit chili pepper (#e63946) with bright green pixel stem (#4cc970); classic white glass of pixel milk (#f8fafc) in Scene 3. Anatomical Cutaway Identity: Macro 8-bit coral-pink tongue surface (#e87a90) lined with glowing electric-cyan TRPV1 receptor gates (#36e2f8) and hexagon-shaped bright orange capsaicin molecule pixels (#ff7b29) on a deep midnight-indigo laboratory backdrop (#0f172a). Fixed 10-color limited retro palette.",
+    "audioIdentityRef": "Background Music: Continuous 30-second Upbeat, curious 8-bit chiptune educational soundtrack (NES / Game Boy inspired) at 112 BPM (C major / A minor), featuring Warm 25% pulse-wave lead melody, bouncy triangle-wave bassline, subtle 12.5% pulse arpeggio chords, soft crisp 8-bit noise percussion. Mood: Playful, inquisitive, rhythmic, clean, never overpowering narration or sound effects. Same unbroken soundtrack across Scenes 1, 2, and 3 (no track changes, no tempo drift, no instrument swaps). Voiceover: Single locked Male narrator throughout all 3 scenes — Warm, curious, clear, engaging science-educator tone, Neutral standard American English, Steady, crisp, conversational explainer pace (~145 WPM, exact 10-second beats). Clean studio condenser mic, dry warm midrange, consistent energy and cadence from 0s to 30s with zero speaker drift. Same speaker, gender, pitch, and vocal personality from 0:00 to 0:30.",
+    "outputPath": "Pixel Productions/EP032 - Why Does Spicy Food Feel Like Fire?/final.mp4",
+    "gdriveBackedUp": false,
+    "gdriveUrl": "",
+    "sourceBackupZip": "",
+    "backupNotes": "Local v2 Omni Flash build — pending Drive backup",
     "beats": [
       {
         "id": "scene_01",
-        "timeRange": "00:00–00:10",
-        "sceneTitle": "Scene 1",
-        "subtitle": "YOU SAID IT WASN'T SPICY!",
-        "keywords": [
-          "WASN'T"
-        ],
-        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
-        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
+        "timeRange": "0:00–0:10",
+        "sceneTitle": "Scene 1 — HOOK",
+        "subtitle": "A chili pepper is completely room temperature—so why does one bite make your mouth feel like it is actually on fire?",
+        "keywords": [],
+        "sfxCue": "Crisp 8-bit crunch, playful retro steam-hiss blip, macro zoom chime.",
+        "visualFocus": "Macro 9:16 8-bit view of coral-pink tongue surface with closed electric-cyan TRPV1 receptor gates and drifting orange capsaicin particles.",
+        "imagePrompt": "9:16 vertical authentic 8-bit retro video-game pixel art starting frame (Scene 1 Hook). Protagonist from Visual Identity Reference (curly black pixel hair #1e1b24, medium-tan skin #d99968, mustard-yellow raglan shirt #e5a93c with dark navy sleeves #233054, 1:4.5 proportions) holding a bright crimson-red 8-bit chili pepper (#e63946, green stem #4cc970) up to take a bite against the midnight-indigo retro grid background (#0f172a). A crisp 8-bit pixel thermometer icon beside the pepper clearly shows cool room temperature (22°C), clearly visible square pixels, 1px dark outlines, centered 9:16 framing.",
+        "videoPrompt": "Google Omni Flash 10-second 9:16 vertical 8-bit retro pixel-art educational animation (Scene 1: 0–10s HOOK) animating directly from the Scene 1 starting image. Strictly preserve the exact Visual Identity Reference (identical curly black hair, mustard-yellow raglan shirt, crimson chili pepper, cool thermometer HUD, midnight-indigo backdrop, chunky square pixels). [0–3s] The character takes a confident crunch out of the crimson pixel chili pepper while the room-temperature thermometer stays steady in cool cyan. [3–7s] Suddenly the character's cheeks flush bright red with playful retro 8-bit steam puffs and pixel flame icons popping above their head in comical surprise. [7–10s] Smooth intentional pixel zoom dives toward the character's open mouth, transitioning seamlessly into a crisp glowing 8-bit macro view of the coral-pink tongue surface. Audio: Continuous unbroken Upbeat, curious 8-bit chiptune educational soundtrack (NES / Game Boy inspired) at 112 BPM (Warm 25% pulse-wave lead melody, bouncy triangle-wave bassline, subtle 12.5% pulse arpeggio chords, soft crisp 8-bit noise percussion), identical melody, instruments, tempo, and balanced volume throughout. Single locked Male narrator (Warm, curious, clear, engaging science-educator tone, Neutral standard American English) speaks clearly: \"A chili pepper is completely room temperature—so why does one bite make your mouth feel like it is actually on fire?\" Crisp 8-bit veggie crunch, comical retro sizzle puff, and smooth zoom chime balanced below speech. Final Frame Continuity: Macro 9:16 8-bit view of the coral-pink tongue surface studded with closed cyan TRPV1 receptor gates ready for Scene 2."
       },
       {
         "id": "scene_02",
-        "timeRange": "00:10–00:20",
-        "sceneTitle": "Scene 2",
-        "subtitle": "Capsaicin activates heat-sensitive receptors!",
-        "keywords": [
-          "Capsaicin",
-          "activates"
-        ],
-        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
-        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
+        "timeRange": "0:10–0:20",
+        "sceneTitle": "Scene 2 — EXPLANATION",
+        "subtitle": "A chemical called capsaicin locks onto your tongue's TRPV1 heat sensors, fooling your brain into thinking your mouth is burning hot!",
+        "keywords": [],
+        "sfxCue": "Crisp 8-bit key-click, ascending retro nerve pulses, gentle pixel alert ping.",
+        "visualFocus": "Glowing open TRPV1 receptors bound by orange capsaicin keys with flashing 8-bit brain heat alert and normal 37°C tongue badge.",
+        "imagePrompt": "9:16 vertical authentic 8-bit retro video-game pixel art starting frame (Scene 2 Explanation), continuing directly from Scene 1's final macro tongue view. Strictly preserve the exact Visual Identity Reference established in Scene 1 (identical coral-pink pixel tongue surface #e87a90, electric-cyan TRPV1 receptor gates #36e2f8, bright orange hexagonal capsaicin pixel molecules #ff7b29, midnight-indigo backdrop #0f172a, 1px dark outlines, same square pixel density). Orange capsaicin key-shaped pixel molecules float just above three closed cyan TRPV1 gates labeled 'TRPV1' with a crisp pixel arrow pointing into the lock.",
+        "videoPrompt": "Google Omni Flash 10-second 9:16 vertical 8-bit retro pixel-art continuation (Scene 2: 10–20s EXPLANATION) animating directly from the Scene 2 starting image. Strictly preserve identical tongue texture, cyan TRPV1 gate geometry, orange capsaicin molecules, limited 10-color 8-bit palette, and square pixel density from Scene 1. [0–4s] Bright orange hexagonal capsaicin molecules snap cleanly like pixel keys into the cyan TRPV1 receptor locks; the gates pop open and switch to glowing amber-red with a retro '43°C HEAT!' pixel indicator. [4–8s] Rapid electric-amber signal pulses zip upward along a glowing pixel nerve line into a stylized 8-bit brain icon at the top of the frame, triggering a flashing retro 'HEAT ALERT' pixel icon. [8–10s] A small split comparison pixel badge shows the tongue temperature is still completely normal (37°C) with zero real tissue damage while the brain alarm blinks. Audio: Continue the exact same Continuous unbroken Upbeat, curious 8-bit chiptune educational soundtrack (NES / Game Boy inspired) at 112 BPM (Warm 25% pulse-wave lead melody, bouncy triangle-wave bassline, subtle 12.5% pulse arpeggio chords, soft crisp 8-bit noise percussion), identical melody, instruments, tempo, and balanced volume throughout. Exact same locked Male narrator from Scene 1 continues seamlessly with identical tone, accent, and steady pace: \"A chemical called capsaicin locks onto your tongue's TRPV1 heat sensors, fooling your brain into thinking your mouth is burning hot!\" Satisfying 8-bit lock-click SFX, rising retro signal pulses, and soft pixel alarm beep balanced cleanly under speech. Final Frame Continuity: Hold the glowing TRPV1 receptors locked open with orange capsaicin keys and flashing brain alert ready for Scene 3."
       },
       {
         "id": "scene_03",
-        "timeRange": "00:20–00:30",
-        "sceneTitle": "Scene 3",
-        "subtitle": "Feels hot, even without fire!",
-        "keywords": [
-          "without"
-        ],
-        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
-        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
+        "timeRange": "0:20–0:30",
+        "sceneTitle": "Scene 3 — REVEAL / TAKEAWAY",
+        "subtitle": "There is no real burn—just a clever chemical illusion! And because capsaicin sticks to fats, cold milk cools the fire way faster than water.",
+        "keywords": [],
+        "sfxCue": "Retro pixel gulp, sparkling cool-down chime, warm 8-bit completion chord.",
+        "visualFocus": "Smiling relieved 8-bit protagonist holding pixel milk glass with cool cyan sparkles and crisp 'TRPV1 COOLED!' retro badge.",
+        "imagePrompt": "9:16 vertical authentic 8-bit retro video-game pixel art starting frame (Scene 3 Reveal / Takeaway), continuing seamlessly from Scene 2's final state. Strictly preserve the exact Visual Identity Reference from Scenes 1 and 2 (exact same protagonist with curly black pixel hair #1e1b24, medium-tan skin #d99968, mustard-yellow raglan shirt #e5a93c with dark navy sleeves #233054, midnight-indigo pixel grid background #0f172a, identical square pixels and 1px outlines). The protagonist fans their mouth beside a crisp 8-bit mini-diagram bubble showing white milk-protein pixel blobs lifting orange capsaicin keys off cyan TRPV1 receptors, holding a cold glass of white pixel milk (#f8fafc).",
+        "videoPrompt": "Google Omni Flash 10-second 9:16 vertical 8-bit retro pixel-art final scene (Scene 3: 20–30s REVEAL / TAKEAWAY) animating directly from the Scene 3 starting image. Strictly preserve the exact protagonist appearance, mustard-yellow raglan shirt, white pixel milk glass, limited 10-color palette, and square pixel density established in Scenes 1 and 2. [0–5s] The character takes a refreshing sip of the pixel milk; inside the crisp 8-bit cutaway bubble, white casein milk droplets wrap around the orange capsaicin keys and lift them cleanly off the cyan TRPV1 gates, snapping the gates shut. [5–10s] The retro red flame icons vanish in cool blue pixel sparkles as the protagonist sighs in relief and gives a cheerful pixel thumbs-up with a clean 'CHEMICAL ILLUSION!' retro badge. Audio: Continue the exact same Continuous unbroken Upbeat, curious 8-bit chiptune educational soundtrack (NES / Game Boy inspired) at 112 BPM (Warm 25% pulse-wave lead melody, bouncy triangle-wave bassline, subtle 12.5% pulse arpeggio chords, soft crisp 8-bit noise percussion), identical melody, instruments, tempo, and balanced volume throughout, resolving cleanly on a satisfying 8-bit final chord. Exact same locked Male narrator from Scene 1 continues seamlessly with identical tone, accent, and steady pace: \"There is no real burn—just a clever chemical illusion! And because capsaicin sticks to fats, cold milk cools the fire way faster than water.\" Refreshing retro gulp sound, sparkling cool-down chime, and warm victory arpeggio. Final Frame Continuity: Clean centered 9:16 hero frame of the relieved smiling protagonist holding the pixel milk glass with crisp 'TRPV1 COOLED!' retro badge."
       }
     ],
     "fbCopy": {
-      "hookCaption": "Spicy food isn't actually burning your tongue—a sneaky chili molecule is tricking your heat sensors.",
+      "hookCaption": "A chili pepper is completely room temperature—so why does one bite make your mouth feel like it is actually on fire?",
       "hashtags": [
         "#PixelArt",
         "#ReelsViral",
         "#Animation",
-        "#ScienceExplained",
-        "#TasteScience"
+        "#HumanAnatomy",
+        "#HumanBody"
       ],
-      "altHook": "Why spicy noodles feel like fire without actually burning you."
+      "altHook": "Why Does Spicy Food Feel Like Fire?"
     }
   },
   {
     "episodeId": "ep033_stomach_drop",
     "title": "Why Does Your Stomach Drop on a Roller Coaster?",
+    "category": "Science & Physics",
     "status": "PENDING_REVIEW",
     "durationSec": 30,
-    "renderMode": "pure_pixel_only",
-    "voiceoverAllowed": false,
-    "audioSummary": "Retro score + DSP SFX · Zero Voiceover",
-    "outputPath": "Pixel Productions/EP033 - Why Does Your Stomach Drop on a Roller Coaster/final.mp4",
-    "gdriveBackedUp": true,
-    "gdriveUrl": "https://drive.google.com/drive/folders/1v1naRjCd5oK2jwHypDaEr8vltx8AAb7Z",
-    "sourceBackupZip": "source-backup.zip",
-    "backupNotes": "Drive backup verified",
+    "renderMode": "omni_flash_8bit",
+    "voiceoverAllowed": true,
+    "audioSummary": "30s 8-Bit Chiptune BGM + Locked Single-Voice VO (mastered)",
+    "visualIdentityRef": "Authentic 8-bit retro video-game pixel art (NES/SNES educational cartridge style) with clearly visible chunky square pixels, crisp 1px dark navy-black outlines (#0b1021), stepped pixel shading, and consistent pixel density across all 3 scenes. Main Character (Protagonist): 8-bit stylized rider with windswept auburn pixel hair (#b54d2b), light-warm skin (#f3c19d), wearing a bright cobalt-blue zip hoodie (#2d7ff9) with white drawstrings and dark charcoal pants (#232938), seated in the front car of a sleek crimson-and-yellow 8-bit roller coaster train (#e63946 / #ffbe2e) with a steel lap bar (#94a3b8). Environment: Crisp twilight pixel sky (#111936 fading to #243b6b in stepped dithered bands) with chunky pixel steel coaster track (#8ea2bd) and glowing amusement park pixel lights far below. Cutaway Identity: Translucent glowing cyan torso overlay (#36e2f8) showing a stylized coral-pink 8-bit stomach (#e87a90) suspended by subtle golden mesentery tether pixels (#ffbe2e) plus a vertical retro 'G-FORCE' pixel meter on the left HUD. Fixed 10-color limited retro palette.",
+    "audioIdentityRef": "Background Music: Continuous 30-second Atmospheric, wonder-filled 8-bit sci-fi educational chiptune at 106 BPM (G major), featuring Bell-like 50% square melody, shimmering fast chiptune arpeggios, warm triangle bass, gentle retro pulse rhythm. Mood: Awe-inspiring, bright, exploratory, smooth continuous progression. Same unbroken soundtrack across Scenes 1, 2, and 3 (no track changes, no tempo drift, no instrument swaps). Voiceover: Single locked Male narrator throughout all 3 scenes — Warm, curious, clear, engaging science-educator tone, Neutral standard American English, Steady, crisp, conversational explainer pace (~145 WPM, exact 10-second beats). Clean studio condenser mic, dry warm midrange, consistent energy and cadence from 0s to 30s with zero speaker drift. Same speaker, gender, pitch, and vocal personality from 0:00 to 0:30.",
+    "outputPath": "Pixel Productions/EP033 - Why Does Your Stomach Drop on a Roller Coaster?/final.mp4",
+    "gdriveBackedUp": false,
+    "gdriveUrl": "",
+    "sourceBackupZip": "",
+    "backupNotes": "Local v2 Omni Flash build — pending Drive backup",
     "beats": [
       {
         "id": "scene_01",
-        "timeRange": "00:00–00:10",
-        "sceneTitle": "Scene 1",
-        "subtitle": "WAIT... HERE WE GO!",
-        "keywords": [
-          "WAIT"
-        ],
-        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
-        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
+        "timeRange": "0:00–0:10",
+        "sceneTitle": "Scene 1 — HOOK",
+        "subtitle": "Right at the peak of a roller coaster, why does it suddenly feel like your stomach leaps straight into your throat?",
+        "keywords": [],
+        "sfxCue": "Retro 8-bit chain click-clack, crisp air-whoosh sweep, HUD scan chime.",
+        "visualFocus": "Centered 9:16 8-bit torso cutaway of the rider in the descending crimson coaster car showing the coral-pink stomach and low '0.2 G' HUD meter.",
+        "imagePrompt": "9:16 vertical authentic 8-bit retro video-game pixel art starting frame (Scene 1 Hook). Protagonist from Visual Identity Reference (windswept auburn pixel hair #b54d2b, cobalt-blue zip hoodie #2d7ff9) seated in the front crimson-and-yellow 8-bit roller coaster car (#e63946 / #ffbe2e) perched right at the very crest of a steep steel pixel track (#8ea2bd) against a dithered twilight pixel sky (#111936, #243b6b). A crisp left-side retro HUD meter reads '1.0 G' in bright green, clearly visible square pixels, 1px dark outlines, dramatic vertical 9:16 framing showing the steep drop ahead.",
+        "videoPrompt": "Google Omni Flash 10-second 9:16 vertical 8-bit retro pixel-art educational animation (Scene 1: 0–10s HOOK) animating directly from the Scene 1 starting image. Strictly preserve the exact Visual Identity Reference (identical auburn-haired rider in cobalt-blue hoodie, crimson-and-yellow coaster car, twilight dithered sky, left-side G-force HUD, chunky square pixels). [0–3s] The coaster car clicks slowly over the top crest with tense anticipation as the rider's hands grip the steel lap bar and the HUD holds steady at '1.0 G'. [3–7s] The car tips sharply over the edge and plunges downward; pixel wind streaks whip upward, the rider's auburn hair lifts straight up, and the G-force meter plunges swiftly toward '0.2 G'. [7–10s] Smooth intentional pixel zoom centers on the rider's torso as a glowing cyan 8-bit anatomical cutaway window opens cleanly over the cobalt-blue hoodie. Audio: Continuous unbroken Atmospheric, wonder-filled 8-bit sci-fi educational chiptune at 106 BPM (Bell-like 50% square melody, shimmering fast chiptune arpeggios, warm triangle bass, gentle retro pulse rhythm), identical melody, instruments, tempo, and balanced volume throughout. Single locked Male narrator (Warm, curious, clear, engaging science-educator tone, Neutral standard American English) speaks clearly: \"Right at the peak of a roller coaster, why does it suddenly feel like your stomach leaps straight into your throat?\" Classic 8-bit coaster chain-clack stopping at the top, followed by crisp retro rushing-wind whoosh balanced below speech. Final Frame Continuity: Centered 9:16 8-bit torso cutaway inside the descending coaster car showing the coral-pink stomach and low G-force meter ready for Scene 2."
       },
       {
         "id": "scene_02",
-        "timeRange": "00:10–00:20",
-        "sceneTitle": "Scene 2",
-        "subtitle": "Your body senses sudden motion!",
-        "keywords": [
-          "senses",
-          "sudden"
-        ],
-        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
-        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
+        "timeRange": "0:10–0:20",
+        "sceneTitle": "Scene 2 — EXPLANATION",
+        "subtitle": "As you fall nearly as fast as gravity, your seat stops pushing up on you—so your loosely tethered organs briefly float slightly upward!",
+        "keywords": [],
+        "sfxCue": "Weightless 8-bit shimmer blip, soft pixel tether-sensor pings, subtle wind rush.",
+        "visualFocus": "Slightly lifted coral-pink 8-bit stomach with glowing cyan sensor signals and '0.2 G' meter as the coaster approaches the bottom pull-out curve.",
+        "imagePrompt": "9:16 vertical authentic 8-bit retro video-game pixel art starting frame (Scene 2 Explanation), continuing directly from Scene 1's torso cutaway. Strictly preserve the exact Visual Identity Reference from Scene 1 (identical cobalt-blue hoodie outline #2d7ff9, crimson coaster seat #e63946, twilight pixel wind backdrop #111936, translucent cyan cutaway #36e2f8, coral-pink 8-bit stomach #e87a90 with golden mesentery tether pixels #ffbe2e, left-side '0.2 G' pixel meter, exact chunky square pixels). Crisp 8-bit pixel force arrows compare the downward gravity arrow against the vanished upward seat-support arrow.",
+        "videoPrompt": "Google Omni Flash 10-second 9:16 vertical 8-bit retro pixel-art continuation (Scene 2: 10–20s EXPLANATION) animating directly from the Scene 2 starting image. Strictly preserve identical coaster seat, cobalt-blue hoodie, coral-pink stomach geometry, golden mesentery tethers, limited 10-color palette, and square pixel density from Scene 1. [0–5s] While the seat's upward green support arrow shrinks away during the steep drop, the coral-pink pixel stomach gently lifts a few crisp pixel steps upward, tugging softly on its golden mesentery tethers. [5–10s] Bright cyan sensor dots flash along the tethers and send crisp 8-bit nerve-signal pulses upward to a small retro brain icon, labeled with a clean pixel indicator 'REDUCED APPARENT WEIGHT'. Audio: Continue the exact same Continuous unbroken Atmospheric, wonder-filled 8-bit sci-fi educational chiptune at 106 BPM (Bell-like 50% square melody, shimmering fast chiptune arpeggios, warm triangle bass, gentle retro pulse rhythm), identical melody, instruments, tempo, and balanced volume throughout. Exact same locked Male narrator from Scene 1 continues seamlessly with identical tone, accent, and steady pace: \"As you fall nearly as fast as gravity, your seat stops pushing up on you—so your loosely tethered organs briefly float slightly upward!\" Weightless retro floating shimmer synth blip and crisp 8-bit nerve-sensor pings balanced cleanly under voiceover. Final Frame Continuity: Hold the gently lifted stomach with glowing cyan sensor signals as the coaster nears the bottom curve ready for Scene 3."
       },
       {
         "id": "scene_03",
-        "timeRange": "00:20–00:30",
-        "sceneTitle": "Scene 3",
-        "subtitle": "I thought my stomach stayed behind!",
-        "keywords": [
-          "thought",
-          "stomach"
-        ],
-        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
-        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
+        "timeRange": "0:20–0:30",
+        "sceneTitle": "Scene 3 — REVEAL / TAKEAWAY",
+        "subtitle": "Your stomach never actually drops—it is simply feeling a split second of astronaut-style free fall before gravity settles everything right back down!",
+        "keywords": [],
+        "sfxCue": "Smooth retro track glide, rising G-meter chime, warm 8-bit completion chord.",
+        "visualFocus": "Smiling 8-bit protagonist cheering with raised hands in the crimson coaster car under twilight pixel stars with 'MINI FREE FALL!' badge.",
+        "imagePrompt": "9:16 vertical authentic 8-bit retro video-game pixel art starting frame (Scene 3 Reveal / Takeaway), continuing seamlessly from Scene 2's final state. Strictly preserve the exact Visual Identity Reference established in Scenes 1 and 2 (identical auburn-haired protagonist in cobalt-blue hoodie #2d7ff9 inside the crimson-and-yellow coaster car #e63946 / #ffbe2e, same steel track #8ea2bd curving smoothly upward, twilight pixel sky #111936 / #243b6b, left-side G-force HUD climbing back through '1.0 G', chunky square pixels and 1px outlines). The translucent cyan cutaway settles the coral-pink stomach cleanly back into its resting spot as the car hits the smooth valley curve.",
+        "videoPrompt": "Google Omni Flash 10-second 9:16 vertical 8-bit retro pixel-art final scene (Scene 3: 20–30s REVEAL / TAKEAWAY) animating directly from the Scene 3 starting image. Strictly preserve the exact protagonist appearance, cobalt-blue hoodie, crimson-and-yellow coaster car, limited retro palette, and square pixel density established in Scenes 1 and 2. [0–5s] As the coaster sweeps smoothly through the bottom valley and climbs the next hill, the G-force meter rises cleanly from '0.2 G' back to '1.5 G' and settles at '1.0 G'; the cutaway fades out as the stomach rests snugly back in place. [5–10s] The camera pulls slightly wide on the cheering smiling protagonist raising both pixel hands in triumph along the twilight track with a crisp golden 8-bit badge reading 'MINI FREE FALL!'. Audio: Continue the exact same Continuous unbroken Atmospheric, wonder-filled 8-bit sci-fi educational chiptune at 106 BPM (Bell-like 50% square melody, shimmering fast chiptune arpeggios, warm triangle bass, gentle retro pulse rhythm), identical melody, instruments, tempo, and balanced volume throughout, swelling warmly into a bright final 8-bit cadence. Exact same locked Male narrator from Scene 1 continues seamlessly with identical tone, accent, and steady pace: \"Your stomach never actually drops—it is simply feeling a split second of astronaut-style free fall before gravity settles everything right back down!\" Uplifting retro coaster glide whoosh and warm 8-bit completion arpeggio. Final Frame Continuity: Clean centered 9:16 retro game hero frame of the cheering protagonist riding smoothly with 'MINI FREE FALL!' pixel badge."
       }
     ],
     "fbCopy": {
-      "hookCaption": "Your stomach doesn't actually float away on a roller coaster—your balance sensors are reacting to sudden motion.",
+      "hookCaption": "Right at the peak of a roller coaster, why does it suddenly feel like your stomach leaps straight into your throat?",
       "hashtags": [
         "#PixelArt",
         "#ReelsViral",
         "#Animation",
-        "#DigestiveSystem",
-        "#HumanAnatomy"
+        "#HumanAnatomy",
+        "#PhysicsFacts"
       ],
-      "altHook": "Why your stomach feels weightless during a roller coaster drop."
+      "altHook": "Why Does Your Stomach Drop on a Roller Coaster?"
     }
   },
   {
     "episodeId": "ep034_laughing_tears",
     "title": "Why Do You Cry When You Laugh?",
+    "category": "Human Body & Anatomy",
     "status": "PENDING_REVIEW",
     "durationSec": 30,
-    "renderMode": "pure_pixel_only",
-    "voiceoverAllowed": false,
-    "audioSummary": "Retro score + DSP SFX · Zero Voiceover",
-    "outputPath": "Pixel Productions/EP034 - Why Do You Cry When You Laugh/final.mp4",
-    "gdriveBackedUp": true,
-    "gdriveUrl": "https://drive.google.com/drive/folders/1v1naRjCd5oK2jwHypDaEr8vltx8AAb7Z",
-    "sourceBackupZip": "source-backup.zip",
-    "backupNotes": "Drive backup verified",
+    "renderMode": "omni_flash_8bit",
+    "voiceoverAllowed": true,
+    "audioSummary": "30s 8-Bit Chiptune BGM + Locked Single-Voice VO (mastered)",
+    "visualIdentityRef": "Authentic 8-bit retro video-game pixel art (NES/SNES educational cartridge style) with clearly visible chunky square pixels, crisp 1px dark navy-black outlines (#0b1021), stepped pixel shading, and consistent pixel density across all 3 scenes. Main Character (Protagonist): 8-bit stylized cheerful young adult with shoulder-length chestnut-brown pixel hair (#6b3e26), warm beige skin (#efc09b), round dark-rimmed pixel glasses (#1f2937) pushed slightly up when laughing, wearing a cozy emerald-green pixel sweater (#2bb673) with cream collar trim (#f5f0e1), exact 1:4.5 retro proportions across Scenes 1–3. Environment: Warm cozy retro indigo-violet living-room grid backdrop (#16142e / #25224a) with a tiny pixel speech-bubble laugh icon ('HA!'). Anatomical Cutaway Identity: Clean 8-bit side-profile cutaway of the eye socket showing the crisp white eyeball (#f8fafc), coral-red orbicularis oculi muscle ring (#e05666), golden-amber almond-shaped lacrimal gland (#ffbe2e) tucked under the outer brow, and shimmering bright-cyan pixel tear droplets (#36e2f8). Fixed 10-color limited retro palette.",
+    "audioIdentityRef": "Background Music: Continuous 30-second Upbeat, curious 8-bit chiptune educational soundtrack (NES / Game Boy inspired) at 112 BPM (C major / A minor), featuring Warm 25% pulse-wave lead melody, bouncy triangle-wave bassline, subtle 12.5% pulse arpeggio chords, soft crisp 8-bit noise percussion. Mood: Playful, inquisitive, rhythmic, clean, never overpowering narration or sound effects. Same unbroken soundtrack across Scenes 1, 2, and 3 (no track changes, no tempo drift, no instrument swaps). Voiceover: Single locked Male narrator throughout all 3 scenes — Warm, curious, clear, engaging science-educator tone, Neutral standard American English, Steady, crisp, conversational explainer pace (~145 WPM, exact 10-second beats). Clean studio condenser mic, dry warm midrange, consistent energy and cadence from 0s to 30s with zero speaker drift. Same speaker, gender, pitch, and vocal personality from 0:00 to 0:30.",
+    "outputPath": "Pixel Productions/EP034 - Why Do You Cry When You Laugh?/final.mp4",
+    "gdriveBackedUp": false,
+    "gdriveUrl": "",
+    "sourceBackupZip": "",
+    "backupNotes": "Local v2 Omni Flash build — pending Drive backup",
     "beats": [
       {
         "id": "scene_01",
-        "timeRange": "00:00–00:10",
-        "sceneTitle": "Scene 1",
-        "subtitle": "I'M LAUGHING! WHY AM I CRYING?!",
-        "keywords": [
-          "LAUGHING",
-          "CRYING"
-        ],
-        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
-        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
+        "timeRange": "0:00–0:10",
+        "sceneTitle": "Scene 1 — HOOK",
+        "subtitle": "You are not sad at all—so why do real tears suddenly pour down your face when you laugh really hard?",
+        "keywords": [],
+        "sfxCue": "Bouncy 8-bit laugh blips, crisp cyan tear plink, soft cutaway scan chime.",
+        "visualFocus": "Centered 9:16 8-bit eye cutaway showing white eyeball, coral-red orbicularis muscle ring, and golden-amber lacrimal gland above the outer corner.",
+        "imagePrompt": "9:16 vertical authentic 8-bit retro video-game pixel art starting frame (Scene 1 Hook). Protagonist from Visual Identity Reference (shoulder-length chestnut-brown pixel hair #6b3e26, warm beige skin #efc09b, round dark pixel glasses #1f2937, cozy emerald-green sweater #2bb673 with cream collar) laughing joyfully against the cozy indigo-violet retro grid backdrop (#16142e / #25224a) with crisp pixel 'HA!' icons floating nearby. Clearly visible square pixels, 1px dark navy-black outlines, stepped pixel lighting, centered 9:16 vertical framing.",
+        "videoPrompt": "Google Omni Flash 10-second 9:16 vertical 8-bit retro pixel-art educational animation (Scene 1: 0–10s HOOK) animating directly from the Scene 1 starting image. Strictly preserve the exact Visual Identity Reference (identical chestnut-brown pixel hair, round glasses, emerald-green sweater, indigo-violet grid backdrop, chunky square pixels). [0–4s] The protagonist bursts into huge bouncy 8-bit laughter, eyes scrunching tightly shut as cheerful pixel 'HA! HA!' bubbles pop rhythmically above. [4–7s] Suddenly two big shimmering electric-cyan pixel tear droplets pop out from the corners of their squinting eyes and roll down their cheeks, making them pause in amused confusion. [7–10s] Smooth intentional pixel zoom glides cleanly into the outer corner of the protagonist's eye, opening a crisp glowing 8-bit anatomical cutaway window. Audio: Continuous unbroken Upbeat, curious 8-bit chiptune educational soundtrack (NES / Game Boy inspired) at 112 BPM (Warm 25% pulse-wave lead melody, bouncy triangle-wave bassline, subtle 12.5% pulse arpeggio chords, soft crisp 8-bit noise percussion), identical melody, instruments, tempo, and balanced volume throughout. Single locked Male narrator (Warm, curious, clear, engaging science-educator tone, Neutral standard American English) speaks clearly: \"You are not sad at all—so why do real tears suddenly pour down your face when you laugh really hard?\" Playful 8-bit laugh-bounce blips, sparkling pixel tear-drop plink, and gentle zoom chime balanced under speech. Final Frame Continuity: Centered 9:16 8-bit eye cutaway showing the coral-red muscle ring and golden lacrimal gland under the brow ready for Scene 2."
       },
       {
         "id": "scene_02",
-        "timeRange": "00:10–00:20",
-        "sceneTitle": "Scene 2",
-        "subtitle": "Your eyelids can affect tear drainage.",
-        "keywords": [
-          "eyelids",
-          "affect"
-        ],
-        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
-        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
+        "timeRange": "0:10–0:20",
+        "sceneTitle": "Scene 2 — EXPLANATION",
+        "subtitle": "Hard laughter squeezes the muscles around your eyes right against your tear glands, while excited nerve signals tell those glands to release extra tears!",
+        "keywords": [],
+        "sfxCue": "Soft 8-bit pulse squeeze, sparkling nerve ticks, crisp pixel droplet chimes.",
+        "visualFocus": "Pulsing golden lacrimal gland releasing shimmering cyan pixel tears under rhythmic muscle squeeze and glowing nerve impulses.",
+        "imagePrompt": "9:16 vertical authentic 8-bit retro video-game pixel art starting frame (Scene 2 Explanation), continuing directly from Scene 1's eye cutaway. Strictly preserve the exact Visual Identity Reference from Scene 1 (identical warm beige skin tone #efc09b, indigo-violet backdrop #16142e, coral-red orbicularis oculi muscle ring #e05666, golden-amber lacrimal gland #ffbe2e tucked above the outer corner of the white pixel eye #f8fafc, shimmering cyan tear drops #36e2f8, 1px dark outlines, exact chunky square pixels). Crisp pixel arrows label 'MUSCLE SQUEEZE' and 'TEAR GLAND'.",
+        "videoPrompt": "Google Omni Flash 10-second 9:16 vertical 8-bit retro pixel-art continuation (Scene 2: 10–20s EXPLANATION) animating directly from the Scene 2 starting image. Strictly preserve identical eye cutaway geometry, golden lacrimal gland, coral-red muscle ring, limited 10-color palette, and square pixel density from Scene 1. [0–5s] With each rhythmic laugh pulse, the coral-red orbicularis muscle ring contracts visibly inward, gently squeezing the golden-amber lacrimal gland like a tiny pixel sponge. [5–10s] Simultaneously, sparkling yellow nerve impulses zip down from the upper brow into the golden lacrimal gland, releasing a crisp stream of shimmering cyan pixel tear droplets across the eye and spilling over the lower lid. Audio: Continue the exact same Continuous unbroken Upbeat, curious 8-bit chiptune educational soundtrack (NES / Game Boy inspired) at 112 BPM (Warm 25% pulse-wave lead melody, bouncy triangle-wave bassline, subtle 12.5% pulse arpeggio chords, soft crisp 8-bit noise percussion), identical melody, instruments, tempo, and balanced volume throughout. Exact same locked Male narrator from Scene 1 continues seamlessly with identical tone, accent, and steady pace: \"Hard laughter squeezes the muscles around your eyes right against your tear glands, while excited nerve signals tell those glands to release extra tears!\" Soft rhythmic 8-bit squeeze ticks, twinkling nerve-signal pings, and gentle cyan water-drop blips balanced cleanly under speech. Final Frame Continuity: Hold the golden lacrimal gland pulsing with shimmering cyan pixel tears flowing cleanly across the eye ready for Scene 3."
       },
       {
         "id": "scene_03",
-        "timeRange": "00:20–00:30",
-        "sceneTitle": "Scene 3",
-        "subtitle": "Laughing so hard, I'm leaking!",
-        "keywords": [
-          "Laughing",
-          "leaking"
-        ],
-        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
-        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
+        "timeRange": "0:20–0:30",
+        "sceneTitle": "Scene 3 — REVEAL / TAKEAWAY",
+        "subtitle": "So happy tears are a double team: facial muscle pressure plus nerve reflex—meaning your body literally squeezes joy right out of your eyes!",
+        "keywords": [],
+        "sfxCue": "Crisp pixel icon chime, soft sparkle wipe, warm 8-bit completion chord.",
+        "visualFocus": "Beaming 8-bit protagonist with glasses adjusted, sparkling gold stars, and crisp 'HAPPY TEARS!' retro game badge.",
+        "imagePrompt": "9:16 vertical authentic 8-bit retro video-game pixel art starting frame (Scene 3 Reveal / Takeaway), continuing seamlessly from Scene 2's final state. Strictly preserve the exact Visual Identity Reference established in Scenes 1 and 2 (exact same protagonist with chestnut-brown pixel hair #6b3e26, round dark pixel glasses #1f2937, cozy emerald-green sweater #2bb673 with cream collar, indigo-violet retro grid backdrop #16142e / #25224a, identical square pixels and 1px outlines). The cutaway smoothly closes as the grinning protagonist wipes a bright cyan pixel tear beneath their glasses beside a crisp 8-bit equation icon: 'MUSCLE + NERVE = HAPPY TEARS'.",
+        "videoPrompt": "Google Omni Flash 10-second 9:16 vertical 8-bit retro pixel-art final scene (Scene 3: 20–30s REVEAL / TAKEAWAY) animating directly from the Scene 3 starting image. Strictly preserve the exact protagonist appearance, glasses, emerald-green sweater, limited 10-color palette, and square pixel density established in Scenes 1 and 2. [0–5s] The glowing eye cutaway retracts cleanly while a tiny retro 8-bit split icon highlights 'MUSCLE SQUEEZE + NERVE SIGNAL' lighting up in warm gold and cyan. [5–10s] The protagonist pushes their pixel glasses back into place, wipes away the last sparkling cyan tear, and beams happily with tiny floating golden star pixels in a satisfying retro game finish. Audio: Continue the exact same Continuous unbroken Upbeat, curious 8-bit chiptune educational soundtrack (NES / Game Boy inspired) at 112 BPM (Warm 25% pulse-wave lead melody, bouncy triangle-wave bassline, subtle 12.5% pulse arpeggio chords, soft crisp 8-bit noise percussion), identical melody, instruments, tempo, and balanced volume throughout, resolving smoothly on an upbeat final 8-bit chord. Exact same locked Male narrator from Scene 1 continues seamlessly with identical tone, accent, and steady pace: \"So happy tears are a double team: facial muscle pressure plus nerve reflex—meaning your body literally squeezes joy right out of your eyes!\" Crisp sparkle pop and warm 8-bit achievement chime. Final Frame Continuity: Clean centered 9:16 retro game hero frame of the beaming protagonist with crisp 'HAPPY TEARS!' pixel completion badge."
       }
     ],
     "fbCopy": {
-      "hookCaption": "Ever laughed so hard you started crying—even when you're totally happy?",
+      "hookCaption": "You are not sad at all—so why do real tears suddenly pour down your face when you laugh really hard?",
       "hashtags": [
         "#PixelArt",
         "#ReelsViral",
         "#Animation",
-        "#EyeAnatomy",
-        "#ScienceFacts"
+        "#HumanAnatomy",
+        "#HumanBody"
       ],
-      "altHook": "Why laughing hard can make happy tears spill over."
+      "altHook": "Why Do You Cry When You Laugh?"
     }
   },
   {
     "episodeId": "ep035_loud_chewing",
     "title": "Why Does Chewing Sound So Loud with Earplugs?",
+    "category": "Science & Physics",
     "status": "PENDING_REVIEW",
     "durationSec": 30,
-    "renderMode": "pure_pixel_only",
-    "voiceoverAllowed": false,
-    "audioSummary": "Retro score + DSP SFX · Zero Voiceover",
-    "outputPath": "Pixel Productions/EP035 - Why Does Chewing Sound So Loud with Earplugs/final.mp4",
-    "gdriveBackedUp": true,
-    "gdriveUrl": "https://drive.google.com/drive/folders/1v1naRjCd5oK2jwHypDaEr8vltx8AAb7Z",
-    "sourceBackupZip": "source-backup.zip",
-    "backupNotes": "Drive backup verified",
+    "renderMode": "omni_flash_8bit",
+    "voiceoverAllowed": true,
+    "audioSummary": "30s 8-Bit Chiptune BGM + Locked Single-Voice VO (mastered)",
+    "visualIdentityRef": "Authentic 8-bit retro video-game pixel art (NES/SNES educational cartridge style) with clearly visible chunky square pixels, crisp 1px dark navy-black outlines (#0b1021), stepped pixel shading, and consistent pixel density across all 3 scenes. Main Character (Protagonist): 8-bit stylized young adult with neat short black pixel hair (#1a1d2b), warm olive-tan skin (#d8a274), wearing a crisp burnt-orange retro crewneck sweatshirt (#d96b27) with light grey collar trim (#cbd5e1), holding a crunchy golden pixel potato chip (#ffbe2e), wearing bright electric-cyan foam earplugs (#36e2f8) in their ears, exact 1:4.5 retro proportions across Scenes 1–3. Environment: Quiet midnight-indigo retro room backdrop (#0f172a / #1c2947) with muted grey outside sound-wave dots (#64748b) bouncing away harmlessly. Anatomical Cutaway Identity: Crisp 8-bit side-profile cutaway of the jawbone, skull bone (#edf2f7), outer ear canal blocked by the bright cyan foam earplug (#36e2f8), taut coral-pink eardrum (#e87a90), and pulsing amber low-frequency pixel sound waves (#ffbe2e) reflecting inside the trapped canal. Fixed 10-color limited retro palette.",
+    "audioIdentityRef": "Background Music: Continuous 30-second Atmospheric, wonder-filled 8-bit sci-fi educational chiptune at 106 BPM (G major), featuring Bell-like 50% square melody, shimmering fast chiptune arpeggios, warm triangle bass, gentle retro pulse rhythm. Mood: Awe-inspiring, bright, exploratory, smooth continuous progression. Same unbroken soundtrack across Scenes 1, 2, and 3 (no track changes, no tempo drift, no instrument swaps). Voiceover: Single locked Male narrator throughout all 3 scenes — Warm, curious, clear, engaging science-educator tone, Neutral standard American English, Steady, crisp, conversational explainer pace (~145 WPM, exact 10-second beats). Clean studio condenser mic, dry warm midrange, consistent energy and cadence from 0s to 30s with zero speaker drift. Same speaker, gender, pitch, and vocal personality from 0:00 to 0:30.",
+    "outputPath": "Pixel Productions/EP035 - Why Does Chewing Sound So Loud with Earplugs?/final.mp4",
+    "gdriveBackedUp": false,
+    "gdriveUrl": "",
+    "sourceBackupZip": "",
+    "backupNotes": "Local v2 Omni Flash build — pending Drive backup",
     "beats": [
       {
         "id": "scene_01",
-        "timeRange": "00:00–00:10",
-        "sceneTitle": "Scene 1",
-        "subtitle": "WHY IS MY CHEWING SO LOUD?!",
-        "keywords": [
-          "CHEWING"
-        ],
-        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
-        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
+        "timeRange": "0:00–0:10",
+        "sceneTitle": "Scene 1 — HOOK",
+        "subtitle": "Earplugs are supposed to make the world quieter—so why does taking one crunchy bite suddenly sound like thunder inside your head?",
+        "keywords": [],
+        "sfxCue": "Deep comical 8-bit echoing crunch, retro volume-spike blip, cutaway zoom chime.",
+        "visualFocus": "Centered 9:16 8-bit side-profile cutaway showing ivory jawbone, skull bone, ear canal blocked by bright cyan earplug, and coral-pink eardrum.",
+        "imagePrompt": "9:16 vertical authentic 8-bit retro video-game pixel art starting frame (Scene 1 Hook). Protagonist from Visual Identity Reference (short black pixel hair #1a1d2b, warm olive-tan skin #d8a274, burnt-orange crewneck sweatshirt #d96b27, bright electric-cyan foam earplug #36e2f8 visible in ear, 1:4.5 proportions) raising a crunchy golden 8-bit potato chip (#ffbe2e) to their mouth against the quiet midnight-indigo pixel grid room (#0f172a / #1c2947). Small muted grey outside noise waves bounce harmlessly off the cyan earplug, clearly visible square pixels, 1px dark outlines, centered 9:16 vertical framing.",
+        "videoPrompt": "Google Omni Flash 10-second 9:16 vertical 8-bit retro pixel-art educational animation (Scene 1: 0–10s HOOK) animating directly from the Scene 1 starting image. Strictly preserve the exact Visual Identity Reference (identical short black hair, burnt-orange sweatshirt, bright cyan foam earplug, golden chip, midnight-indigo room, chunky square pixels). [0–3s] The protagonist calmly enjoys the peaceful quiet while tiny grey exterior sound lines bounce off the cyan earplug; then they take one bite of the golden pixel chip. [3–7s] BOOM! Huge comical amber 8-bit sound-wave rings pulse dramatically inside their head as their eyes pop wide open in surprise and a crisp pixel volume bar jumps into bright amber. [7–10s] Smooth intentional pixel zoom glides straight into the side of the protagonist's jaw and plugged ear, opening a glowing 8-bit anatomical cutaway window. Audio: Continuous unbroken Atmospheric, wonder-filled 8-bit sci-fi educational chiptune at 106 BPM (Bell-like 50% square melody, shimmering fast chiptune arpeggios, warm triangle bass, gentle retro pulse rhythm), identical melody, instruments, tempo, and balanced volume throughout. Single locked Male narrator (Warm, curious, clear, engaging science-educator tone, Neutral standard American English) speaks clearly: \"Earplugs are supposed to make the world quieter—so why does taking one crunchy bite suddenly sound like thunder inside your head?\" Tiny muffled ambient silence broken by a comical echoing 8-bit bassy crunch and crisp cutaway scan blip balanced cleanly under speech. Final Frame Continuity: Centered 9:16 8-bit side cutaway showing the ivory jawbone, skull, plugged cyan earplug, and coral-pink eardrum ready for Scene 2."
       },
       {
         "id": "scene_02",
-        "timeRange": "00:10–00:20",
-        "sceneTitle": "Scene 2",
-        "subtitle": "Your earplugs trigger the occlusion effect!",
-        "keywords": [
-          "earplugs",
-          "trigger"
-        ],
-        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
-        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
+        "timeRange": "0:10–0:20",
+        "sceneTitle": "Scene 2 — EXPLANATION",
+        "subtitle": "Chewing sends vibrations straight through your jawbone into your ear canal. With an earplug blocking the exit, those trapped waves bounce right back onto your eardrum!",
+        "keywords": [],
+        "sfxCue": "Low 8-bit jaw-vibration thump, retro ping-pong echo ticks, crisp diagram pop.",
+        "visualFocus": "Glowing amber sound waves reverberating between the cyan earplug and coral-pink eardrum with crisp 'OCCLUSION EFFECT' retro label.",
+        "imagePrompt": "9:16 vertical authentic 8-bit retro video-game pixel art starting frame (Scene 2 Explanation), continuing directly from Scene 1's jaw-and-ear cutaway. Strictly preserve the exact Visual Identity Reference established in Scene 1 (identical ivory jawbone and skull #edf2f7, bright electric-cyan foam earplug #36e2f8 plugging the outer ear canal, coral-pink eardrum #e87a90, burnt-orange collar edge #d96b27, midnight-indigo grid backdrop #0f172a, 1px dark outlines, same chunky square pixels). Glowing amber pixel wave arrows rise from the chewing jaw teeth up along the bone toward the plugged ear canal.",
+        "videoPrompt": "Google Omni Flash 10-second 9:16 vertical 8-bit retro pixel-art continuation (Scene 2: 10–20s EXPLANATION) animating directly from the Scene 2 starting image. Strictly preserve identical skull cutaway, jawbone, bright cyan earplug, coral-pink eardrum, limited 10-color palette, and square pixel density from Scene 1. [0–4s] As the pixel jaw chews rhythmically, glowing amber vibration ripples travel straight up through the ivory jawbone and skull directly into the hollow ear canal (labeled 'BONE CONDUCTION'). [4–8s] Inside the ear canal, the amber sound waves slam into the bright cyan foam earplug blocking the exit and ricochet sharply backward onto the vibrating coral-pink eardrum, amplifying in brightness. [8–10s] A crisp side-by-side mini 8-bit indicator compares 'OPEN EAR: ESCAPES' (waves floating out freely) versus 'PLUGGED: TRAPPED' (waves bouncing louder inside). Audio: Continue the exact same Continuous unbroken Atmospheric, wonder-filled 8-bit sci-fi educational chiptune at 106 BPM (Bell-like 50% square melody, shimmering fast chiptune arpeggios, warm triangle bass, gentle retro pulse rhythm), identical melody, instruments, tempo, and balanced volume throughout. Exact same locked Male narrator from Scene 1 continues seamlessly with identical tone, accent, and steady pace: \"Chewing sends vibrations straight through your jawbone into your ear canal. With an earplug blocking the exit, those trapped waves bounce right back onto your eardrum!\" Low rhythmic 8-bit bone-rumble pulses and crisp retro ping-pong bounce sounds balanced cleanly under voiceover. Final Frame Continuity: Hold the glowing trapped amber waves bouncing between the cyan earplug and coral-pink eardrum with 'OCCLUSION EFFECT' pixel label ready for Scene 3."
       },
       {
         "id": "scene_03",
-        "timeRange": "00:20–00:30",
-        "sceneTitle": "Scene 3",
-        "subtitle": "CRUNCH BOSS BATTLE!",
-        "keywords": [
-          "CRUNCH",
-          "BATTLE"
-        ],
-        "sfxCue": "Synchronized retro DSP SFX (no voiceover)",
-        "visualFocus": "100% code-authored pure-pixel animation (270×480 -> 1080×1920)"
+        "timeRange": "0:20–0:30",
+        "sceneTitle": "Scene 3 — REVEAL / TAKEAWAY",
+        "subtitle": "Scientists call this the occlusion effect! Your earplugs turn your own ear canal into a tiny echo chamber for every crunchy snack.",
+        "keywords": [],
+        "sfxCue": "Crisp 8-bit earplug pop, normal light chip crunch, warm 8-bit completion chord.",
+        "visualFocus": "Grinning 8-bit protagonist holding removed cyan earplug and golden chip with crisp 'OCCLUSION EFFECT!' retro completion badge.",
+        "imagePrompt": "9:16 vertical authentic 8-bit retro video-game pixel art starting frame (Scene 3 Reveal / Takeaway), continuing seamlessly from Scene 2's final state. Strictly preserve the exact Visual Identity Reference established in Scenes 1 and 2 (exact same protagonist with short black pixel hair #1a1d2b, warm olive-tan skin #d8a274, burnt-orange crewneck sweatshirt #d96b27, midnight-indigo pixel room backdrop #0f172a / #1c2947, identical chunky square pixels and 1px outlines). The cutaway fades out as the protagonist gently pulls out the bright cyan foam earplug (#36e2f8) while holding a golden pixel chip, watching the amber waves escape gently into the open air.",
+        "videoPrompt": "Google Omni Flash 10-second 9:16 vertical 8-bit retro pixel-art final scene (Scene 3: 20–30s REVEAL / TAKEAWAY) animating directly from the Scene 3 starting image. Strictly preserve the exact protagonist appearance, burnt-orange sweatshirt, cyan earplug, golden chip, limited 10-color palette, and square pixel density established in Scenes 1 and 2. [0–5s] The character pops the bright cyan earplug out with a crisp pixel pop; the loud trapped amber echo waves immediately release softly into tiny calm cyan ripples floating away into the room. [5–10s] The character takes a happy normal crunch of the golden chip with a tiny peaceful volume bar and grins knowingly beneath a crisp retro game badge reading 'OCCLUSION EFFECT!'. Audio: Continue the exact same Continuous unbroken Atmospheric, wonder-filled 8-bit sci-fi educational chiptune at 106 BPM (Bell-like 50% square melody, shimmering fast chiptune arpeggios, warm triangle bass, gentle retro pulse rhythm), identical melody, instruments, tempo, and balanced volume throughout, resolving smoothly on a satisfying final 8-bit chord. Exact same locked Male narrator from Scene 1 continues seamlessly with identical tone, accent, and steady pace: \"Scientists call this the occlusion effect! Your earplugs turn your own ear canal into a tiny echo chamber for every crunchy snack.\" Crisp pixel pop-out SFX, light normal chip crunch, and warm 8-bit completion arpeggio. Final Frame Continuity: Clean centered 9:16 retro game hero frame of the grinning protagonist holding the cyan earplug with crisp 'OCCLUSION EFFECT!' pixel badge."
       }
     ],
     "fbCopy": {
-      "hookCaption": "Put in earplugs and one tiny chip suddenly sounds like a final boss battle—here's why.",
+      "hookCaption": "Earplugs are supposed to make the world quieter—so why does taking one crunchy bite suddenly sound like thunder inside your head?",
       "hashtags": [
         "#PixelArt",
         "#ReelsViral",
         "#Animation",
-        "#Biomechanics",
-        "#ScienceFacts"
+        "#PhysicsFacts",
+        "#ScienceExplained"
       ],
-      "altHook": "Why wearing earplugs turns quiet chewing into a loud boss battle."
+      "altHook": "Why Does Chewing Sound So Loud with Earplugs?"
     }
   }
 ];
